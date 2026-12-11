@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- baresip+ M3: phone-style screens. Keep the keys in step with values/custom_phone_strings.xml -->
+<resources>
+    <string name="m3_recents">Nedávné</string>
+    <string name="m3_chats">Chaty</string>
+    <string name="m3_voicemail">Hlasová schránka</string>
+    <string name="m3_keypad">Klávesnice</string>
+    <string name="m3_no_recent_calls">Žádné nedávné hovory</string>
+    <string name="m3_no_recent_calls_hint">Klepnutím na tlačítko klávesnice zahájíte hovor</string>
+    <string name="m3_add_account">Přidat účet SIP</string>
+    <string name="m3_add_account_hint">K volání a přijímání hovorů potřebujete účet</string>
+    <string name="m3_see_all">Zobrazit vše</string>
+    <string name="m3_just_now">Právě teď</string>
+    <string name="m3_call_back">Zavolat zpět</string>
+    <string name="m3_choose_account">Vybrat účet</string>
+    <string name="m3_toggle_registration">Dlouhým stisknutím zaregistrujete nebo zrušíte registraci</string>
+    <string name="m3_record_calls">Nahrávat hovory</string>
+    <string name="m3_more_options">Další možnosti</string>
+    <string name="m3_back">Zpět</string>
+    <string name="m3_enter_number">Zadejte číslo nebo adresu SIP</string>
+    <string name="m3_backspace">Smazat</string>
+    <string name="m3_use_keyboard">Napsat adresu SIP</string>
+    <string name="m3_use_keypad">Zobrazit klávesnici</string>
+    <string name="m3_conference_call">Konferenční hovor</string>
+    <string name="m3_mute">Ztlumit</string>
+    <string name="m3_speaker">Reproduktor</string>
+    <string name="m3_hold">Přidržet</string>
+    <string name="m3_resume">Obnovit</string>
+    <string name="m3_transfer">Přepojit</string>
+    <string name="m3_complete_transfer">Spojit</string>
+    <string name="m3_video">Video</string>
+    <string name="m3_hide_keypad">Skrýt klávesnici</string>
+    <string name="m3_end_call">Ukončit hovor</string>
+    <string name="m3_answer">Přijmout</string>
+    <string name="m3_answer_video">Video</string>
+    <string name="m3_decline">Odmítnout</string>
+    <string name="m3_calling">Volání…</string>
+    <string name="m3_incoming_call">Příchozí hovor</string>
+    <string name="m3_incoming_video_call">Příchozí videohovor</string>
+    <string name="m3_on_hold">Přidržen</string>
+    <string name="m3_held_by_peer">Přidržen druhou stranou</string>
+    <string name="m3_tap_to_swap">Přidržen · klepnutím přepnete</string>
+    <string name="m3_secure">Zabezpečení hovoru</string>
+    <string name="m3_add_call">Přidat hovor</string>
+</resources>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- baresip+ M3: phone-style screens. Keep the keys in step with values/custom_phone_strings.xml -->
+<resources>
+    <string name="m3_recents">最近</string>
+    <string name="m3_chats">聊天</string>
+    <string name="m3_voicemail">语音信箱</string>
+    <string name="m3_keypad">拨号键盘</string>
+    <string name="m3_no_recent_calls">没有最近通话</string>
+    <string name="m3_no_recent_calls_hint">点按拨号键盘按钮即可拨打电话</string>
+    <string name="m3_add_account">添加 SIP 账号</string>
+    <string name="m3_add_account_hint">拨打和接听电话需要一个账号</string>
+    <string name="m3_see_all">查看全部</string>
+    <string name="m3_just_now">刚刚</string>
+    <string name="m3_call_back">回拨</string>
+    <string name="m3_choose_account">选择账号</string>
+    <string name="m3_toggle_registration">长按可注册或注销</string>
+    <string name="m3_record_calls">通话录音</string>
+    <string name="m3_more_options">更多选项</string>
+    <string name="m3_back">返回</string>
+    <string name="m3_enter_number">输入号码或 SIP 地址</string>
+    <string name="m3_backspace">删除</string>
+    <string name="m3_use_keyboard">输入 SIP 地址</string>
+    <string name="m3_use_keypad">显示拨号键盘</string>
+    <string name="m3_conference_call">电话会议</string>
+    <string name="m3_mute">静音</string>
+    <string name="m3_speaker">扬声器</string>
+    <string name="m3_hold">保持</string>
+    <string name="m3_resume">恢复</string>
+    <string name="m3_transfer">转接</string>
+    <string name="m3_complete_transfer">接通</string>
+    <string name="m3_video">视频</string>
+    <string name="m3_hide_keypad">隐藏拨号键盘</string>
+    <string name="m3_end_call">结束通话</string>
+    <string name="m3_answer">接听</string>
+    <string name="m3_answer_video">视频</string>
+    <string name="m3_decline">拒接</string>
+    <string name="m3_calling">正在呼叫…</string>
+    <string name="m3_incoming_call">来电</string>
+    <string name="m3_incoming_video_call">视频来电</string>
+    <string name="m3_on_hold">保持中</string>
+    <string name="m3_held_by_peer">对方已保持通话</string>
+    <string name="m3_tap_to_swap">保持中 · 点按切换</string>
+    <string name="m3_secure">通话安全</string>
+    <string name="m3_add_call">添加通话</string>
+</resources>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- baresip+ M3: phone-style screens. Keep the keys in step with values/custom_phone_strings.xml -->
+<resources>
+    <string name="m3_recents">Senaste</string>
+    <string name="m3_chats">Chattar</string>
+    <string name="m3_voicemail">Röstbrevlåda</string>
+    <string name="m3_keypad">Knappsats</string>
+    <string name="m3_no_recent_calls">Inga senaste samtal</string>
+    <string name="m3_no_recent_calls_hint">Tryck på knappsatsknappen för att ringa</string>
+    <string name="m3_add_account">Lägg till ett SIP-konto</string>
+    <string name="m3_add_account_hint">Du behöver ett konto för att ringa och ta emot samtal</string>
+    <string name="m3_see_all">Visa alla</string>
+    <string name="m3_just_now">Nyss</string>
+    <string name="m3_call_back">Ring tillbaka</string>
+    <string name="m3_choose_account">Välj konto</string>
+    <string name="m3_toggle_registration">Tryck länge för att registrera eller avregistrera</string>
+    <string name="m3_record_calls">Spela in samtal</string>
+    <string name="m3_more_options">Fler alternativ</string>
+    <string name="m3_back">Tillbaka</string>
+    <string name="m3_enter_number">Ange ett nummer eller en SIP-adress</string>
+    <string name="m3_backspace">Radera</string>
+    <string name="m3_use_keyboard">Skriv en SIP-adress</string>
+    <string name="m3_use_keypad">Visa knappsats</string>
+    <string name="m3_conference_call">Konferenssamtal</string>
+    <string name="m3_mute">Ljud av</string>
+    <string name="m3_speaker">Högtalare</string>
+    <string name="m3_hold">Parkera</string>
+    <string name="m3_resume">Återuppta</string>
+    <string name="m3_transfer">Koppla</string>
+    <string name="m3_complete_transfer">Anslut</string>
+    <string name="m3_video">Video</string>
+    <string name="m3_hide_keypad">Dölj knappsats</string>
+    <string name="m3_end_call">Avsluta samtal</string>
+    <string name="m3_answer">Svara</string>
+    <string name="m3_answer_video">Video</string>
+    <string name="m3_decline">Avvisa</string>
+    <string name="m3_calling">Ringer…</string>
+    <string name="m3_incoming_call">Inkommande samtal</string>
+    <string name="m3_incoming_video_call">Inkommande videosamtal</string>
+    <string name="m3_on_hold">Parkerat</string>
+    <string name="m3_held_by_peer">Parkerat av motparten</string>
+    <string name="m3_tap_to_swap">Parkerat · tryck för att växla</string>
+    <string name="m3_secure">Samtalssäkerhet</string>
+    <string name="m3_add_call">Lägg till samtal</string>
+</resources>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- baresip+ M3: phone-style screens. Keep the keys in step with values/custom_phone_strings.xml -->
+<resources>
+    <string name="m3_recents">சமீபத்தியவை</string>
+    <string name="m3_chats">அரட்டைகள்</string>
+    <string name="m3_voicemail">குரலஞ்சல்</string>
+    <string name="m3_keypad">விசைப்பலகை</string>
+    <string name="m3_no_recent_calls">சமீபத்திய அழைப்புகள் இல்லை</string>
+    <string name="m3_no_recent_calls_hint">அழைக்க விசைப்பலகை பொத்தானைத் தட்டவும்</string>
+    <string name="m3_add_account">SIP கணக்கைச் சேர்க்கவும்</string>
+    <string name="m3_add_account_hint">அழைப்புகளைச் செய்யவும் பெறவும் கணக்கு தேவை</string>
+    <string name="m3_see_all">அனைத்தையும் காட்டு</string>
+    <string name="m3_just_now">இப்போது</string>
+    <string name="m3_call_back">திரும்ப அழை</string>
+    <string name="m3_choose_account">கணக்கைத் தேர்ந்தெடு</string>
+    <string name="m3_toggle_registration">பதிவுசெய்ய அல்லது பதிவுநீக்க நீண்ட நேரம் அழுத்தவும்</string>
+    <string name="m3_record_calls">அழைப்புகளைப் பதிவுசெய்</string>
+    <string name="m3_more_options">மேலும் விருப்பங்கள்</string>
+    <string name="m3_back">பின்செல்</string>
+    <string name="m3_enter_number">எண் அல்லது SIP முகவரியை உள்ளிடவும்</string>
+    <string name="m3_backspace">நீக்கு</string>
+    <string name="m3_use_keyboard">SIP முகவரியைத் தட்டச்சு செய்</string>
+    <string name="m3_use_keypad">விசைப்பலகையைக் காட்டு</string>
+    <string name="m3_conference_call">கூட்ட அழைப்பு</string>
+    <string name="m3_mute">ஒலியடக்கு</string>
+    <string name="m3_speaker">ஸ்பீக்கர்</string>
+    <string name="m3_hold">நிறுத்திவை</string>
+    <string name="m3_resume">தொடர்</string>
+    <string name="m3_transfer">இடமாற்றம்</string>
+    <string name="m3_complete_transfer">இணை</string>
+    <string name="m3_video">வீடியோ</string>
+    <string name="m3_hide_keypad">விசைப்பலகையை மறை</string>
+    <string name="m3_end_call">அழைப்பை முடி</string>
+    <string name="m3_answer">பதிலளி</string>
+    <string name="m3_answer_video">வீடியோ</string>
+    <string name="m3_decline">நிராகரி</string>
+    <string name="m3_calling">அழைக்கிறது…</string>
+    <string name="m3_incoming_call">உள்வரும் அழைப்பு</string>
+    <string name="m3_incoming_video_call">உள்வரும் வீடியோ அழைப்பு</string>
+    <string name="m3_on_hold">நிறுத்தி வைக்கப்பட்டுள்ளது</string>
+    <string name="m3_held_by_peer">மறுமுனையால் நிறுத்தி வைக்கப்பட்டுள்ளது</string>
+    <string name="m3_tap_to_swap">நிறுத்தப்பட்டது · மாற தட்டவும்</string>
+    <string name="m3_secure">அழைப்புப் பாதுகாப்பு</string>
+    <string name="m3_add_call">அழைப்பைச் சேர்</string>
+</resources>

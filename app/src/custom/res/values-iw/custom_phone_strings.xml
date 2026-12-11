@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- baresip+ M3: phone-style screens. Keep the keys in step with values/custom_phone_strings.xml -->
+<resources>
+    <string name="m3_recents">אחרונות</string>
+    <string name="m3_chats">צ\'אטים</string>
+    <string name="m3_voicemail">דואר קולי</string>
+    <string name="m3_keypad">לוח מקשים</string>
+    <string name="m3_no_recent_calls">אין שיחות אחרונות</string>
+    <string name="m3_no_recent_calls_hint">הקש על לחצן לוח המקשים כדי להתקשר</string>
+    <string name="m3_add_account">הוסף חשבון SIP</string>
+    <string name="m3_add_account_hint">נדרש חשבון כדי לבצע ולקבל שיחות</string>
+    <string name="m3_see_all">הצג הכל</string>
+    <string name="m3_just_now">הרגע</string>
+    <string name="m3_call_back">התקשר בחזרה</string>
+    <string name="m3_choose_account">בחר חשבון</string>
+    <string name="m3_toggle_registration">לחיצה ארוכה לרישום או לביטול רישום</string>
+    <string name="m3_record_calls">הקלט שיחות</string>
+    <string name="m3_more_options">אפשרויות נוספות</string>
+    <string name="m3_back">חזרה</string>
+    <string name="m3_enter_number">הזן מספר או כתובת SIP</string>
+    <string name="m3_backspace">מחק</string>
+    <string name="m3_use_keyboard">הקלד כתובת SIP</string>
+    <string name="m3_use_keypad">הצג לוח מקשים</string>
+    <string name="m3_conference_call">שיחת ועידה</string>
+    <string name="m3_mute">השתק</string>
+    <string name="m3_speaker">רמקול</string>
+    <string name="m3_hold">המתנה</string>
+    <string name="m3_resume">חידוש</string>
+    <string name="m3_transfer">העברה</string>
+    <string name="m3_complete_transfer">חבר</string>
+    <string name="m3_video">וידאו</string>
+    <string name="m3_hide_keypad">הסתר לוח מקשים</string>
+    <string name="m3_end_call">סיים שיחה</string>
+    <string name="m3_answer">ענה</string>
+    <string name="m3_answer_video">וידאו</string>
+    <string name="m3_decline">דחה</string>
+    <string name="m3_calling">מתקשר…</string>
+    <string name="m3_incoming_call">שיחה נכנסת</string>
+    <string name="m3_incoming_video_call">שיחת וידאו נכנסת</string>
+    <string name="m3_on_hold">בהמתנה</string>
+    <string name="m3_held_by_peer">הועברה להמתנה על ידי הצד השני</string>
+    <string name="m3_tap_to_swap">בהמתנה · הקש כדי להחליף</string>
+    <string name="m3_secure">אבטחת השיחה</string>
+    <string name="m3_add_call">הוסף שיחה</string>
+</resources>

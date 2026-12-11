@@ -1,0 +1,4 @@
+# Upstream baresip+ release that the custom branch is rebased onto.
+# Maintained by CI (ci/sync-upstream.sh); do not edit by hand.
+version=85.1.8
+tag=v85.1.8

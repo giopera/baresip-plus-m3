@@ -1,0 +1,22 @@
+# fdroidserver configuration for the self-hosted baresip+ M3 repo.
+# No secrets here: passwords come from the environment ({env: VAR}), the keystore
+# is decoded from the FDROID_KEYSTORE_B64 secret at run time. See CUSTOM.md.
+repo_url: https://giopera.github.io/baresip-plus-m3/repo
+repo_name: baresip+ M3
+repo_description: >-
+  Unofficial builds of baresip+ (SIP client with audio and video calls) with a
+  custom Material 3 theme. Rebuilt automatically for every upstream release.
+  Source: https://github.com/giopera/baresip-plus-m3
+repo_icon: repo-icon.png
+
+# Only the latest few releases are deployed (GitHub Pages size limit); no archive repo.
+archive_older: 0
+
+keystore: keystore.p12
+repo_keyalias: baresip-plus-m3-repo
+keystorepass: {env: FDROID_KEYSTORE_PASSWORD}
+keypass: {env: FDROID_KEY_PASSWORD}
+keydname: CN=baresip\\+ M3 F-Droid repo, O=giopera, C=XX
+
+# APKs are already signed with the app key; fdroid only signs the index.
+make_current_version_link: false

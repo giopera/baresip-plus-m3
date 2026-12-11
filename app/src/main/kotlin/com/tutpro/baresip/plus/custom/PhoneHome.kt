@@ -92,6 +92,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -220,8 +230,11 @@ private fun HomeScaffold(
     onQuitClick: () -> Unit
 ) {
     val account = remember(selectedAor, accountUpdate) { Account.ofAor(selectedAor) }
-    val recents = remember(selectedAor, accountUpdate, calls) { recentCalls(selectedAor) }
     var refreshing by remember { mutableStateOf(false) }
+    // Swipe left/right to switch accounts, as on upstream's main screen. The swipe direction
+    // is kept for the slide animation; a pick from the account menu slides by list order.
+    val swipeThreshold = with(LocalDensity.current) { 72.dp.toPx() }
+    val swipeDir = remember { IntArray(1) }
     LaunchedEffect(refreshing) {
         if (refreshing) { kotlinx.coroutines.delay(1000); refreshing = false }
     }
@@ -254,21 +267,54 @@ private fun HomeScaffold(
                 UserAgent.ofAor(selectedAor)?.let { if (it.account.regint > 0) Api.ua_register(it.uap) }
             },
             modifier = Modifier.fillMaxSize().padding(padding)
+                .pointerInput(Unit) {
+                    var drag = 0f
+                    detectHorizontalDragGestures(
+                        onDragStart = { drag = 0f },
+                        onDragEnd = {
+                            val step = when {
+                                drag < -swipeThreshold -> 1
+                                drag > swipeThreshold -> -1
+                                else -> 0
+                            }
+                            if (step != 0 && !checkLockedAndToast(ctx))
+                                neighbourAccount(viewModel.selectedAor.value, step)?.let {
+                                    swipeDir[0] = step
+                                    spinToAor(viewModel, it.aor)
+                                }
+                        }
+                    ) { _, amount -> drag += amount }
+                }
         ) {
-            when {
-                account == null -> EmptyState(
-                    icon = Icons.Outlined.PersonAddAlt,
-                    title = stringResource(R.string.m3_add_account),
-                    hint = stringResource(R.string.m3_add_account_hint),
-                    action = stringResource(R.string.accounts),
-                    onAction = { if (!checkLockedAndToast(ctx)) navController.navigate("accounts") }
-                )
-                recents.isEmpty() -> EmptyState(
-                    icon = Icons.Outlined.History,
-                    title = stringResource(R.string.m3_no_recent_calls),
-                    hint = stringResource(R.string.m3_no_recent_calls_hint)
-                )
-                else -> RecentsList(ctx, navController, viewModel, account, recents)
+            AnimatedContent(
+                targetState = selectedAor,
+                transitionSpec = {
+                    val order = selectableAccounts().map { it.aor }
+                    val dir = swipeDir[0].takeIf { it != 0 }
+                        ?: if (order.indexOf(targetState) >= order.indexOf(initialState)) 1 else -1
+                    swipeDir[0] = 0
+                    (slideInHorizontally { w -> dir * w / 3 } + fadeIn()) togetherWith
+                        (slideOutHorizontally { w -> -dir * w / 3 } + fadeOut())
+                },
+                label = "account"
+            ) { aor ->
+                val account = remember(aor, accountUpdate) { Account.ofAor(aor) }
+                val recents = remember(aor, accountUpdate, calls) { recentCalls(aor) }
+                when {
+                    account == null -> EmptyState(
+                        icon = Icons.Outlined.PersonAddAlt,
+                        title = stringResource(R.string.m3_add_account),
+                        hint = stringResource(R.string.m3_add_account_hint),
+                        action = stringResource(R.string.accounts),
+                        onAction = { if (!checkLockedAndToast(ctx)) navController.navigate("accounts") }
+                    )
+                    recents.isEmpty() -> EmptyState(
+                        icon = Icons.Outlined.History,
+                        title = stringResource(R.string.m3_no_recent_calls),
+                        hint = stringResource(R.string.m3_no_recent_calls_hint)
+                    )
+                    else -> RecentsList(ctx, navController, viewModel, account, recents)
+                }
             }
         }
     }
@@ -450,14 +496,15 @@ private fun AccountBar(
     var menuExpanded by remember { mutableStateOf(false) }
     var isRecOn by remember { mutableStateOf(BaresipService.isRecOn) }
     val account = remember(selectedAor, accountUpdate) { Account.ofAor(selectedAor) }
-    val statusIcon = uasStatus.value[selectedAor] ?: R.drawable.circle_yellow
+    val density = LocalDensity.current
+    var pillWidth by remember { mutableStateOf(0.dp) }
 
     Row(
         modifier = Modifier.fillMaxWidth().windowInsetsPadding(TopAppBarDefaults.windowInsets)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(modifier = Modifier.weight(1f)) {
+        Box(modifier = Modifier.weight(1f).onSizeChanged { pillWidth = with(density) { it.width.toDp() } }) {
             Surface(
                 shape = CircleShape,
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -483,8 +530,7 @@ private fun AccountBar(
                         IconButton(onClick = {
                             if (!checkLockedAndToast(ctx)) navController.navigate("account/$selectedAor/old")
                         }) {
-                            Icon(ImageVector.vectorResource(statusIcon), null, tint = Color.Unspecified,
-                                modifier = Modifier.size(14.dp))
+                            StatusDot(selectedAor)
                         }
                     else Spacer(Modifier.width(16.dp))
                     Text(
@@ -494,7 +540,7 @@ private fun AccountBar(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
-                    if (uas.value.size > 1)
+                    if (selectableAccounts().size > 1)
                         Icon(Icons.Filled.ArrowDropDown, stringResource(R.string.m3_choose_account),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     IconButton(onClick = { menuExpanded = true }) {
@@ -502,26 +548,13 @@ private fun AccountBar(
                     }
                 }
             }
-            DropdownMenu(
+            AccountMenu(
                 expanded = accountsExpanded,
-                onDismissRequest = { accountsExpanded = false },
-                shape = MaterialTheme.shapes.large
-            ) {
-                uas.value.filter { !it.account.isMobile || BaresipService.instance?.isSimReady() == true }
-                    .forEach { ua ->
-                        DropdownMenuItem(
-                            text = { Text(ua.account.text(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                            leadingIcon = {
-                                Icon(ImageVector.vectorResource(uasStatus.value[ua.account.aor] ?: R.drawable.circle_yellow),
-                                    null, tint = Color.Unspecified, modifier = Modifier.size(14.dp))
-                            },
-                            onClick = {
-                                accountsExpanded = false
-                                if (!checkLockedAndToast(ctx)) spinToAor(viewModel, ua.account.aor)
-                            }
-                        )
-                    }
-            }
+                onDismiss = { accountsExpanded = false },
+                selectedAor = selectedAor,
+                onSelect = { if (!checkLockedAndToast(ctx)) spinToAor(viewModel, it.aor) },
+                width = pillWidth
+            )
             Box(modifier = Modifier.align(Alignment.TopEnd)) {
                 DropdownMenu(
                     expanded = menuExpanded,

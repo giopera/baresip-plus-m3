@@ -26,3 +26,4 @@ gradle/wrapper/gradle-wrapper.jar
 /fdroid/keystore.p12
 *.jks
 *.keystore
+__pycache__/

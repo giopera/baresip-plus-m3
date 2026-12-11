@@ -56,8 +56,12 @@ Fork-only files:
 - `app/src/main/kotlin/com/tutpro/baresip/plus/custom/`: `CustomColors.kt` (generated) and
   `CustomTheme.kt` (typography, shapes, `customColorScheme()`), and the phone-style main
   screen (`Phone*.kt`, see below).
-- `app/src/custom/res/values/custom_phone_strings.xml`: labels of the phone-style screens
-  (`m3_*`). English only; add `values-<lang>/custom_phone_strings.xml` for translations.
+- `app/src/custom/res/values*/custom_phone_strings.xml`: labels of the phone-style screens
+  (`m3_*`), in English and the 17 languages upstream translates (bg, cs, de, es, fi, fr, in,
+  iw, ja-rJP, nb-rNO, pt, pt-rBR, ro, ru, sv, ta, zh-rCN), plus Italian. Upstream has no
+  Italian, so in Italian only these screens are translated. The screens reuse upstream
+  strings where one exists (Contacts, Accounts, About, ...); `values-it` also overrides
+  `contacts`. When you add a label, add it to every file, or that language shows English.
 - `upstream.version`: the upstream release `custom` is based on. CI updates it by folding
   the change into the commit that owns the file, so the stack doesn't grow with each release.
 

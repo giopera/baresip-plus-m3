@@ -1,0 +1,66 @@
+# Checks for pull requests into custom (AI conflict fixes, Dependabot updates, your own
+# PRs): lint the workflows and build the app unsigned in prebuilt-JNI mode.
+name: ci
+
+on:
+  pull_request:
+    branches: [custom]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  actionlint:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - name: actionlint
+        run: |
+          bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12 "$RUNNER_TEMP"
+          "$RUNNER_TEMP/actionlint" -color
+
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: ver
+        run: |
+          echo "upstream=$(sed -n 's/^version=//p' upstream.version)" >> "$GITHUB_OUTPUT"
+          echo "gradle=$(sed -n 's/^distributionUrl=.*gradle-\(.*\)-bin\.zip$/\1/p' gradle/wrapper/gradle-wrapper.properties)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: ${{ steps.ver.outputs.gradle }}
+          cache-read-only: true
+      - uses: actions/cache@v6
+        with:
+          path: build/upstream-apk
+          key: upstream-apk-${{ steps.ver.outputs.upstream }}
+      - name: Fetch native libraries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ci/fetch-prebuilt-jni.sh "${{ steps.ver.outputs.upstream }}"
+      - name: Build (unsigned release, upstream debug signing config)
+        run: gradle --no-daemon --console=plain -PprebuiltNative=true :app:assembleRelease
+      - name: Check JNI symbols and callbacks
+        run: |
+          BT="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n1)"
+          DEXDUMP="$BT/dexdump" python3 -I ci/check-jni.py --apk app/build/outputs/apk/release/app-release.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: apk-pr-${{ github.event.pull_request.number || github.run_id }}
+          path: app/build/outputs/apk/release/app-release.apk
+          retention-days: 7

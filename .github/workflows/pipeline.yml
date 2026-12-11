@@ -1,0 +1,125 @@
+# Entry point of the unattended chain:
+#   upstream release -> sync (rebase) -> build + sign + GitHub Release -> F-Droid repo -> notify
+# The stages are reusable workflows chained with workflow_call, so nothing depends on
+# events created by GITHUB_TOKEN. See CUSTOM.md.
+name: pipeline
+
+on:
+  schedule:
+    - cron: "23 * * * *"          # hourly: checking upstream is one cheap API call
+  workflow_dispatch:
+    inputs:
+      force_release:
+        description: "Release HEAD of custom as the next -m3.N even without app changes"
+        type: boolean
+        default: false
+  push:
+    branches: [custom]
+  pull_request:
+    types: [closed]
+    branches: [custom]
+
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  # A merged rebase-conflict fix PR (head branch sync/*): learn the resolution, make the
+  # PR head the new custom and start a fresh pipeline run on custom.
+  adopt:
+    if: >-
+      github.event_name == 'pull_request' && github.event.pull_request.merged &&
+      startsWith(github.event.pull_request.head.ref, 'sync/')
+    uses: ./.github/workflows/sync-upstream.yml
+    with:
+      mode: adopt
+      pr_head: ${{ github.event.pull_request.head.sha }}
+      pr_base: ${{ github.event.pull_request.base.sha }}
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      actions: write
+    secrets: inherit
+
+  sync:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    uses: ./.github/workflows/sync-upstream.yml
+    with:
+      mode: sync
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      actions: write
+    secrets: inherit
+
+  plan:
+    needs: [sync]
+    # Skip PR events (handled by adopt) and the push of a merged sync/* PR (adopt replaces it).
+    if: >-
+      !cancelled() && needs.sync.result != 'failure' &&
+      github.event_name != 'pull_request' &&
+      !(github.event_name == 'push' && contains(github.event.head_commit.message, '[sync]'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      build: ${{ steps.plan.outputs.build }}
+      fdroid: ${{ steps.plan.outputs.fdroid }}
+      sha: ${{ steps.sha.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: custom           # the tip after a possible sync, not the triggering sha
+          fetch-depth: 0
+          fetch-tags: true
+      - id: sha
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORCE_RELEASE: ${{ inputs.force_release || false }}
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+        run: |
+          ci/plan.sh | tee -a "$GITHUB_OUTPUT"
+          grep '^reason=' "$GITHUB_OUTPUT" | tail -n1 | sed 's/^reason=/### Plan\n/' >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    needs: [plan]
+    if: ${{ !cancelled() && needs.plan.outputs.build == 'true' }}
+    uses: ./.github/workflows/build-release.yml
+    with:
+      sha: ${{ needs.plan.outputs.sha }}
+    permissions:
+      contents: write
+    secrets: inherit
+
+  fdroid:
+    needs: [plan, build]
+    if: >-
+      !cancelled() && needs.plan.outputs.fdroid == 'true' &&
+      (needs.build.result == 'success' || needs.build.result == 'skipped')
+    uses: ./.github/workflows/fdroid-repo.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    secrets: inherit
+
+  notify:
+    needs: [adopt, sync, plan, build, fdroid]
+    if: >-
+      always() && !cancelled() &&
+      !(github.event_name == 'pull_request' && needs.adopt.result == 'skipped')
+    uses: ./.github/workflows/notify.yml
+    with:
+      failed: ${{ contains(needs.*.result, 'failure') }}
+      # A rebase conflict has its own rebase-conflict issue: don't notify twice.
+      conflict: ${{ needs.sync.outputs.conflict == 'true' }}
+    permissions:
+      issues: write

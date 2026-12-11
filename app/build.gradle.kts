@@ -104,3 +104,5 @@ dependencies {
     implementation(libs.androidx.compose.ui.text)
     implementation(libs.mmslib)
 }
+
+apply(from = "custom.gradle")

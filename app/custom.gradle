@@ -1,0 +1,99 @@
+// Fork-specific build configuration for baresip+ M3.
+// Applied from the end of app/build.gradle.kts with a single `apply(from = "custom.gradle")`
+// so that upstream's build file stays (almost) untouched. Groovy is used on purpose:
+// a Kotlin script plugin applied with apply(from) cannot see AGP's types. See CUSTOM.md.
+//
+// Gradle properties:
+//   -PcustomRevision=N     0..99, derived in CI from custom-v<upstream>-m3.N tags (default 0)
+//   -PprebuiltNative=true  skip CMake and package the .so files from prebuilt-jni/<abi>/
+// Environment (release signing; set all four, or none to keep upstream's debug signing):
+//   APP_KEYSTORE_FILE, APP_KEYSTORE_PASSWORD, APP_KEY_ALIAS, APP_KEY_PASSWORD
+
+def customApplicationId = 're.giope.baresipplus.m3'
+
+def revProp = (findProperty('customRevision') ?: '0').toString().trim()
+if (!(revProp ==~ /\d{1,2}/))
+    throw new GradleException("customRevision must be an integer 0..99, got '$revProp'")
+def customRevision = revProp.toInteger()
+
+def prebuiltNative = (findProperty('prebuiltNative') ?: 'false').toString().toBoolean()
+
+def requireEnv = { String name ->
+    def v = System.getenv(name)
+    if (!v) throw new GradleException("$name is not set")
+    v
+}
+
+android {
+    defaultConfig {
+        // Only applicationId changes: namespace and Kotlin package stay
+        // com.tutpro.baresip.plus so the JNI symbol names in libbaresip.so still match.
+        def upstreamCode = versionCode
+        def upstreamName = versionName
+        if (upstreamCode == null || upstreamName == null)
+            throw new GradleException('upstream versionCode/versionName not set')
+        applicationId = customApplicationId
+        versionCode = upstreamCode * 100 + customRevision
+        versionName = "${upstreamName}-m3.${customRevision}"
+        project.ext.upstreamVersionName = upstreamName
+        project.ext.upstreamVersionCode = upstreamCode
+    }
+
+    // Overlay resources (app label, launcher background). Build-type source sets
+    // take precedence over main, so no upstream resource file has to be edited.
+    sourceSets.debug.res.srcDir 'src/custom/res'
+    sourceSets.release.res.srcDir 'src/custom/res'
+
+    if (prebuiltNative) {
+        externalNativeBuild.cmake.path = null
+        sourceSets.main.jniLibs.srcDir rootProject.file('prebuilt-jni')
+        // Ship the upstream libraries byte-for-byte (they are already stripped);
+        // this also means no NDK is needed in this mode.
+        packaging.jniLibs.keepDebugSymbols.add('**/*.so')
+    }
+
+    def keystore = System.getenv('APP_KEYSTORE_FILE')
+    if (keystore) {
+        signingConfigs {
+            custom {
+                storeFile = file(keystore)
+                storePassword = requireEnv('APP_KEYSTORE_PASSWORD')
+                keyAlias = requireEnv('APP_KEY_ALIAS')
+                keyPassword = requireEnv('APP_KEY_PASSWORD')
+                enableV1Signing = false
+                enableV2Signing = true
+                enableV3Signing = true
+            }
+        }
+        buildTypes.release.signingConfig = signingConfigs.custom
+    }
+}
+
+// Print the derived version (CI reads these lines).
+tasks.register('printCustomVersion') {
+    def code = android.defaultConfig.versionCode
+    def name = android.defaultConfig.versionName
+    def upCode = project.ext.upstreamVersionCode
+    def upName = project.ext.upstreamVersionName
+    doLast {
+        println "versionCode=$code"
+        println "versionName=$name"
+        println "upstreamVersionCode=$upCode"
+        println "upstreamVersionName=$upName"
+    }
+}
+
+// Make sure the prebuilt libraries belong to the upstream version being built.
+if (prebuiltNative) {
+    def expected = project.ext.upstreamVersionName
+    def marker = rootProject.file('prebuilt-jni/VERSION')
+    tasks.named('preBuild') {
+        doFirst {
+            if (!marker.exists())
+                throw new GradleException("prebuilt-jni/ is empty: run ci/fetch-prebuilt-jni.sh $expected")
+            def actual = marker.text.trim()
+            if (actual != expected)
+                throw new GradleException("prebuilt-jni/ holds $actual but the sources are $expected: run ci/fetch-prebuilt-jni.sh $expected")
+        }
+    }
+}

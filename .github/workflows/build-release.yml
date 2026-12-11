@@ -75,7 +75,7 @@ jobs:
           base64 -d <<<"$APP_KEYSTORE_B64" > "$APP_KEYSTORE_FILE"
           # Retry: Maven Central sometimes answers 429 to shared runner IPs.
           for attempt in 1 2 3; do
-            gradle --no-daemon --console=plain -PprebuiltNative=true \
+            gradle --no-daemon --console=plain --init-script ci/maven-mirror.init.gradle -PprebuiltNative=true \
               -PcustomRevision="${{ steps.ver.outputs.revision }}" :app:assembleRelease && break
             (( attempt < 3 )) || { rm -f "$APP_KEYSTORE_FILE"; exit 1; }
             echo "::warning::Gradle failed (attempt $attempt), retrying in $(( attempt * 90 ))s"; sleep $(( attempt * 90 ))

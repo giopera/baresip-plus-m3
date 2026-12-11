@@ -6,7 +6,7 @@
     <string name="m3_voicemail">Talepost</string>
     <string name="m3_keypad">Tastatur</string>
     <string name="m3_no_recent_calls">Ingen nylige anrop</string>
-    <string name="m3_no_recent_calls_hint">Trykk på tastaturknappen for å ringe</string>
+    <string name="m3_no_recent_calls_hint">Anrop du ringer og mottar, vises her</string>
     <string name="m3_add_account">Legg til en SIP-konto</string>
     <string name="m3_add_account_hint">Du trenger en konto for å ringe og motta anrop</string>
     <string name="m3_see_all">Se alle</string>
@@ -42,4 +42,9 @@
     <string name="m3_tap_to_swap">På vent · trykk for å bytte</string>
     <string name="m3_secure">Samtalesikkerhet</string>
     <string name="m3_add_call">Legg til anrop</string>
+    <string name="m3_search_contacts">Søk i kontakter</string>
+    <string name="m3_contact_settings">Kontaktinnstillinger</string>
+    <string name="m3_no_contacts">Ingen kontakter</string>
+    <string name="m3_no_contacts_hint">Kontakter du legger til, vises her</string>
+    <string name="m3_no_matches">Ingen samsvarende kontakter</string>
 </resources>

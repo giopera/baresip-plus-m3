@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import com.tutpro.baresip.plus.custom.*  // baresip+ M3
 
 @Composable
 fun AppTheme(
@@ -131,7 +132,7 @@ fun AppTheme(
             onDispose {}
         }
 
-    MaterialTheme(colorScheme = colorScheme) {
+    MaterialTheme(colorScheme = customColorScheme(colorScheme, useActualDynamicColors, isDark), typography = CustomTypography, shapes = CustomShapes) {  // baresip+ M3
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background,

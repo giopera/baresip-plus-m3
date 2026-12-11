@@ -6,7 +6,7 @@
     <string name="m3_voicemail">דואר קולי</string>
     <string name="m3_keypad">לוח מקשים</string>
     <string name="m3_no_recent_calls">אין שיחות אחרונות</string>
-    <string name="m3_no_recent_calls_hint">הקש על לחצן לוח המקשים כדי להתקשר</string>
+    <string name="m3_no_recent_calls_hint">שיחות יוצאות ונכנסות יופיעו כאן</string>
     <string name="m3_add_account">הוסף חשבון SIP</string>
     <string name="m3_add_account_hint">נדרש חשבון כדי לבצע ולקבל שיחות</string>
     <string name="m3_see_all">הצג הכל</string>
@@ -42,4 +42,9 @@
     <string name="m3_tap_to_swap">בהמתנה · הקש כדי להחליף</string>
     <string name="m3_secure">אבטחת השיחה</string>
     <string name="m3_add_call">הוסף שיחה</string>
+    <string name="m3_search_contacts">חיפוש אנשי קשר</string>
+    <string name="m3_contact_settings">הגדרות אנשי קשר</string>
+    <string name="m3_no_contacts">אין אנשי קשר</string>
+    <string name="m3_no_contacts_hint">אנשי קשר שתוסיף יופיעו כאן</string>
+    <string name="m3_no_matches">אין אנשי קשר תואמים</string>
 </resources>

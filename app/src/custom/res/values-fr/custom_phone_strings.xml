@@ -6,7 +6,7 @@
     <string name="m3_voicemail">Messagerie</string>
     <string name="m3_keypad">Clavier</string>
     <string name="m3_no_recent_calls">Aucun appel récent</string>
-    <string name="m3_no_recent_calls_hint">Appuyez sur le bouton du clavier pour appeler</string>
+    <string name="m3_no_recent_calls_hint">Les appels passés et reçus apparaissent ici</string>
     <string name="m3_add_account">Ajouter un compte SIP</string>
     <string name="m3_add_account_hint">Un compte est nécessaire pour passer et recevoir des appels</string>
     <string name="m3_see_all">Tout afficher</string>
@@ -42,4 +42,9 @@
     <string name="m3_tap_to_swap">En attente · appuyez pour basculer</string>
     <string name="m3_secure">Sécurité de l\'appel</string>
     <string name="m3_add_call">Ajouter un appel</string>
+    <string name="m3_search_contacts">Rechercher des contacts</string>
+    <string name="m3_contact_settings">Paramètres des contacts</string>
+    <string name="m3_no_contacts">Aucun contact</string>
+    <string name="m3_no_contacts_hint">Les contacts que vous ajoutez apparaissent ici</string>
+    <string name="m3_no_matches">Aucun contact correspondant</string>
 </resources>

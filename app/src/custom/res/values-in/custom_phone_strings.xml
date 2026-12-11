@@ -6,7 +6,7 @@
     <string name="m3_voicemail">Pesan suara</string>
     <string name="m3_keypad">Papan tombol</string>
     <string name="m3_no_recent_calls">Tidak ada panggilan terbaru</string>
-    <string name="m3_no_recent_calls_hint">Ketuk tombol papan tombol untuk menelepon</string>
+    <string name="m3_no_recent_calls_hint">Panggilan keluar dan masuk muncul di sini</string>
     <string name="m3_add_account">Tambahkan akun SIP</string>
     <string name="m3_add_account_hint">Anda memerlukan akun untuk melakukan dan menerima panggilan</string>
     <string name="m3_see_all">Lihat semua</string>
@@ -42,4 +42,9 @@
     <string name="m3_tap_to_swap">Ditahan · ketuk untuk beralih</string>
     <string name="m3_secure">Keamanan panggilan</string>
     <string name="m3_add_call">Tambah panggilan</string>
+    <string name="m3_search_contacts">Cari kontak</string>
+    <string name="m3_contact_settings">Setelan kontak</string>
+    <string name="m3_no_contacts">Tidak ada kontak</string>
+    <string name="m3_no_contacts_hint">Kontak yang Anda tambahkan muncul di sini</string>
+    <string name="m3_no_matches">Tidak ada kontak yang cocok</string>
 </resources>

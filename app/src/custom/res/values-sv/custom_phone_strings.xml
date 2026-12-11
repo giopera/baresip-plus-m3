@@ -6,7 +6,7 @@
     <string name="m3_voicemail">Röstbrevlåda</string>
     <string name="m3_keypad">Knappsats</string>
     <string name="m3_no_recent_calls">Inga senaste samtal</string>
-    <string name="m3_no_recent_calls_hint">Tryck på knappsatsknappen för att ringa</string>
+    <string name="m3_no_recent_calls_hint">Samtal du ringer och tar emot visas här</string>
     <string name="m3_add_account">Lägg till ett SIP-konto</string>
     <string name="m3_add_account_hint">Du behöver ett konto för att ringa och ta emot samtal</string>
     <string name="m3_see_all">Visa alla</string>
@@ -42,4 +42,9 @@
     <string name="m3_tap_to_swap">Parkerat · tryck för att växla</string>
     <string name="m3_secure">Samtalssäkerhet</string>
     <string name="m3_add_call">Lägg till samtal</string>
+    <string name="m3_search_contacts">Sök kontakter</string>
+    <string name="m3_contact_settings">Kontaktinställningar</string>
+    <string name="m3_no_contacts">Inga kontakter</string>
+    <string name="m3_no_contacts_hint">Kontakter du lägger till visas här</string>
+    <string name="m3_no_matches">Inga matchande kontakter</string>
 </resources>

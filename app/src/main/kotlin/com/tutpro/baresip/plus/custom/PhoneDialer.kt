@@ -100,15 +100,15 @@ private fun suggestions(input: String, account: Account?): List<Suggestion> {
     }.take(20)
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+/** Number, contact matches, keypad and call buttons: the Keypad tab ([inTab]) and the
+ *  dialer for "Add call" both draw this. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun PhoneDialer(ctx: Context, viewModel: ViewModel, onClose: () -> Unit, canSwitchAccount: Boolean = true) {
-    BackHandler(onBack = onClose)
+internal fun DialerBody(ctx: Context, viewModel: ViewModel, inTab: Boolean, modifier: Modifier = Modifier) {
     val dialer = viewModel.dialerState
     val selectedAor by viewModel.selectedAor.collectAsState()
     val account = Account.ofAor(selectedAor)
     var keyboardMode by rememberSaveable { mutableStateOf(false) }
-    var accountMenuOpen by remember { mutableStateOf(false) }
     val number = dialer.callUri.value
     val enabled = dialer.callButtonsEnabled.value && dialer.callUriEnabled.value
     val matches = remember(number, selectedAor) { suggestions(number, account) }
@@ -132,6 +132,155 @@ internal fun PhoneDialer(ctx: Context, viewModel: ViewModel, onClose: () -> Unit
             dialer.showCallConferenceButton.value = account != null && account.conferenceCalls && !account.isMobile
     }
 
+    Column(
+        modifier = modifier.fillMaxSize().imePadding(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        // Contact matches fill the space above the number.
+        Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
+            LazyColumn(reverseLayout = true, modifier = Modifier.fillMaxWidth()) {
+                items(matches, key = { "${it.uri}:${it.label}" }) { s ->
+                    ListItem(
+                        modifier = Modifier.clickable {
+                            if (account != null) {
+                                val friendly = Utils.friendlyUri(ctx, s.uri, account, unique = true)
+                                dialer.callUri.value = friendly
+                                dialer.redialUri = s.uri
+                                account.resumeUri = friendly
+                            }
+                        },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        leadingContent = { PeerAvatar(s.uri, 40.dp) },
+                        headlineContent = { Text(s.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        supportingContent = {
+                            Text(
+                                listOf(s.label, s.uri.substringAfter(":")).filter { it.isNotEmpty() }.joinToString(" · "),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    )
+                }
+            }
+        }
+
+        if (keyboardMode) {
+            val focus = remember { FocusRequester() }
+            LaunchedEffect(Unit) { focus.requestFocus() }
+            OutlinedTextField(
+                value = number,
+                onValueChange = ::setNumber,
+                singleLine = true,
+                enabled = dialer.callUriEnabled.value,
+                label = { Text(stringResource(R.string.m3_enter_number)) },
+                textStyle = MaterialTheme.typography.headlineSmall,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Uri,
+                    autoCorrectEnabled = false,
+                    imeAction = ImeAction.Go
+                ),
+                keyboardActions = KeyboardActions(onGo = { place(video = false) }),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).focusRequester(focus)
+            )
+        }
+        else {
+            Row(
+                modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(horizontal = 24.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // In the Keypad tab the conference call sits here (the dialer for
+                // "Add call" has it in its top bar).
+                Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                    if (inTab && account != null && account.conferenceCalls && !account.isMobile)
+                        IconButton(onClick = { place(video = false, conference = true) }, enabled = enabled) {
+                            Icon(Icons.Filled.AddIcCall, stringResource(R.string.m3_conference_call),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                }
+                Text(
+                    text = number.ifEmpty { stringResource(R.string.m3_enter_number) },
+                    style = if (number.isEmpty()) MaterialTheme.typography.bodyLarge
+                            else if (number.length > 13) MaterialTheme.typography.headlineMedium
+                            else MaterialTheme.typography.displaySmall,
+                    color = if (number.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant
+                            else MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.StartEllipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                    if (number.isNotEmpty())
+                        Box(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(CircleShape)
+                                .combinedClickable(
+                                    onClick = { setNumber(number.dropLast(1)) },
+                                    onLongClick = { setNumber("") }
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Icons.AutoMirrored.Outlined.Backspace, stringResource(R.string.m3_backspace),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+            Dialpad(
+                onKey = { if (dialer.callUriEnabled.value) setNumber(number + it) },
+                onLongKey = { key ->
+                    if (key == '0' && dialer.callUriEnabled.value) { setNumber("$number+"); true } else false
+                },
+                modifier = Modifier.padding(horizontal = 24.dp)
+            )
+        }
+
+        Spacer(Modifier.height(20.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 40.dp)
+                .then(if (inTab) Modifier else Modifier.navigationBarsPadding())
+                .padding(bottom = if (inTab) 16.dp else 24.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) {
+                if (account != null && !account.isMobile)
+                    FilledTonalIconButton(onClick = { place(video = true) }, enabled = enabled,
+                        modifier = Modifier.size(56.dp)) {
+                        Icon(Icons.Outlined.Videocam, stringResource(R.string.video_call))
+                    }
+            }
+            Surface(
+                onClick = { place(video = false) },
+                enabled = enabled,
+                shape = CircleShape,
+                color = if (enabled) CallGreen else MaterialTheme.colorScheme.surfaceContainerHighest,
+                contentColor = if (enabled) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(width = 96.dp, height = 72.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(Icons.Filled.Call, stringResource(R.string.call), Modifier.size(32.dp))
+                }
+            }
+            FilledTonalIconButton(onClick = { keyboardMode = !keyboardMode }, modifier = Modifier.size(56.dp)) {
+                if (keyboardMode) Icon(Icons.Filled.Dialpad, stringResource(R.string.m3_use_keypad))
+                else Icon(Icons.Outlined.Keyboard, stringResource(R.string.m3_use_keyboard))
+            }
+        }
+    }
+}
+
+/** Full-screen dialer for "Add call": the account is the one in the call, so no picker. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun PhoneDialer(ctx: Context, viewModel: ViewModel, onClose: () -> Unit) {
+    BackHandler(onBack = onClose)
+    val selectedAor by viewModel.selectedAor.collectAsState()
+    val account = Account.ofAor(selectedAor)
+    val dialer = viewModel.dialerState
+    val enabled = dialer.callButtonsEnabled.value && dialer.callUriEnabled.value
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
@@ -143,183 +292,36 @@ internal fun PhoneDialer(ctx: Context, viewModel: ViewModel, onClose: () -> Unit
                     }
                 },
                 title = {
-                    // The account the call goes out on; tap to call from another one.
-                    val switchable = canSwitchAccount && selectableAccounts().size > 1
-                    Box {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .clickable(enabled = switchable) {
-                                    if (!checkLockedAndToast(ctx)) accountMenuOpen = true
-                                }
-                                .padding(start = 8.dp, end = 4.dp, top = 6.dp, bottom = 6.dp)
-                        ) {
-                            if (account != null) {
-                                StatusDot(selectedAor)
-                                Spacer(Modifier.width(10.dp))
-                            }
-                            Text(
-                                account?.text() ?: "",
-                                style = MaterialTheme.typography.titleMedium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f, fill = false)
-                            )
-                            if (switchable)
-                                Icon(Icons.Filled.ArrowDropDown, stringResource(R.string.m3_choose_account),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (account != null) {
+                            StatusDot(selectedAor)
+                            Spacer(Modifier.width(10.dp))
                         }
-                        AccountMenu(
-                            expanded = accountMenuOpen,
-                            onDismiss = { accountMenuOpen = false },
-                            selectedAor = selectedAor,
-                            onSelect = {
-                                // Switching brings back that account's own draft (showCall);
-                                // keep what was typed here instead.
-                                it.resumeUri = dialer.callUri.value
-                                spinToAor(viewModel, it.aor)
-                            },
-                            width = 300.dp
+                        Text(
+                            account?.text() ?: "",
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 },
                 actions = {
                     if (account != null && account.conferenceCalls && !account.isMobile)
-                        IconButton(onClick = { place(video = false, conference = true) }, enabled = enabled) {
+                        IconButton(
+                            onClick = {
+                                if (checkLockedAndToast(ctx)) return@IconButton
+                                // makeCall() reads this to tell a conference call from a plain one.
+                                dialer.showCallConferenceButton.value = true
+                                callClick(ctx, viewModel, dialer, false)
+                            },
+                            enabled = enabled && dialer.callUri.value.isNotBlank()
+                        ) {
                             Icon(Icons.Filled.AddIcCall, stringResource(R.string.m3_conference_call))
                         }
                 }
             )
         }
     ) { padding ->
-        Column(
-            modifier = Modifier.fillMaxSize().padding(padding).imePadding(),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            // Contact matches fill the space above the number.
-            Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
-                LazyColumn(reverseLayout = true, modifier = Modifier.fillMaxWidth()) {
-                    items(matches, key = { "${it.uri}:${it.label}" }) { s ->
-                        ListItem(
-                            modifier = Modifier.clickable {
-                                if (account != null) {
-                                    val friendly = Utils.friendlyUri(ctx, s.uri, account, unique = true)
-                                    dialer.callUri.value = friendly
-                                    dialer.redialUri = s.uri
-                                    account.resumeUri = friendly
-                                }
-                            },
-                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                            leadingContent = { PeerAvatar(s.uri, 40.dp) },
-                            headlineContent = { Text(s.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                            supportingContent = {
-                                Text(
-                                    listOf(s.label, s.uri.substringAfter(":")).filter { it.isNotEmpty() }.joinToString(" · "),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        )
-                    }
-                }
-            }
-
-            if (keyboardMode) {
-                val focus = remember { FocusRequester() }
-                LaunchedEffect(Unit) { focus.requestFocus() }
-                OutlinedTextField(
-                    value = number,
-                    onValueChange = ::setNumber,
-                    singleLine = true,
-                    enabled = dialer.callUriEnabled.value,
-                    label = { Text(stringResource(R.string.m3_enter_number)) },
-                    textStyle = MaterialTheme.typography.headlineSmall,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Uri,
-                        autoCorrectEnabled = false,
-                        imeAction = ImeAction.Go
-                    ),
-                    keyboardActions = KeyboardActions(onGo = { place(video = false) }),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).focusRequester(focus)
-                )
-            }
-            else {
-                Row(
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(horizontal = 24.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Spacer(Modifier.width(48.dp))
-                    Text(
-                        text = number.ifEmpty { stringResource(R.string.m3_enter_number) },
-                        style = if (number.isEmpty()) MaterialTheme.typography.bodyLarge
-                                else if (number.length > 13) MaterialTheme.typography.headlineMedium
-                                else MaterialTheme.typography.displaySmall,
-                        color = if (number.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant
-                                else MaterialTheme.colorScheme.onSurface,
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
-                        overflow = TextOverflow.StartEllipsis,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                        if (number.isNotEmpty())
-                            Box(
-                                modifier = Modifier
-                                    .size(48.dp)
-                                    .clip(CircleShape)
-                                    .combinedClickable(
-                                        onClick = { setNumber(number.dropLast(1)) },
-                                        onLongClick = { setNumber("") }
-                                    ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(Icons.AutoMirrored.Outlined.Backspace, stringResource(R.string.m3_backspace),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                    }
-                }
-                Spacer(Modifier.height(16.dp))
-                Dialpad(
-                    onKey = { if (dialer.callUriEnabled.value) setNumber(number + it) },
-                    onLongKey = { key ->
-                        if (key == '0' && dialer.callUriEnabled.value) { setNumber("$number+"); true } else false
-                    },
-                    modifier = Modifier.padding(horizontal = 24.dp)
-                )
-            }
-
-            Spacer(Modifier.height(20.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 40.dp).navigationBarsPadding()
-                    .padding(bottom = 24.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) {
-                    if (account != null && !account.isMobile)
-                        FilledTonalIconButton(onClick = { place(video = true) }, enabled = enabled,
-                            modifier = Modifier.size(56.dp)) {
-                            Icon(Icons.Outlined.Videocam, stringResource(R.string.video_call))
-                        }
-                }
-                Surface(
-                    onClick = { place(video = false) },
-                    enabled = enabled,
-                    shape = CircleShape,
-                    color = if (enabled) CallGreen else MaterialTheme.colorScheme.surfaceContainerHighest,
-                    contentColor = if (enabled) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(width = 96.dp, height = 72.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Filled.Call, stringResource(R.string.call), Modifier.size(32.dp))
-                    }
-                }
-                FilledTonalIconButton(onClick = { keyboardMode = !keyboardMode }, modifier = Modifier.size(56.dp)) {
-                    if (keyboardMode) Icon(Icons.Filled.Dialpad, stringResource(R.string.m3_use_keypad))
-                    else Icon(Icons.Outlined.Keyboard, stringResource(R.string.m3_use_keyboard))
-                }
-            }
-        }
+        DialerBody(ctx, viewModel, inTab = false, modifier = Modifier.padding(padding))
     }
 }

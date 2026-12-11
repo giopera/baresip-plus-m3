@@ -6,7 +6,7 @@
     <string name="m3_voicemail">语音信箱</string>
     <string name="m3_keypad">拨号键盘</string>
     <string name="m3_no_recent_calls">没有最近通话</string>
-    <string name="m3_no_recent_calls_hint">点按拨号键盘按钮即可拨打电话</string>
+    <string name="m3_no_recent_calls_hint">拨出和接听的电话会显示在这里</string>
     <string name="m3_add_account">添加 SIP 账号</string>
     <string name="m3_add_account_hint">拨打和接听电话需要一个账号</string>
     <string name="m3_see_all">查看全部</string>
@@ -42,4 +42,9 @@
     <string name="m3_tap_to_swap">保持中 · 点按切换</string>
     <string name="m3_secure">通话安全</string>
     <string name="m3_add_call">添加通话</string>
+    <string name="m3_search_contacts">搜索联系人</string>
+    <string name="m3_contact_settings">联系人设置</string>
+    <string name="m3_no_contacts">没有联系人</string>
+    <string name="m3_no_contacts_hint">您添加的联系人会显示在这里</string>
+    <string name="m3_no_matches">没有匹配的联系人</string>
 </resources>

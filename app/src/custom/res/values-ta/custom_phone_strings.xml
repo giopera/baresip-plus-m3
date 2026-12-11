@@ -6,7 +6,7 @@
     <string name="m3_voicemail">குரலஞ்சல்</string>
     <string name="m3_keypad">விசைப்பலகை</string>
     <string name="m3_no_recent_calls">சமீபத்திய அழைப்புகள் இல்லை</string>
-    <string name="m3_no_recent_calls_hint">அழைக்க விசைப்பலகை பொத்தானைத் தட்டவும்</string>
+    <string name="m3_no_recent_calls_hint">நீங்கள் செய்த மற்றும் பெற்ற அழைப்புகள் இங்கே தோன்றும்</string>
     <string name="m3_add_account">SIP கணக்கைச் சேர்க்கவும்</string>
     <string name="m3_add_account_hint">அழைப்புகளைச் செய்யவும் பெறவும் கணக்கு தேவை</string>
     <string name="m3_see_all">அனைத்தையும் காட்டு</string>
@@ -42,4 +42,9 @@
     <string name="m3_tap_to_swap">நிறுத்தப்பட்டது · மாற தட்டவும்</string>
     <string name="m3_secure">அழைப்புப் பாதுகாப்பு</string>
     <string name="m3_add_call">அழைப்பைச் சேர்</string>
+    <string name="m3_search_contacts">தொடர்புகளைத் தேடு</string>
+    <string name="m3_contact_settings">தொடர்பு அமைப்புகள்</string>
+    <string name="m3_no_contacts">தொடர்புகள் இல்லை</string>
+    <string name="m3_no_contacts_hint">நீங்கள் சேர்க்கும் தொடர்புகள் இங்கே தோன்றும்</string>
+    <string name="m3_no_matches">பொருந்தும் தொடர்புகள் இல்லை</string>
 </resources>

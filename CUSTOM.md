@@ -166,8 +166,9 @@ sync-upstream ─► plan ─► build-release ─► fdroid-repo ─► notify
 - **fdroid-repo**: downloads the newest 3 releases and runs `fdroid update`, which must be
   warning-free, and `fdroid lint`. It then deploys to GitHub Pages with a landing page and
   QR code. Its URL comes from `repo_url` in `fdroid/config.yml`, the single source for the
-  domain. If the Cloudflare variables are set, it then purges the index files from
-  Cloudflare's cache (see below). Upstream's `fastlane/.../changelogs/<code>.txt` becomes each version's
+  domain. If the Cloudflare variables are set, `ci/cf-purge.sh` then purges the index
+  files from Cloudflare's cache and checks that Cloudflare serves the deployed files (see
+  below). Upstream's `fastlane/.../changelogs/<code>.txt` becomes each version's
   "What's new". CI generates the `Builds:`/`CurrentVersion*` entries in a scratch copy of
   the metadata, so the committed metadata never changes.
 - **notify**: any failed run opens a single `automation-failure` issue, or silently updates
@@ -203,12 +204,19 @@ Settings → Pages). DNS is proxied by Cloudflare, so:
   **Full**: **Full (strict)** needs an origin certificate for `repo.giope.re` that GitHub
   will not issue behind the proxy.
 - Cloudflare caches `*.jar` by default. APKs have versioned names, so caching them is
-  harmless, but a stale `entry.jar` next to a fresh `index-v2.json` makes a client's
-  refresh fail its hash check until the cache expires. `fdroid-repo.yml` therefore purges
-  the index files after each deploy when `CLOUDFLARE_ZONE_ID` (variable) and
-  `CLOUDFLARE_API_TOKEN` (secret, permission *Zone → Cache Purge*) are set. The
-  alternative is a Cloudflare Cache Rule that bypasses the cache for `repo.giope.re/repo/`
-  paths ending in `.jar` or `.json`.
+  harmless. But `entry.jar` pins the SHA-256 of `index-v2.json`, so a stale `entry.jar`
+  next to a fresh `index-v2.json` makes F-Droid clients fail with a **signing exception**
+  until the cache expires. When `CLOUDFLARE_ZONE_ID` (variable) and `CLOUDFLARE_API_TOKEN`
+  (secret) are set, `fdroid-repo.yml` runs `ci/cf-purge.sh` after each deploy. It purges
+  the index files, then downloads them through Cloudflare and compares them with the
+  deployed ones, purging again (up to 10 times) while GitHub's own CDN still serves the
+  previous deploy. The job fails if Cloudflare stays stale, which opens the
+  `automation-failure` issue.
+- The token: Cloudflare dashboard → My Profile → API Tokens → *Create Token* → *Custom
+  token*, permission **Zone → Cache Purge → Purge**, zone resources **Include → Specific
+  zone → giope.re**. The zone ID is on the zone's Overview page (right column, *API*).
+- The alternative to the token is a Cloudflare Cache Rule that bypasses the cache for
+  `repo.giope.re/repo/` paths ending in `.jar` or `.json`.
 - To change the domain: edit `repo_url` in `fdroid/config.yml` and the custom domain in
   the Pages settings, update `.github/README.md`, and push. The repo signing key, and so
   the fingerprint, stay the same.
@@ -309,8 +317,9 @@ labels, auto-merge and the workflow permissions are already set up.
    enable unattended updates as described above.
 5. **Protect the custom domain**: on GitHub, Settings (of your account) → Pages → *Add a
    domain* → `repo.giope.re`, then add the TXT record GitHub shows in Cloudflare DNS. That
-   verifies the domain, so no other repository can claim it. Optionally set up the
-   Cloudflare cache purge described under "Domain: repo.giope.re": run
+   verifies the domain, so no other repository can claim it. Then set up the Cloudflare
+   cache purge described under "Domain: repo.giope.re" (without it, clients can get a
+   signing exception right after each release): run
    `gh variable set CLOUDFLARE_ZONE_ID --repo giopera/baresip-plus-m3 --body <zone id>` and
    `gh secret set CLOUDFLARE_API_TOKEN --repo giopera/baresip-plus-m3`.
 6. **Test once on the device**: register a SIP account and place an **audio and a video

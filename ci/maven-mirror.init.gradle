@@ -1,0 +1,24 @@
+// CI-only Gradle init script: resolve Maven Central artifacts through Google's official
+// Maven Central mirror. repo.maven.apache.org rate-limits shared GitHub runner IPs
+// (HTTP 429), which would otherwise break unattended builds. Upstream build files are
+// not touched. Usage: gradle --init-script ci/maven-mirror.init.gradle ...
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+
+def redirect = { RepositoryHandler repos ->
+    repos.withType(MavenArtifactRepository).configureEach { repo ->
+        def url = repo.url.toString()
+        if (url.startsWith('https://repo.maven.apache.org/maven2') || url.startsWith('https://repo1.maven.org/maven2')) {
+            repo.url = mirror
+        }
+    }
+}
+
+settingsEvaluated { settings ->
+    redirect(settings.pluginManagement.repositories)
+    redirect(settings.dependencyResolutionManagement.repositories)
+}
+
+allprojects { project ->
+    redirect(project.buildscript.repositories)
+    redirect(project.repositories)
+}

@@ -8,10 +8,12 @@
 #   fdroid=true when a build happens, when fdroid/ metadata changed in this push,
 #               or when the deployed repo does not serve the newest release (self-healing).
 #
-# Env: FORCE_RELEASE, EVENT_NAME, BEFORE (push only), PAGES_URL, GH_TOKEN
+# Env: FORCE_RELEASE, EVENT_NAME, BEFORE (push only), GH_TOKEN
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# The site root is repo_url without its trailing /repo (fdroid/config.yml is the single source).
+SITE_URL="$(sed -n 's|^repo_url: *\(.*\)/repo/*$|\1|p' fdroid/config.yml)"
 APP_PATHS=(app gradle settings.gradle.kts build.gradle.kts gradle.properties upstream.version)
 build=false; fdroid=false; reason=""
 
@@ -42,7 +44,7 @@ elif [[ "${EVENT_NAME:-}" == "push" && -n "${BEFORE:-}" && ! "$BEFORE" =~ ^0+$ ]
   fdroid=true; reason="$reason; F-Droid metadata changed"
 else
   latest_release="$(gh release list --limit 1 --exclude-drafts --json tagName --jq '.[0].tagName // ""')"
-  deployed="$(curl -fsSL "${PAGES_URL%/}/latest.txt" 2>/dev/null | head -n1 || true)"
+  deployed="$(curl -fsSL "$SITE_URL/latest.txt" 2>/dev/null | head -n1 || true)"
   if [[ -n "$latest_release" && "$deployed" != "$latest_release" ]]; then
     fdroid=true; reason="$reason; F-Droid repo serves '${deployed:-nothing}', newest release is $latest_release"
   fi

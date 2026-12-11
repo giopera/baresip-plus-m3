@@ -67,6 +67,10 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -80,23 +84,60 @@ import com.tutpro.baresip.plus.callClick
 import com.tutpro.baresip.plus.spinToAor
 import com.tutpro.baresip.plus.checkLockedAndToast
 
-private data class Suggestion(val name: String, val uri: String, val label: String)
+/** A contact address to suggest; [match] is the part of the name that matched, if any. */
+private data class Suggestion(val name: String, val uri: String, val label: String, val match: IntRange?)
 
-/** Contacts whose name or number matches the typed text (as upstream's suggestion list). */
+/** The keypad digit of a letter (2 = ABC ... 9 = WXYZ); digits stand for themselves. */
+private fun keypadDigit(c: Char): Char? = when (c.lowercaseChar()) {
+    in 'a'..'c' -> '2'
+    in 'd'..'f' -> '3'
+    in 'g'..'i' -> '4'
+    in 'j'..'l' -> '5'
+    in 'm'..'o' -> '6'
+    in 'p'..'s' -> '7'
+    in 't'..'v' -> '8'
+    in 'w'..'z' -> '9'
+    in '0'..'9' -> c
+    else -> null
+}
+
+/** Where [digits], typed on the keypad, spell part of [name]: from the start of a word on,
+ *  letters as on the keys, accents ignored, spaces and punctuation skipped (so 253733 finds
+ *  "Alfred" and 4677 "Grace Hopper"). The range is in [name]'s characters. */
+private fun keypadMatch(name: String, digits: String): IntRange? {
+    val plain = Utils.unaccent(name).let { if (it.length == name.length) it else name }
+    val keys = plain.indices.mapNotNull { i -> keypadDigit(plain[i])?.let { it to i } }
+    for (start in 0..keys.size - digits.length) {
+        val at = keys[start].second
+        if (at > 0 && plain[at - 1].isLetterOrDigit()) continue  // not at a word start
+        if (digits.indices.all { keys[start + it].first == digits[it] })
+            return at..keys[start + digits.length - 1].second
+    }
+    return null
+}
+
+/** Contacts whose name or number matches the typed text (as upstream's suggestion list),
+ *  and, for digits, whose name the digits spell on the keypad. */
 private fun suggestions(input: String, account: Account?): List<Suggestion> {
     if (input.length < 2 || account == null) return emptyList()
     val normalized = Utils.unaccent(input)
     val numeric = input.filter { it.isDigit() || it == '+' }
     val e164 = if (numeric.isNotEmpty()) Utils.e164Uri("tel:$numeric", account.countryCode).substring(4) else ""
+    val onlyDigits = input.all { it in '0'..'9' }
     return BaresipService.contacts.flatMap { contact ->
         val uris = contact.uris().filter { !Utils.uriMatch(it.uri, account.aor) }
-        val nameMatch = Utils.unaccent(contact.name()).contains(normalized, ignoreCase = true)
+        val name = contact.name()
+        val textAt = Utils.unaccent(name).indexOf(normalized, ignoreCase = true)
+        val nameMatch = if (textAt >= 0 && Utils.unaccent(name).length == name.length)
+                textAt until textAt + normalized.length
+            else if (onlyDigits) keypadMatch(name, input)
+            else null
         uris.filter { u ->
-            nameMatch ||
+            nameMatch != null || textAt >= 0 ||
                 (u.uri.startsWith("tel:") && numeric.isNotEmpty() &&
                     (u.uri.substring(4).contains(numeric) || (e164 != "" && u.uri.substring(4).contains(e164)))) ||
                 (u.uri.startsWith("sip:") && Utils.uriUserPart(u.uri).contains(normalized, ignoreCase = true))
-        }.map { Suggestion(contact.name(), it.uri, it.label) }
+        }.map { Suggestion(name, it.uri, it.label, nameMatch) }
     }.take(20)
 }
 
@@ -151,7 +192,20 @@ internal fun DialerBody(ctx: Context, viewModel: ViewModel, inTab: Boolean, modi
                         },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                         leadingContent = { PeerAvatar(s.uri, 40.dp) },
-                        headlineContent = { Text(s.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        headlineContent = {
+                            val highlight = MaterialTheme.colorScheme.primary
+                            Text(
+                                s.match?.let { m ->
+                                    buildAnnotatedString {
+                                        append(s.name)
+                                        addStyle(SpanStyle(fontWeight = FontWeight.Bold, color = highlight),
+                                            m.first, m.last + 1)
+                                    }
+                                } ?: AnnotatedString(s.name),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
                         supportingContent = {
                             Text(
                                 listOf(s.label, s.uri.substringAfter(":")).filter { it.isNotEmpty() }.joinToString(" · "),

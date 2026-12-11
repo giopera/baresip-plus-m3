@@ -12,12 +12,12 @@ fork works: [CUSTOM.md](../CUSTOM.md).
 
 ## Install from the F-Droid repository
 
-[![Add the repository](https://giopera.github.io/baresip-plus-m3/qr.png)](https://giopera.github.io/baresip-plus-m3/repo?fingerprint=13222F3C4E1A049F78EF75A3EB586AD7D40A57F0CDC3E298D2967B69CD34F763)
+[![Add the repository](https://repo.giope.re/qr.png)](https://repo.giope.re/repo?fingerprint=13222F3C4E1A049F78EF75A3EB586AD7D40A57F0CDC3E298D2967B69CD34F763)
 
 Repository URL (with the signing key fingerprint):
 
 ```
-https://giopera.github.io/baresip-plus-m3/repo?fingerprint=13222F3C4E1A049F78EF75A3EB586AD7D40A57F0CDC3E298D2967B69CD34F763
+https://repo.giope.re/repo?fingerprint=13222F3C4E1A049F78EF75A3EB586AD7D40A57F0CDC3E298D2967B69CD34F763
 ```
 
 - **F-Droid**: open the link above on your phone, or scan the QR code, then confirm

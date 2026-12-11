@@ -83,15 +83,21 @@ app's settings, the wallpaper-based scheme still wins, as it does upstream.
 The main screen is redrawn as a phone app with Material 3 components:
 
 - **Home** (`PhoneHome.kt`): a pill-shaped account switcher on top (status dot, account
-  name; tap to switch accounts, long press to register or unregister, the dot opens the
-  account settings) with the overflow menu (record calls, accounts, settings, backup,
+  name; tap for the account list, long press to register or unregister, the dot opens the
+  account settings; swipe the screen left or right for the next or previous account, as
+  upstream) with the overflow menu (record calls, accounts, settings, backup,
   restore, logcat, about, restart, quit). Below it are the **recent calls** of the selected
   account, grouped as in upstream's call history (tap: call details, phone icon: call back,
   pull down: register again). At the bottom is a `NavigationBar`: Recents, Contacts, Chats,
   and Voicemail when the account has a voicemail URI, with badges for missed calls, unread
   messages and new voicemail. A large dialpad button opens the dialer.
 - **Dialer** (`PhoneDialer.kt`): a 4×3 keypad (long press 0 for +), a keyboard mode for SIP
-  addresses, contact suggestions, call, video call and conference call (top bar).
+  addresses, contact suggestions, call, video call and conference call (top bar). Tap the
+  account in the top bar to call from another one; the typed number stays.
+- **Account list** (`PhoneAccounts.kt`), shared by both: every account with its status dot,
+  the selected one checked. The dots are upstream's icons, which the service sets: green
+  registered, yellow registering, red failed, white not registering (colour-blind set
+  when that option is on).
 - **Calls** (`PhoneCall.kt`): full-screen incoming (decline, answer, video), outgoing and
   in-call screens with mute, keypad (DTMF), speaker, hold/resume, transfer (blind or
   attended), video, call info and the ZRTP lock. Calls on hold show as cards to switch to.

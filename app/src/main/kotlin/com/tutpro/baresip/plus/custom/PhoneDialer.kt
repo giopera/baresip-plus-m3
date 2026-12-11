@@ -3,6 +3,7 @@ package com.tutpro.baresip.plus.custom
 // baresip+ M3: full-screen dialer. It edits upstream's DialerState and places calls with
 // upstream's callClick(), so redial, conference calls and contact URIs behave as before.
 
+import androidx.compose.material.icons.filled.ArrowDropDown
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -76,6 +77,7 @@ import com.tutpro.baresip.plus.R
 import com.tutpro.baresip.plus.Utils
 import com.tutpro.baresip.plus.ViewModel
 import com.tutpro.baresip.plus.callClick
+import com.tutpro.baresip.plus.spinToAor
 import com.tutpro.baresip.plus.checkLockedAndToast
 
 private data class Suggestion(val name: String, val uri: String, val label: String)
@@ -100,12 +102,13 @@ private fun suggestions(input: String, account: Account?): List<Suggestion> {
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
-internal fun PhoneDialer(ctx: Context, viewModel: ViewModel, onClose: () -> Unit) {
+internal fun PhoneDialer(ctx: Context, viewModel: ViewModel, onClose: () -> Unit, canSwitchAccount: Boolean = true) {
     BackHandler(onBack = onClose)
     val dialer = viewModel.dialerState
     val selectedAor by viewModel.selectedAor.collectAsState()
     val account = Account.ofAor(selectedAor)
     var keyboardMode by rememberSaveable { mutableStateOf(false) }
+    var accountMenuOpen by remember { mutableStateOf(false) }
     val number = dialer.callUri.value
     val enabled = dialer.callButtonsEnabled.value && dialer.callUriEnabled.value
     val matches = remember(number, selectedAor) { suggestions(number, account) }
@@ -140,12 +143,46 @@ internal fun PhoneDialer(ctx: Context, viewModel: ViewModel, onClose: () -> Unit
                     }
                 },
                 title = {
-                    Text(
-                        account?.text() ?: "",
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    // The account the call goes out on; tap to call from another one.
+                    val switchable = canSwitchAccount && selectableAccounts().size > 1
+                    Box {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .clickable(enabled = switchable) {
+                                    if (!checkLockedAndToast(ctx)) accountMenuOpen = true
+                                }
+                                .padding(start = 8.dp, end = 4.dp, top = 6.dp, bottom = 6.dp)
+                        ) {
+                            if (account != null) {
+                                StatusDot(selectedAor)
+                                Spacer(Modifier.width(10.dp))
+                            }
+                            Text(
+                                account?.text() ?: "",
+                                style = MaterialTheme.typography.titleMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false)
+                            )
+                            if (switchable)
+                                Icon(Icons.Filled.ArrowDropDown, stringResource(R.string.m3_choose_account),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        AccountMenu(
+                            expanded = accountMenuOpen,
+                            onDismiss = { accountMenuOpen = false },
+                            selectedAor = selectedAor,
+                            onSelect = {
+                                // Switching brings back that account's own draft (showCall);
+                                // keep what was typed here instead.
+                                it.resumeUri = dialer.callUri.value
+                                spinToAor(viewModel, it.aor)
+                            },
+                            width = 300.dp
+                        )
+                    }
                 },
                 actions = {
                     if (account != null && account.conferenceCalls && !account.isMobile)

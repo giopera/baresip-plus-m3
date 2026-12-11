@@ -5,7 +5,7 @@
 #   build=true  when HEAD carries no release yet and app code changed since the last
 #               release tag, when HEAD's tag has no GitHub Release (failed earlier run),
 #               when there is no release tag at all, or when FORCE_RELEASE=true.
-#   fdroid=true when a build happens, when fdroid/ metadata changed in this push,
+#   fdroid=true when a build happens, when fdroid/ metadata or the repo tooling changed,
 #               or when the deployed repo does not serve the newest release (self-healing).
 #
 # Env: FORCE_RELEASE, EVENT_NAME, BEFORE (push only), GH_TOKEN
@@ -40,7 +40,7 @@ if [[ "$build" == "true" ]]; then
   fdroid=true
 elif [[ "${EVENT_NAME:-}" == "push" && -n "${BEFORE:-}" && ! "$BEFORE" =~ ^0+$ ]] &&
      git cat-file -e "$BEFORE^{commit}" 2>/dev/null &&
-     grep -qE '^(fdroid/|ci/make-icons\.py|ci/fdroid-prepare\.py)' < <(git diff --name-only "$BEFORE" HEAD); then
+     grep -qE '^(fdroid/|ci/make-icons\.py|ci/fdroid-prepare\.py|ci/cf-purge\.sh|\.github/workflows/fdroid-repo\.yml)' < <(git diff --name-only "$BEFORE" HEAD); then
   fdroid=true; reason="$reason; F-Droid metadata changed"
 else
   latest_release="$(gh release list --limit 1 --exclude-drafts --json tagName --jq '.[0].tagName // ""')"

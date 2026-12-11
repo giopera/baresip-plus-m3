@@ -156,7 +156,9 @@ sync-upstream ─► plan ─► build-release ─► fdroid-repo ─► notify
   release tag, when HEAD's tag has no Release yet, or on `force_release`. It also redeploys
   the F-Droid repo whenever Pages doesn't serve the newest release. That makes every run
   self-healing: a push that lost its own run is picked up by the next hourly run.
-- **build-release**: fetches the native libs, builds and signs. It then verifies the signer
+- **build-release**: fetches the native libs, builds and signs. CI resolves Maven Central
+  through Google's mirror (`ci/maven-mirror.init.gradle`), because
+  `repo.maven.apache.org` answers HTTP 429 to shared runner IPs. It then verifies the signer
   against `APP_CERT_SHA256`, the applicationId, the versionName, the lib list and JNI. It
   publishes `<app-id>-<versionName>.apk`, a `.sha256` file and the F-Droid changelog, with
   notes that link the source tag and the upstream changelog. It keeps only the newest 10

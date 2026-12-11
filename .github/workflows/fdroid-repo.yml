@@ -121,22 +121,13 @@ jobs:
       - id: deploy
         uses: actions/deploy-pages@v5
 
-      # repo.giope.re is proxied by Cloudflare, which caches *.jar. A stale entry.jar next to a
-      # fresh index-v2.json fails the client's hash check, so purge the index files (APKs have
-      # versioned names and may stay cached). Optional: runs only when the token is configured.
-      - name: Purge Cloudflare cache for the index files
+      # repo.giope.re is proxied by Cloudflare, which caches *.jar: a stale entry.jar next to a
+      # fresh index-v2.json makes clients fail with a signing exception. Purge, then verify
+      # that Cloudflare serves exactly the deployed files (ci/cf-purge.sh). Runs when the
+      # CLOUDFLARE_ZONE_ID variable is set; the token is the CLOUDFLARE_API_TOKEN secret.
+      - name: Purge and verify Cloudflare cache
         if: vars.CLOUDFLARE_ZONE_ID != ''
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ZONE: ${{ vars.CLOUDFLARE_ZONE_ID }}
-        run: |
-          base="$(sed -n 's/^repo_url: *//p' fdroid/config.yml)"
-          site="${base%/repo}"
-          files="$(printf '"%s",' "$site/" "$site/index.html" "$site/latest.txt" "$site/qr.png" \
-            "$base/entry.jar" "$base/entry.json" "$base/index-v2.json" "$base/index-v1.jar" \
-            "$base/index-v1.json" "$base/index.jar" "$base/index.xml" "$base/index.html" "$base/diff/")"
-          sleep 20   # let the Pages deployment propagate before purging
-          curl -fsS -X POST "https://api.cloudflare.com/client/v4/zones/$CF_ZONE/purge_cache" \
-            -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" \
-            --data "{\"files\":[${files%,}]}" | jq -e '.success' >/dev/null
-          echo "Purged the index files from Cloudflare's cache."
+        run: ci/cf-purge.sh site

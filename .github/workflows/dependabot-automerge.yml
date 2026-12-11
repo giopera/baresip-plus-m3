@@ -1,0 +1,61 @@
+# Merge Dependabot's patch/minor GitHub Actions updates after the ci workflow passed on
+# the PR. Major updates stay open for review. Uses the GitHub App token because merging
+# changes to .github/workflows/* needs the 'workflows' permission.
+name: dependabot-automerge
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - id: app
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.SYNC_APP_CLIENT_ID }}
+          private-key: ${{ secrets.SYNC_APP_PRIVATE_KEY }}
+      - name: Merge if patch or minor
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          pr="$(gh pr list --head "$HEAD_BRANCH" --state open --json number,headRefOid,author \
+                 --jq ".[] | select(.headRefOid == \"$HEAD_SHA\" and .author.login == \"app/dependabot\") | .number")"
+          [[ -n "$pr" ]] || { echo "no open Dependabot PR at $HEAD_SHA"; exit 0; }
+          title="$(gh pr view "$pr" --json title --jq .title)"
+          # "ci: bump actions/checkout from 7.0.1 to 7.1.0" (also grouped/multi-update bodies)
+          majors_ok=true
+          while read -r from to; do
+            [[ "${from%%.*}" == "${to%%.*}" ]] || majors_ok=false
+          done < <(gh pr view "$pr" --json body,title --jq '.title + "\n" + .body' |
+                   grep -oE 'from v?[0-9]+(\.[0-9]+)*(`)? to v?[0-9]+(\.[0-9]+)*' |
+                   sed -E 's/from v?([0-9.]+)`? to v?([0-9.]+)/\1 \2/' | sort -u)
+          if [[ "$majors_ok" == "true" ]]; then
+            echo "merging #$pr: $title"
+            gh pr merge "$pr" --squash --delete-branch
+          else
+            echo "#$pr is a major update; leaving it for review: $title"
+          fi
+
+  notify:
+    needs: [merge]
+    if: failure()
+    uses: ./.github/workflows/notify.yml
+    with:
+      failed: true
+      close_on_success: false
+    permissions:
+      issues: write

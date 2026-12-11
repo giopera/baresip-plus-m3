@@ -1,0 +1,114 @@
+# Rebuild and deploy the self-hosted F-Droid repo to GitHub Pages from the newest
+# GitHub Releases (they are the source of truth; no binaries are committed).
+name: fdroid-repo
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  APP_ID: re.giope.baresipplus.m3
+  RELEASES_IN_REPO: 3          # ~105 MB each; GitHub Pages sites are limited to 1 GB
+  FDROIDSERVER_VERSION: 2.4.6
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: custom
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install fdroidserver
+        run: |
+          python -m pip install --quiet "fdroidserver==$FDROIDSERVER_VERSION"
+          find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n1 >> "$GITHUB_PATH"
+
+      - name: Download the newest releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/releases"
+          tags="$(gh release list --limit 100 --exclude-drafts --json tagName,createdAt \
+                    --jq "[.[] | select(.tagName | startswith(\"custom-v\"))] | sort_by(.createdAt) | reverse | .[:$RELEASES_IN_REPO] | .[].tagName")"
+          [[ -n "$tags" ]] || { echo "::error::no releases to publish"; exit 1; }
+          for t in $tags; do
+            gh release download "$t" --dir "$RUNNER_TEMP/releases" --pattern "$APP_ID-*.apk" --pattern 'changelog-*.txt' --pattern '*.sha256'
+          done
+          (cd "$RUNNER_TEMP/releases" && sha256sum -c ./*.sha256)
+          echo "LATEST_TAG=$(head -n1 <<<"$tags")" >> "$GITHUB_ENV"
+
+      - name: Prepare repo
+        env:
+          FDROID_KEYSTORE_B64: ${{ secrets.FDROID_KEYSTORE_B64 }}
+        run: |
+          [[ -n "$FDROID_KEYSTORE_B64" ]] || { echo "::error::FDROID_KEYSTORE_B64 secret is not set"; exit 1; }
+          base64 -d <<<"$FDROID_KEYSTORE_B64" > fdroid/keystore.p12
+          chmod 600 fdroid/config.yml fdroid/keystore.p12
+          python -I ci/fdroid-prepare.py "$RUNNER_TEMP/releases"
+          python -I ci/make-icons.py fdroid/repo-icon.png "fdroid/metadata/$APP_ID/en-US/icon.png"
+
+      - name: fdroid update (must be warning-free)
+        working-directory: fdroid
+        env:
+          FDROID_KEYSTORE_PASSWORD: ${{ secrets.FDROID_KEYSTORE_PASSWORD }}
+          FDROID_KEY_PASSWORD: ${{ secrets.FDROID_KEY_PASSWORD }}
+        run: |
+          fdroid update 2>&1 | tee "$RUNNER_TEMP/update.log"
+          if grep -E 'WARNING|ERROR|CRITICAL' "$RUNNER_TEMP/update.log"; then
+            echo "::error::fdroid update reported warnings"; exit 1
+          fi
+          fdroid lint
+          ls -la repo
+
+      - name: Build Pages site (repo + landing page + QR code)
+        env:
+          FDROID_KEYSTORE_PASSWORD: ${{ secrets.FDROID_KEYSTORE_PASSWORD }}
+          OWNER: ${{ github.repository_owner }}
+          REPO: ${{ github.event.repository.name }}
+        run: |
+          fp="$(keytool -list -v -keystore fdroid/keystore.p12 -storepass:env FDROID_KEYSTORE_PASSWORD -alias baresip-plus-m3-repo \
+                | sed -n 's/^.*SHA256: //p' | head -n1 | tr -d ':')"
+          url="https://$OWNER.github.io/$REPO/repo?fingerprint=$fp"
+          mkdir -p site
+          mv fdroid/repo site/repo
+          python -I -c 'import sys, qrcode; qrcode.make(sys.argv[1], box_size=8, border=2).save(sys.argv[2])' "$url" site/qr.png
+          echo "$LATEST_TAG" > site/latest.txt
+          cat > site/index.html <<EOF
+          <!doctype html><html lang="en"><meta charset="utf-8">
+          <meta name="viewport" content="width=device-width,initial-scale=1">
+          <title>baresip+ M3 F-Droid repository</title>
+          <style>body{font:16px/1.5 system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem}code{word-break:break-all}</style>
+          <h1>baresip+ M3: F-Droid repository</h1>
+          <p>Unofficial builds of baresip+ with a Material 3 theme. Newest release: <b>$LATEST_TAG</b>.</p>
+          <p><a href="$url"><img src="qr.png" alt="QR code for the repository URL" width="240"></a></p>
+          <p>Add this repository in F-Droid, Droid-ify or Neo Store (scan the QR code or open the link on your phone):<br>
+          <code>$url</code></p>
+          <p>Source code and instructions: <a href="https://github.com/$OWNER/$REPO">github.com/$OWNER/$REPO</a></p>
+          </html>
+          EOF
+          du -sh site
+          echo "Repo: $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5

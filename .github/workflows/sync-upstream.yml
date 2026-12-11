@@ -1,0 +1,292 @@
+# Rebase custom onto the newest upstream baresip+ release (mode: sync), or adopt a merged
+# rebase-conflict fix PR (mode: adopt). Called by pipeline.yml; workflow_dispatch is for
+# manual re-runs of the sync step alone (it does not build; run pipeline.yml for that).
+name: sync-upstream
+
+on:
+  workflow_call:
+    inputs:
+      mode:
+        type: string
+        default: sync
+      pr_head:
+        type: string
+        default: ""
+      pr_base:
+        type: string
+        default: ""
+    outputs:
+      changed:
+        value: ${{ jobs.sync.outputs.changed }}
+      version:
+        value: ${{ jobs.sync.outputs.version }}
+      conflict:
+        value: ${{ jobs.sync.outputs.conflict }}
+  workflow_dispatch:
+
+permissions: {}
+
+env:
+  UPSTREAM_REPO: juha-h/baresip-studio
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write        # rerere-cache / upstream-video when no App token is configured
+      issues: write
+      actions: write         # adopt: dispatch a fresh pipeline run
+    outputs:
+      changed: ${{ steps.result.outputs.changed }}
+      version: ${{ steps.latest.outputs.version }}
+      tag: ${{ steps.latest.outputs.tag }}
+      conflict: ${{ steps.rebase.outputs.result == 'conflict' }}
+      pending: ${{ steps.issue.outputs.pending }}
+      ai: ${{ steps.ai.outputs.enabled }}
+    steps:
+      # Pushing rebased commits that contain .github/workflows/* needs the 'workflows'
+      # permission, which GITHUB_TOKEN never has: use the GitHub App token.
+      - id: app
+        if: vars.SYNC_APP_CLIENT_ID != ''
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.SYNC_APP_CLIENT_ID }}
+          private-key: ${{ secrets.SYNC_APP_PRIVATE_KEY }}
+      - name: Warn if no App token
+        if: vars.SYNC_APP_CLIENT_ID == ''
+        run: echo "::warning::SYNC_APP_CLIENT_ID is not set; pushing rebased workflow files with GITHUB_TOKEN will be refused (see CUSTOM.md)."
+
+      - uses: actions/checkout@v7
+        with:
+          ref: custom
+          fetch-depth: 0
+          token: ${{ steps.app.outputs.token || github.token }}
+
+      - name: Git identity and rerere cache
+        run: |
+          git config user.name "baresip-plus-m3[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          ci/sync-upstream.sh rerere-restore
+
+      - id: ai
+        env:
+          HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+        run: echo "enabled=$HAS_KEY" >> "$GITHUB_OUTPUT"
+
+      # ---------------------------------------------------------------- mode: sync
+      - id: current
+        if: inputs.mode != 'adopt'
+        run: ci/sync-upstream.sh current | tee -a "$GITHUB_OUTPUT"
+
+      - id: latest
+        if: inputs.mode != 'adopt'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ci/sync-upstream.sh latest | tee latest.txt | tee -a "$GITHUB_OUTPUT"
+          version="$(sed -n 's/^version=//p' latest.txt)"
+          tag="$(sed -n 's/^tag=//p' latest.txt)"
+          newest="$(printf '%s\n%s\n' "${{ steps.current.outputs.version }}" "$version" | sort -V | tail -n1)"
+          if [[ "$version" != "${{ steps.current.outputs.version }}" && "$newest" == "$version" ]]; then
+            echo "newer=true" >> "$GITHUB_OUTPUT"
+            echo "Upstream baresip+ $version ($tag) is newer than ${{ steps.current.outputs.version }}" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "newer=false" >> "$GITHUB_OUTPUT"
+            echo "custom is on the newest upstream release (${{ steps.current.outputs.version }})" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - id: issue
+        if: steps.latest.outputs.newer == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.latest.outputs.version }}
+        run: |
+          n="$(gh issue list --label rebase-conflict --state open --search "\"baresip+ $VERSION\" in:title" --json number --jq '.[0].number // ""')"
+          echo "number=$n" >> "$GITHUB_OUTPUT"
+          echo "pending=$([[ -n "$n" ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - name: Mirror upstream video branch
+        if: steps.latest.outputs.newer == 'true'
+        run: |
+          git remote add upstream "https://github.com/$UPSTREAM_REPO.git"
+          git fetch --no-tags upstream video
+          git push --force origin refs/remotes/upstream/video:refs/heads/upstream-video
+
+      - id: rebase
+        if: steps.latest.outputs.newer == 'true'
+        env:
+          CONFLICT_FILE: ${{ runner.temp }}/conflict.txt
+        run: |
+          echo "old_head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          ci/sync-upstream.sh rebase "${{ steps.latest.outputs.tag }}" | tee -a "$GITHUB_OUTPUT"
+
+      - name: Push rebased custom and tag
+        if: steps.rebase.outputs.result == 'ok'
+        env:
+          VERSION: ${{ steps.latest.outputs.version }}
+          TAG: ${{ steps.latest.outputs.tag }}
+          OLD_HEAD: ${{ steps.rebase.outputs.old_head }}
+        run: |
+          ci/sync-upstream.sh finalize "$VERSION" "$TAG"
+          git push --atomic --force-with-lease="refs/heads/custom:$OLD_HEAD" origin \
+            HEAD:refs/heads/custom "HEAD:refs/tags/custom-v$VERSION-m3.0"
+          echo "Rebased custom onto $TAG and tagged custom-v$VERSION-m3.0" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Close resolved rebase-conflict issues
+        if: steps.rebase.outputs.result == 'ok'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in $(gh issue list --label rebase-conflict --state open --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "Resolved: custom was rebased onto baresip+ ${{ steps.latest.outputs.version }} in $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          done
+
+      - name: Report rebase conflict
+        if: steps.rebase.outputs.result == 'conflict' && steps.issue.outputs.pending != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.latest.outputs.version }}
+          TAG: ${{ steps.latest.outputs.tag }}
+          OLD_TAG: ${{ steps.current.outputs.tag }}
+          STOPPED_AT: ${{ steps.rebase.outputs.stopped_at }}
+          AI: ${{ steps.ai.outputs.enabled }}
+        run: |
+          # shellcheck disable=SC2016  # jq variable in single quotes
+          enc() { jq -rn --arg s "$1" '$s|@uri'; }
+          compare="https://github.com/$UPSTREAM_REPO/compare/$(enc "$OLD_TAG")...$(enc "$TAG")"
+          {
+            echo "Rebasing \`custom\` onto upstream **baresip+ $VERSION** (\`$TAG\`) stopped with a conflict that the rerere cache does not know yet."
+            echo
+            echo "- Upstream range: $compare"
+            echo "- Patch being applied: $STOPPED_AT"
+            echo "- Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo
+            echo "Conflicting files:"
+            while IFS= read -r f; do printf -- '- %s\n' "\`$f\`"; done < "${{ runner.temp }}/conflict.txt"
+            echo
+            if [[ "$AI" == "true" ]]; then
+              echo "An AI resolver is configured: it will open a pull request from \`sync/v$VERSION\`. Review it; **merging it is the only action needed**."
+            else
+              echo "Resolve it as described in CUSTOM.md (\"Resolving a rebase-conflict issue\") and open a PR from \`sync/v$VERSION\` into \`custom\`; merging it continues the pipeline."
+            fi
+          } > body.md
+          # Older conflicts are superseded by this newer upstream release.
+          for n in $(gh issue list --label rebase-conflict --state open --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "Superseded by upstream baresip+ $VERSION."
+          done
+          gh issue create --label rebase-conflict --title "Rebase conflict: custom onto baresip+ $VERSION" --body-file body.md
+
+      - name: Save rerere cache
+        if: steps.rebase.outputs.result != ''
+        run: ci/sync-upstream.sh rerere-save
+
+      # --------------------------------------------------------------- mode: adopt
+      - name: Adopt merged conflict-fix PR
+        if: inputs.mode == 'adopt'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_HEAD: ${{ inputs.pr_head }}
+          PR_BASE: ${{ inputs.pr_base }}
+        run: |
+          git fetch origin "$PR_HEAD" "$PR_BASE"
+          merged="$(git rev-parse origin/custom)"
+          # Teach rerere how each conflict was resolved, so it never has to be resolved again.
+          ci/sync-upstream.sh learn "$PR_BASE" "$PR_HEAD"
+          ci/sync-upstream.sh rerere-save
+          # custom becomes the clean rebased stack from the PR (not the merge commit).
+          git push --force-with-lease="refs/heads/custom:$merged" origin "$PR_HEAD:refs/heads/custom"
+          version="$(git show "$PR_HEAD:upstream.version" | sed -n 's/^version=//p')"
+          for n in $(gh issue list --label rebase-conflict --state open --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "Resolved by the merged fix PR; custom is now on baresip+ $version."
+          done
+          # A pull_request run cannot deploy GitHub Pages (environment is limited to custom),
+          # so continue in a fresh pipeline run on custom. workflow_dispatch is one of the
+          # events GITHUB_TOKEN is allowed to trigger.
+          gh workflow run pipeline.yml --ref custom
+          echo "Adopted PR head $PR_HEAD as custom (baresip+ $version) and started the pipeline." >> "$GITHUB_STEP_SUMMARY"
+
+      - id: result
+        if: always()
+        run: |
+          changed=false
+          [[ "${{ steps.rebase.outputs.result }}" == "ok" || "${{ inputs.mode }}" == "adopt" ]] && changed=true
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+
+  # Optional: let Claude resolve a new conflict on sync/v<version> and open a PR.
+  ai-resolve:
+    needs: [sync]
+    if: >-
+      needs.sync.outputs.conflict == 'true' && needs.sync.outputs.pending != 'true' &&
+      needs.sync.outputs.ai == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - id: app
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.SYNC_APP_CLIENT_ID }}
+          private-key: ${{ secrets.SYNC_APP_PRIVATE_KEY }}
+      - uses: actions/checkout@v7
+        with:
+          ref: custom
+          fetch-depth: 0
+          token: ${{ steps.app.outputs.token }}
+      - name: Recreate the conflict
+        id: rebase
+        env:
+          CONFLICT_FILE: ${{ runner.temp }}/conflict.txt
+        run: |
+          git config user.name "baresip-plus-m3[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config core.editor true
+          ci/sync-upstream.sh rerere-restore
+          ci/sync-upstream.sh rebase "${{ needs.sync.outputs.tag }}" --keep-conflict | tee -a "$GITHUB_OUTPUT"
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ steps.app.outputs.token }}
+          claude_args: >-
+            --max-turns 60
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git add:*),Bash(git rm:*),Bash(git rebase --continue),Bash(git checkout --theirs:*),Bash(git checkout --ours:*)"
+          prompt: |
+            A `git rebase` of this fork's patch stack (branch `custom`) onto the upstream
+            baresip+ release tag `${{ needs.sync.outputs.tag }}` stopped with merge conflicts.
+            Read CUSTOM.md first: it explains the fork's rules (minimal upstream edits, new code
+            in the com.tutpro.baresip.plus.custom package, never change the Kotlin package or
+            Gradle namespace).
+
+            Resolve every conflict so that upstream's new changes are kept AND the fork's patch
+            still does what its commit message says. Keep the fork's edits to upstream files as
+            small as before. After resolving the files of a step, `git add` them and run
+            `git rebase --continue` (core.editor is already `true`). Repeat until the rebase has
+            finished. Do not push, do not create branches, do not touch anything unrelated.
+            If a conflict cannot be resolved safely, stop and explain why.
+      - name: Push sync branch and open PR
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          VERSION: ${{ needs.sync.outputs.version }}
+          TAG: ${{ needs.sync.outputs.tag }}
+        run: |
+          if [[ -d "$(git rev-parse --git-path rebase-merge)" ]]; then
+            echo "::error::The AI resolver did not finish the rebase."; git diff --name-only --diff-filter=U; exit 1
+          fi
+          ci/sync-upstream.sh finalize "$VERSION" "$TAG"
+          git push --force origin "HEAD:refs/heads/sync/v$VERSION"
+          issue="$(gh issue list --label rebase-conflict --state open --search "\"baresip+ $VERSION\" in:title" --json number --jq '.[0].number // ""')"
+          pr="$(gh pr create --base custom --head "sync/v$VERSION" \
+                 --title "Rebase custom onto baresip+ $VERSION [sync]" \
+                 --body "Automatic conflict resolution by Claude for ${issue:+#$issue}. CI builds this PR; review the diff of the conflicting files, then merge (any merge method). Merging resets \`custom\` to this branch, teaches the rerere cache the resolution and releases the build.")"
+          [[ -n "$issue" ]] && gh issue comment "$issue" --body "AI fix PR: $pr"
+          echo "Opened $pr" >> "$GITHUB_STEP_SUMMARY"
+
+  # The brief: a conflict fails the run (after the issue and the optional PR exist).
+  conflict:
+    needs: [sync, ai-resolve]
+    if: always() && needs.sync.outputs.conflict == 'true' && needs.sync.outputs.pending != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "::error::Rebase onto baresip+ ${{ needs.sync.outputs.version }} needs a conflict resolution (see the rebase-conflict issue)."
+          exit 1

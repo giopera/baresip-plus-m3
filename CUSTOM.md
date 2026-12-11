@@ -97,7 +97,9 @@ The main screen is redrawn as a phone app with Material 3 components:
     right for the next or previous account, as upstream.
   - **Keypad** (`PhoneDialer.kt`, `DialerBody`): a 4×3 keypad (long press 0 for +), a
     keyboard mode for SIP addresses, contact suggestions, and call, video call and
-    conference call buttons. Switching account keeps the typed number.
+    conference call buttons. Switching account keeps the typed number. Digits also find
+    names by the letters on the keys (253733 finds "Alfred"), from the start of any word,
+    accents ignored; the matched letters are shown in bold.
   - **Contacts** (`PhoneContacts.kt`) puts a search bar where the account pill is. The list
     is upstream's (favourites first, then by letter), with a call button on each row. Tap a
     contact for upstream's contact screen, long press to delete, and use the button to add

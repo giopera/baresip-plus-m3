@@ -1,0 +1,13 @@
+# Keep the CI tooling current. Gradle dependencies come from upstream, so only
+# GitHub Actions are updated here. Patch/minor updates are merged automatically
+# by dependabot-automerge.yml once the ci workflow has passed.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: custom
+    schedule:
+      interval: weekly
+    labels: [dependencies, github_actions]
+    commit-message:
+      prefix: ci

@@ -32,6 +32,12 @@ jobs:
         with:
           ref: custom
 
+      # apksigner on newer default JDKs prints JVM native-access notices; use 21 like the build.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
@@ -72,7 +78,9 @@ jobs:
           FDROID_KEY_PASSWORD: ${{ secrets.FDROID_KEY_PASSWORD }}
         run: |
           fdroid update 2>&1 | tee "$RUNNER_TEMP/update.log"
-          if grep -E 'WARNING|ERROR|CRITICAL' "$RUNNER_TEMP/update.log"; then
+          # Fail on any fdroidserver warning; ignore only JVM native-access notices from apksigner.
+          if grep -E 'WARNING|ERROR|CRITICAL' "$RUNNER_TEMP/update.log" |
+             grep -vE 'restricted method in java\.lang\.System|System::loadLibrary has been called|enable-native-access|Restricted methods will be blocked'; then
             echo "::error::fdroid update reported warnings"; exit 1
           fi
           fdroid lint

@@ -54,7 +54,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: ci/fetch-prebuilt-jni.sh "${{ steps.ver.outputs.upstream }}"
       - name: Build (unsigned release, upstream debug signing config)
-        run: gradle --no-daemon --console=plain -PprebuiltNative=true :app:assembleRelease
+        run: |
+          # Retry: Maven Central sometimes answers 429 to shared runner IPs.
+          for attempt in 1 2 3; do
+            gradle --no-daemon --console=plain -PprebuiltNative=true :app:assembleRelease && break
+            (( attempt < 3 )) || exit 1
+            echo "::warning::Gradle failed (attempt $attempt), retrying in $(( attempt * 90 ))s"; sleep $(( attempt * 90 ))
+          done
       - name: Check JNI symbols and callbacks
         run: |
           BT="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n1)"

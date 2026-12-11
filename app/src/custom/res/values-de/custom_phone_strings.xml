@@ -6,7 +6,7 @@
     <string name="m3_voicemail">Mailbox</string>
     <string name="m3_keypad">Tastenfeld</string>
     <string name="m3_no_recent_calls">Keine letzten Anrufe</string>
-    <string name="m3_no_recent_calls_hint">Tippe auf das Tastenfeld, um anzurufen</string>
+    <string name="m3_no_recent_calls_hint">Getätigte und empfangene Anrufe erscheinen hier</string>
     <string name="m3_add_account">SIP-Konto hinzufügen</string>
     <string name="m3_add_account_hint">Du brauchst ein Konto, um Anrufe zu tätigen und anzunehmen</string>
     <string name="m3_see_all">Alle anzeigen</string>
@@ -42,4 +42,9 @@
     <string name="m3_tap_to_swap">Gehalten · zum Wechseln tippen</string>
     <string name="m3_secure">Anrufsicherheit</string>
     <string name="m3_add_call">Anruf hinzufügen</string>
+    <string name="m3_search_contacts">Kontakte durchsuchen</string>
+    <string name="m3_contact_settings">Kontakteinstellungen</string>
+    <string name="m3_no_contacts">Keine Kontakte</string>
+    <string name="m3_no_contacts_hint">Hinzugefügte Kontakte erscheinen hier</string>
+    <string name="m3_no_matches">Keine passenden Kontakte</string>
 </resources>

@@ -3,7 +3,6 @@
      values-<lang>/custom_phone_strings.xml; missing ones fall back to English. -->
 <resources>
     <string name="m3_recents">Recents</string>
-    <string name="m3_contacts">Contacts</string>
     <string name="m3_chats">Chats</string>
     <string name="m3_voicemail">Voicemail</string>
     <string name="m3_keypad">Keypad</string>
@@ -44,5 +43,4 @@
     <string name="m3_tap_to_swap">On hold · tap to switch</string>
     <string name="m3_secure">Call security</string>
     <string name="m3_add_call">Add call</string>
-    <string name="m3_calls_on_hold">Calls on hold</string>
 </resources>

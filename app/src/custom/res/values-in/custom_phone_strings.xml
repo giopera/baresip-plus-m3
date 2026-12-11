@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- baresip+ M3: phone-style screens. Keep the keys in step with values/custom_phone_strings.xml -->
+<resources>
+    <string name="m3_recents">Terbaru</string>
+    <string name="m3_chats">Obrolan</string>
+    <string name="m3_voicemail">Pesan suara</string>
+    <string name="m3_keypad">Papan tombol</string>
+    <string name="m3_no_recent_calls">Tidak ada panggilan terbaru</string>
+    <string name="m3_no_recent_calls_hint">Ketuk tombol papan tombol untuk menelepon</string>
+    <string name="m3_add_account">Tambahkan akun SIP</string>
+    <string name="m3_add_account_hint">Anda memerlukan akun untuk melakukan dan menerima panggilan</string>
+    <string name="m3_see_all">Lihat semua</string>
+    <string name="m3_just_now">Baru saja</string>
+    <string name="m3_call_back">Telepon balik</string>
+    <string name="m3_choose_account">Pilih akun</string>
+    <string name="m3_toggle_registration">Tekan lama untuk mendaftar atau membatalkan pendaftaran</string>
+    <string name="m3_record_calls">Rekam panggilan</string>
+    <string name="m3_more_options">Opsi lainnya</string>
+    <string name="m3_back">Kembali</string>
+    <string name="m3_enter_number">Masukkan nomor atau alamat SIP</string>
+    <string name="m3_backspace">Hapus</string>
+    <string name="m3_use_keyboard">Ketik alamat SIP</string>
+    <string name="m3_use_keypad">Tampilkan papan tombol</string>
+    <string name="m3_conference_call">Panggilan konferensi</string>
+    <string name="m3_mute">Bisukan</string>
+    <string name="m3_speaker">Speaker</string>
+    <string name="m3_hold">Tahan</string>
+    <string name="m3_resume">Lanjutkan</string>
+    <string name="m3_transfer">Transfer</string>
+    <string name="m3_complete_transfer">Hubungkan</string>
+    <string name="m3_video">Video</string>
+    <string name="m3_hide_keypad">Sembunyikan papan tombol</string>
+    <string name="m3_end_call">Akhiri panggilan</string>
+    <string name="m3_answer">Jawab</string>
+    <string name="m3_answer_video">Video</string>
+    <string name="m3_decline">Tolak</string>
+    <string name="m3_calling">Memanggil…</string>
+    <string name="m3_incoming_call">Panggilan masuk</string>
+    <string name="m3_incoming_video_call">Panggilan video masuk</string>
+    <string name="m3_on_hold">Ditahan</string>
+    <string name="m3_held_by_peer">Ditahan oleh pihak lain</string>
+    <string name="m3_tap_to_swap">Ditahan · ketuk untuk beralih</string>
+    <string name="m3_secure">Keamanan panggilan</string>
+    <string name="m3_add_call">Tambah panggilan</string>
+</resources>

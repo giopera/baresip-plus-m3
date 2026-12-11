@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- baresip+ M3: phone-style screens. Keep the keys in step with values/custom_phone_strings.xml -->
+<resources>
+    <string name="m3_recents">Скорошни</string>
+    <string name="m3_chats">Чатове</string>
+    <string name="m3_voicemail">Гласова поща</string>
+    <string name="m3_keypad">Клавиатура</string>
+    <string name="m3_no_recent_calls">Няма скорошни обаждания</string>
+    <string name="m3_no_recent_calls_hint">Докоснете бутона на клавиатурата, за да се обадите</string>
+    <string name="m3_add_account">Добавете SIP профил</string>
+    <string name="m3_add_account_hint">Нужен ви е профил, за да провеждате и получавате обаждания</string>
+    <string name="m3_see_all">Вижте всички</string>
+    <string name="m3_just_now">Току-що</string>
+    <string name="m3_call_back">Обратно обаждане</string>
+    <string name="m3_choose_account">Изберете профил</string>
+    <string name="m3_toggle_registration">Задръжте, за да регистрирате или отрегистрирате</string>
+    <string name="m3_record_calls">Записване на обажданията</string>
+    <string name="m3_more_options">Още опции</string>
+    <string name="m3_back">Назад</string>
+    <string name="m3_enter_number">Въведете номер или SIP адрес</string>
+    <string name="m3_backspace">Изтриване</string>
+    <string name="m3_use_keyboard">Въведете SIP адрес</string>
+    <string name="m3_use_keypad">Показване на клавиатурата</string>
+    <string name="m3_conference_call">Конферентно обаждане</string>
+    <string name="m3_mute">Без звук</string>
+    <string name="m3_speaker">Високоговорител</string>
+    <string name="m3_hold">Задържане</string>
+    <string name="m3_resume">Продължаване</string>
+    <string name="m3_transfer">Прехвърляне</string>
+    <string name="m3_complete_transfer">Свързване</string>
+    <string name="m3_video">Видео</string>
+    <string name="m3_hide_keypad">Скриване на клавиатурата</string>
+    <string name="m3_end_call">Край на обаждането</string>
+    <string name="m3_answer">Отговор</string>
+    <string name="m3_answer_video">Видео</string>
+    <string name="m3_decline">Отхвърляне</string>
+    <string name="m3_calling">Обаждане…</string>
+    <string name="m3_incoming_call">Входящо обаждане</string>
+    <string name="m3_incoming_video_call">Входящо видеообаждане</string>
+    <string name="m3_on_hold">Задържано</string>
+    <string name="m3_held_by_peer">Задържано от другата страна</string>
+    <string name="m3_tap_to_swap">Задържано · докоснете за превключване</string>
+    <string name="m3_secure">Сигурност на обаждането</string>
+    <string name="m3_add_call">Добавяне на обаждане</string>
+</resources>

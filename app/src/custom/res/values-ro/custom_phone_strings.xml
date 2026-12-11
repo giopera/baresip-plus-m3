@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- baresip+ M3: phone-style screens. Keep the keys in step with values/custom_phone_strings.xml -->
+<resources>
+    <string name="m3_recents">Recente</string>
+    <string name="m3_chats">Conversații</string>
+    <string name="m3_voicemail">Mesagerie vocală</string>
+    <string name="m3_keypad">Tastatură</string>
+    <string name="m3_no_recent_calls">Niciun apel recent</string>
+    <string name="m3_no_recent_calls_hint">Atinge butonul tastaturii pentru a suna</string>
+    <string name="m3_add_account">Adaugă un cont SIP</string>
+    <string name="m3_add_account_hint">Ai nevoie de un cont pentru a efectua și a primi apeluri</string>
+    <string name="m3_see_all">Vezi tot</string>
+    <string name="m3_just_now">Chiar acum</string>
+    <string name="m3_call_back">Sună înapoi</string>
+    <string name="m3_choose_account">Alege contul</string>
+    <string name="m3_toggle_registration">Apasă lung pentru a înregistra sau a anula înregistrarea</string>
+    <string name="m3_record_calls">Înregistrează apelurile</string>
+    <string name="m3_more_options">Mai multe opțiuni</string>
+    <string name="m3_back">Înapoi</string>
+    <string name="m3_enter_number">Introdu un număr sau o adresă SIP</string>
+    <string name="m3_backspace">Șterge</string>
+    <string name="m3_use_keyboard">Scrie o adresă SIP</string>
+    <string name="m3_use_keypad">Afișează tastatura</string>
+    <string name="m3_conference_call">Apel de conferință</string>
+    <string name="m3_mute">Fără sunet</string>
+    <string name="m3_speaker">Difuzor</string>
+    <string name="m3_hold">Așteptare</string>
+    <string name="m3_resume">Reia</string>
+    <string name="m3_transfer">Transferă</string>
+    <string name="m3_complete_transfer">Conectează</string>
+    <string name="m3_video">Video</string>
+    <string name="m3_hide_keypad">Ascunde tastatura</string>
+    <string name="m3_end_call">Închide apelul</string>
+    <string name="m3_answer">Răspunde</string>
+    <string name="m3_answer_video">Video</string>
+    <string name="m3_decline">Respinge</string>
+    <string name="m3_calling">Se apelează…</string>
+    <string name="m3_incoming_call">Apel primit</string>
+    <string name="m3_incoming_video_call">Apel video primit</string>
+    <string name="m3_on_hold">În așteptare</string>
+    <string name="m3_held_by_peer">Pus în așteptare de interlocutor</string>
+    <string name="m3_tap_to_swap">În așteptare · atinge pentru a comuta</string>
+    <string name="m3_secure">Securitatea apelului</string>
+    <string name="m3_add_call">Adaugă un apel</string>
+</resources>

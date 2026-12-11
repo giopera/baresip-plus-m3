@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- baresip+ M3: phone-style screens. Keep the keys in step with values/custom_phone_strings.xml -->
+<resources>
+    <string name="m3_recents">Nylige</string>
+    <string name="m3_chats">Chatter</string>
+    <string name="m3_voicemail">Talepost</string>
+    <string name="m3_keypad">Tastatur</string>
+    <string name="m3_no_recent_calls">Ingen nylige anrop</string>
+    <string name="m3_no_recent_calls_hint">Trykk på tastaturknappen for å ringe</string>
+    <string name="m3_add_account">Legg til en SIP-konto</string>
+    <string name="m3_add_account_hint">Du trenger en konto for å ringe og motta anrop</string>
+    <string name="m3_see_all">Se alle</string>
+    <string name="m3_just_now">Akkurat nå</string>
+    <string name="m3_call_back">Ring tilbake</string>
+    <string name="m3_choose_account">Velg konto</string>
+    <string name="m3_toggle_registration">Trykk lenge for å registrere eller avregistrere</string>
+    <string name="m3_record_calls">Ta opp anrop</string>
+    <string name="m3_more_options">Flere alternativer</string>
+    <string name="m3_back">Tilbake</string>
+    <string name="m3_enter_number">Skriv inn et nummer eller en SIP-adresse</string>
+    <string name="m3_backspace">Slett</string>
+    <string name="m3_use_keyboard">Skriv en SIP-adresse</string>
+    <string name="m3_use_keypad">Vis tastatur</string>
+    <string name="m3_conference_call">Konferansesamtale</string>
+    <string name="m3_mute">Demp</string>
+    <string name="m3_speaker">Høyttaler</string>
+    <string name="m3_hold">Sett på vent</string>
+    <string name="m3_resume">Gjenoppta</string>
+    <string name="m3_transfer">Sett over</string>
+    <string name="m3_complete_transfer">Koble til</string>
+    <string name="m3_video">Video</string>
+    <string name="m3_hide_keypad">Skjul tastatur</string>
+    <string name="m3_end_call">Avslutt samtale</string>
+    <string name="m3_answer">Svar</string>
+    <string name="m3_answer_video">Video</string>
+    <string name="m3_decline">Avvis</string>
+    <string name="m3_calling">Ringer…</string>
+    <string name="m3_incoming_call">Innkommende anrop</string>
+    <string name="m3_incoming_video_call">Innkommende videosamtale</string>
+    <string name="m3_on_hold">På vent</string>
+    <string name="m3_held_by_peer">Satt på vent av den andre parten</string>
+    <string name="m3_tap_to_swap">På vent · trykk for å bytte</string>
+    <string name="m3_secure">Samtalesikkerhet</string>
+    <string name="m3_add_call">Legg til anrop</string>
+</resources>

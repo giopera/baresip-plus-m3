@@ -1,0 +1,5 @@
+# Categories offered by this repo (fdroidserver 2.4+ requires custom repos to define them).
+Connectivity:
+  name: Connectivity
+Phone & SMS:
+  name: Phone & SMS

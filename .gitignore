@@ -18,3 +18,11 @@ gradle/wrapper/gradle-wrapper.jar
 /distribution/*
 /distribution.video/*
 /distribution.video
+
+# baresip+ M3 fork
+/prebuilt-jni/
+/fdroid/repo/
+/fdroid/tmp/
+/fdroid/keystore.p12
+*.jks
+*.keystore

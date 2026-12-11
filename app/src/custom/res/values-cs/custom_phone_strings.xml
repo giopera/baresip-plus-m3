@@ -6,7 +6,7 @@
     <string name="m3_voicemail">Hlasová schránka</string>
     <string name="m3_keypad">Klávesnice</string>
     <string name="m3_no_recent_calls">Žádné nedávné hovory</string>
-    <string name="m3_no_recent_calls_hint">Klepnutím na tlačítko klávesnice zahájíte hovor</string>
+    <string name="m3_no_recent_calls_hint">Uskutečněné a přijaté hovory se zobrazí zde</string>
     <string name="m3_add_account">Přidat účet SIP</string>
     <string name="m3_add_account_hint">K volání a přijímání hovorů potřebujete účet</string>
     <string name="m3_see_all">Zobrazit vše</string>
@@ -42,4 +42,9 @@
     <string name="m3_tap_to_swap">Přidržen · klepnutím přepnete</string>
     <string name="m3_secure">Zabezpečení hovoru</string>
     <string name="m3_add_call">Přidat hovor</string>
+    <string name="m3_search_contacts">Hledat kontakty</string>
+    <string name="m3_contact_settings">Nastavení kontaktů</string>
+    <string name="m3_no_contacts">Žádné kontakty</string>
+    <string name="m3_no_contacts_hint">Přidané kontakty se zobrazí zde</string>
+    <string name="m3_no_matches">Žádné odpovídající kontakty</string>
 </resources>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- baresip+ M3: phone-style screens. Keep the keys in step with values/custom_phone_strings.xml -->
+<resources>
+    <string name="m3_recents">Недавние</string>
+    <string name="m3_chats">Чаты</string>
+    <string name="m3_voicemail">Голосовая почта</string>
+    <string name="m3_keypad">Клавиатура</string>
+    <string name="m3_no_recent_calls">Нет недавних вызовов</string>
+    <string name="m3_no_recent_calls_hint">Нажмите кнопку клавиатуры, чтобы позвонить</string>
+    <string name="m3_add_account">Добавьте SIP-профиль</string>
+    <string name="m3_add_account_hint">Профиль нужен, чтобы звонить и принимать вызовы</string>
+    <string name="m3_see_all">Показать все</string>
+    <string name="m3_just_now">Только что</string>
+    <string name="m3_call_back">Перезвонить</string>
+    <string name="m3_choose_account">Выбрать профиль</string>
+    <string name="m3_toggle_registration">Долгое нажатие — зарегистрировать или отменить регистрацию</string>
+    <string name="m3_record_calls">Записывать звонки</string>
+    <string name="m3_more_options">Другие параметры</string>
+    <string name="m3_back">Назад</string>
+    <string name="m3_enter_number">Введите номер или SIP-адрес</string>
+    <string name="m3_backspace">Удалить</string>
+    <string name="m3_use_keyboard">Ввести SIP-адрес</string>
+    <string name="m3_use_keypad">Показать клавиатуру</string>
+    <string name="m3_conference_call">Конференц-вызов</string>
+    <string name="m3_mute">Без звука</string>
+    <string name="m3_speaker">Динамик</string>
+    <string name="m3_hold">Удержать</string>
+    <string name="m3_resume">Продолжить</string>
+    <string name="m3_transfer">Передать</string>
+    <string name="m3_complete_transfer">Соединить</string>
+    <string name="m3_video">Видео</string>
+    <string name="m3_hide_keypad">Скрыть клавиатуру</string>
+    <string name="m3_end_call">Завершить вызов</string>
+    <string name="m3_answer">Ответить</string>
+    <string name="m3_answer_video">Видео</string>
+    <string name="m3_decline">Отклонить</string>
+    <string name="m3_calling">Вызов…</string>
+    <string name="m3_incoming_call">Входящий вызов</string>
+    <string name="m3_incoming_video_call">Входящий видеозвонок</string>
+    <string name="m3_on_hold">На удержании</string>
+    <string name="m3_held_by_peer">Удерживается собеседником</string>
+    <string name="m3_tap_to_swap">На удержании · нажмите, чтобы переключиться</string>
+    <string name="m3_secure">Безопасность вызова</string>
+    <string name="m3_add_call">Добавить вызов</string>
+</resources>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- baresip+ M3: phone-style screens. Keep the keys in step with values/custom_phone_strings.xml -->
+<resources>
+    <string name="m3_recents">Recenti</string>
+    <string name="m3_chats">Chat</string>
+    <string name="m3_voicemail">Segreteria</string>
+    <string name="m3_keypad">Tastierino</string>
+    <string name="m3_no_recent_calls">Nessuna chiamata recente</string>
+    <string name="m3_no_recent_calls_hint">Tocca il pulsante del tastierino per chiamare</string>
+    <string name="m3_add_account">Aggiungi un account SIP</string>
+    <string name="m3_add_account_hint">Serve un account per fare e ricevere chiamate</string>
+    <string name="m3_see_all">Mostra tutto</string>
+    <string name="m3_just_now">Adesso</string>
+    <string name="m3_call_back">Richiama</string>
+    <string name="m3_choose_account">Scegli account</string>
+    <string name="m3_toggle_registration">Tieni premuto per registrare o annullare la registrazione</string>
+    <string name="m3_record_calls">Registra chiamate</string>
+    <string name="m3_more_options">Altre opzioni</string>
+    <string name="m3_back">Indietro</string>
+    <string name="m3_enter_number">Inserisci un numero o un indirizzo SIP</string>
+    <string name="m3_backspace">Cancella</string>
+    <string name="m3_use_keyboard">Digita un indirizzo SIP</string>
+    <string name="m3_use_keypad">Mostra tastierino</string>
+    <string name="m3_conference_call">Chiamata in conferenza</string>
+    <string name="m3_mute">Muto</string>
+    <string name="m3_speaker">Altoparlante</string>
+    <string name="m3_hold">Attesa</string>
+    <string name="m3_resume">Riprendi</string>
+    <string name="m3_transfer">Trasferisci</string>
+    <string name="m3_complete_transfer">Collega</string>
+    <string name="m3_video">Video</string>
+    <string name="m3_hide_keypad">Nascondi tastierino</string>
+    <string name="m3_end_call">Termina chiamata</string>
+    <string name="m3_answer">Rispondi</string>
+    <string name="m3_answer_video">Video</string>
+    <string name="m3_decline">Rifiuta</string>
+    <string name="m3_calling">Chiamata in corso…</string>
+    <string name="m3_incoming_call">Chiamata in arrivo</string>
+    <string name="m3_incoming_video_call">Videochiamata in arrivo</string>
+    <string name="m3_on_hold">In attesa</string>
+    <string name="m3_held_by_peer">Messa in attesa dall\'altra persona</string>
+    <string name="m3_tap_to_swap">In attesa · tocca per passare</string>
+    <string name="m3_secure">Sicurezza chiamata</string>
+    <string name="m3_add_call">Aggiungi chiamata</string>
+    <!-- upstream has no Italian; this one upstream label shows on the home screen -->
+    <string name="contacts">Contatti</string>
+</resources>

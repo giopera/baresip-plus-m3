@@ -82,27 +82,35 @@ app's settings, the wallpaper-based scheme still wins, as it does upstream.
 
 The main screen is redrawn as a phone app with Material 3 components:
 
-- **Home** (`PhoneHome.kt`): a pill-shaped account switcher on top (status dot, account
-  name; tap for the account list, long press to register or unregister, the dot opens the
-  account settings; swipe the screen left or right for the next or previous account, as
-  upstream) with the overflow menu (record calls, accounts, settings, backup,
-  restore, logcat, about, restart, quit). Below it are the **recent calls** of the selected
-  account, grouped as in upstream's call history (tap: call details, phone icon: call back,
-  pull down: register again). At the bottom is a `NavigationBar`: Recents, Contacts, Chats,
-  and Voicemail when the account has a voicemail URI, with badges for missed calls, unread
-  messages and new voicemail. A large dialpad button opens the dialer.
-- **Dialer** (`PhoneDialer.kt`): a 4×3 keypad (long press 0 for +), a keyboard mode for SIP
-  addresses, contact suggestions, call, video call and conference call (top bar). Tap the
-  account in the top bar to call from another one; the typed number stays.
-- **Account list** (`PhoneAccounts.kt`), shared by both: every account with its status dot,
-  the selected one checked. The dots are upstream's icons, which the service sets: green
-  registered, yellow registering, red failed, white not registering (colour-blind set
-  when that option is on).
+- **Home** (`PhoneHome.kt`): three tabs in a `NavigationBar`, **Keypad**, **Recents** and
+  **Contacts**, followed by Chats and Voicemail (when the account has a voicemail URI),
+  which open upstream's screens. Badges show missed calls, unread messages and new
+  voicemail. Back from Keypad or Contacts slides to Recents and follows the predictive
+  back gesture. A "dial" action (a contact's dial button, `tel:` links from other apps)
+  opens the Keypad tab with the number filled in.
+  - Keypad and Recents have a pill-shaped account switcher on top: status dot and account
+    name. Tap it for the account list, long press to register or unregister, tap the dot
+    for the account settings. Its overflow menu has record calls, accounts, settings,
+    backup, restore, logcat, about, restart and quit.
+  - **Recents** lists the selected account's calls, grouped as in upstream's call history
+    (tap: call details, phone icon: call back, pull down: register again). Swipe left or
+    right for the next or previous account, as upstream.
+  - **Keypad** (`PhoneDialer.kt`, `DialerBody`): a 4×3 keypad (long press 0 for +), a
+    keyboard mode for SIP addresses, contact suggestions, and call, video call and
+    conference call buttons. Switching account keeps the typed number.
+  - **Contacts** (`PhoneContacts.kt`) puts a search bar where the account pill is. The list
+    is upstream's (favourites first, then by letter), with a call button on each row. Tap a
+    contact for upstream's contact screen, long press to delete, and use the button to add
+    one. The search bar's menu opens upstream's contacts screen for contact source, call
+    action, import, export and delete all.
+- **Account list** (`PhoneAccounts.kt`): every account with its status dot, the selected one
+  checked. The dots are upstream's icons, which the service sets: green registered, yellow
+  registering, red failed, white not registering (colour-blind set when that option is on).
 - **Calls** (`PhoneCall.kt`): full-screen incoming (decline, answer, video), outgoing and
   in-call screens with mute, keypad (DTMF), speaker, hold/resume, transfer (blind or
   attended), video, call info and the ZRTP lock. Calls on hold show as cards to switch to.
-  With the only call on hold, the keypad slot becomes "Add call". **Conference calls** keep
-  upstream's own call cards.
+  With the only call on hold, the keypad slot becomes "Add call", which opens the
+  dialer full screen (`PhoneDialer`). **Conference calls** keep upstream's own call cards.
 
 Upstream's `MainScreen` still runs around it: lifecycle, permissions, the service-event
 dialogs and the full-screen video layout are unchanged. The new screens call upstream's

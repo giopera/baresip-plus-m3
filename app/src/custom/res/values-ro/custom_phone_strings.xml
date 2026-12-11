@@ -6,7 +6,7 @@
     <string name="m3_voicemail">Mesagerie vocală</string>
     <string name="m3_keypad">Tastatură</string>
     <string name="m3_no_recent_calls">Niciun apel recent</string>
-    <string name="m3_no_recent_calls_hint">Atinge butonul tastaturii pentru a suna</string>
+    <string name="m3_no_recent_calls_hint">Apelurile efectuate și primite apar aici</string>
     <string name="m3_add_account">Adaugă un cont SIP</string>
     <string name="m3_add_account_hint">Ai nevoie de un cont pentru a efectua și a primi apeluri</string>
     <string name="m3_see_all">Vezi tot</string>
@@ -42,4 +42,9 @@
     <string name="m3_tap_to_swap">În așteptare · atinge pentru a comuta</string>
     <string name="m3_secure">Securitatea apelului</string>
     <string name="m3_add_call">Adaugă un apel</string>
+    <string name="m3_search_contacts">Caută contacte</string>
+    <string name="m3_contact_settings">Setări contacte</string>
+    <string name="m3_no_contacts">Niciun contact</string>
+    <string name="m3_no_contacts_hint">Contactele adăugate apar aici</string>
+    <string name="m3_no_matches">Niciun contact potrivit</string>
 </resources>

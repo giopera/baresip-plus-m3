@@ -6,7 +6,7 @@
     <string name="m3_voicemail">Vastaaja</string>
     <string name="m3_keypad">Näppäimistö</string>
     <string name="m3_no_recent_calls">Ei viimeaikaisia puheluita</string>
-    <string name="m3_no_recent_calls_hint">Soita napauttamalla näppäimistöpainiketta</string>
+    <string name="m3_no_recent_calls_hint">Soitetut ja vastaanotetut puhelut näkyvät tässä</string>
     <string name="m3_add_account">Lisää SIP-tili</string>
     <string name="m3_add_account_hint">Tarvitset tilin soittaaksesi ja vastaanottaaksesi puheluita</string>
     <string name="m3_see_all">Näytä kaikki</string>
@@ -42,4 +42,9 @@
     <string name="m3_tap_to_swap">Pidossa · vaihda napauttamalla</string>
     <string name="m3_secure">Puhelun suojaus</string>
     <string name="m3_add_call">Lisää puhelu</string>
+    <string name="m3_search_contacts">Hae yhteystietoja</string>
+    <string name="m3_contact_settings">Yhteystietoasetukset</string>
+    <string name="m3_no_contacts">Ei yhteystietoja</string>
+    <string name="m3_no_contacts_hint">Lisäämäsi yhteystiedot näkyvät tässä</string>
+    <string name="m3_no_matches">Ei vastaavia yhteystietoja</string>
 </resources>

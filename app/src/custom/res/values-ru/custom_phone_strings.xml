@@ -6,7 +6,7 @@
     <string name="m3_voicemail">Голосовая почта</string>
     <string name="m3_keypad">Клавиатура</string>
     <string name="m3_no_recent_calls">Нет недавних вызовов</string>
-    <string name="m3_no_recent_calls_hint">Нажмите кнопку клавиатуры, чтобы позвонить</string>
+    <string name="m3_no_recent_calls_hint">Исходящие и входящие вызовы появятся здесь</string>
     <string name="m3_add_account">Добавьте SIP-профиль</string>
     <string name="m3_add_account_hint">Профиль нужен, чтобы звонить и принимать вызовы</string>
     <string name="m3_see_all">Показать все</string>
@@ -42,4 +42,9 @@
     <string name="m3_tap_to_swap">На удержании · нажмите, чтобы переключиться</string>
     <string name="m3_secure">Безопасность вызова</string>
     <string name="m3_add_call">Добавить вызов</string>
+    <string name="m3_search_contacts">Поиск контактов</string>
+    <string name="m3_contact_settings">Настройки контактов</string>
+    <string name="m3_no_contacts">Нет контактов</string>
+    <string name="m3_no_contacts_hint">Добавленные контакты появятся здесь</string>
+    <string name="m3_no_matches">Нет подходящих контактов</string>
 </resources>

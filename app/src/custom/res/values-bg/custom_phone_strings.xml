@@ -6,7 +6,7 @@
     <string name="m3_voicemail">Гласова поща</string>
     <string name="m3_keypad">Клавиатура</string>
     <string name="m3_no_recent_calls">Няма скорошни обаждания</string>
-    <string name="m3_no_recent_calls_hint">Докоснете бутона на клавиатурата, за да се обадите</string>
+    <string name="m3_no_recent_calls_hint">Проведените и получените обаждания ще се показват тук</string>
     <string name="m3_add_account">Добавете SIP профил</string>
     <string name="m3_add_account_hint">Нужен ви е профил, за да провеждате и получавате обаждания</string>
     <string name="m3_see_all">Вижте всички</string>
@@ -42,4 +42,9 @@
     <string name="m3_tap_to_swap">Задържано · докоснете за превключване</string>
     <string name="m3_secure">Сигурност на обаждането</string>
     <string name="m3_add_call">Добавяне на обаждане</string>
+    <string name="m3_search_contacts">Търсене в контактите</string>
+    <string name="m3_contact_settings">Настройки на контактите</string>
+    <string name="m3_no_contacts">Няма контакти</string>
+    <string name="m3_no_contacts_hint">Добавените контакти ще се показват тук</string>
+    <string name="m3_no_matches">Няма съвпадащи контакти</string>
 </resources>

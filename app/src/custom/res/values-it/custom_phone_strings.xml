@@ -6,7 +6,7 @@
     <string name="m3_voicemail">Segreteria</string>
     <string name="m3_keypad">Tastierino</string>
     <string name="m3_no_recent_calls">Nessuna chiamata recente</string>
-    <string name="m3_no_recent_calls_hint">Tocca il pulsante del tastierino per chiamare</string>
+    <string name="m3_no_recent_calls_hint">Le chiamate fatte e ricevute compaiono qui</string>
     <string name="m3_add_account">Aggiungi un account SIP</string>
     <string name="m3_add_account_hint">Serve un account per fare e ricevere chiamate</string>
     <string name="m3_see_all">Mostra tutto</string>
@@ -44,4 +44,9 @@
     <string name="m3_add_call">Aggiungi chiamata</string>
     <!-- upstream has no Italian; this one upstream label shows on the home screen -->
     <string name="contacts">Contatti</string>
+    <string name="m3_search_contacts">Cerca contatti</string>
+    <string name="m3_contact_settings">Impostazioni contatti</string>
+    <string name="m3_no_contacts">Nessun contatto</string>
+    <string name="m3_no_contacts_hint">I contatti che aggiungi compaiono qui</string>
+    <string name="m3_no_matches">Nessun contatto corrispondente</string>
 </resources>

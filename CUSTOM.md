@@ -1,0 +1,287 @@
+# baresip+ M3: how this fork works
+
+An unofficial, long-lived fork of [baresip+](https://github.com/juha-h/baresip-studio)
+(the `video` branch of `juha-h/baresip-studio`) with a custom Material 3 theme. It
+rebuilds itself for every upstream release and publishes to a self-hosted F-Droid repo.
+The fork's README is [.github/README.md](.github/README.md). Upstream's `README.md` is left
+untouched.
+
+| | |
+|---|---|
+| applicationId | `re.giope.baresipplus.m3` (installs next to the official app) |
+| Launcher name | `baresip+ M3` |
+| Kotlin package / Gradle namespace | `com.tutpro.baresip.plus` (unchanged on purpose, see below) |
+| Theme seed | `#006C4C` |
+| F-Droid repo | https://giopera.github.io/baresip-plus-m3/repo |
+| Repo fingerprint (SHA-256) | `13222F3C4E1A049F78EF75A3EB586AD7D40A57F0CDC3E298D2967B69CD34F763` |
+| App signing cert (SHA-256) | `015fbbbec9e2063c1e708873cc1e772ff71dd36e75d9a95b0947f58ae02f4770` |
+| License | BSD-3-Clause, like upstream |
+
+## Branches
+
+| Branch | Content | Who writes it |
+|---|---|---|
+| `custom` (default) | A **small patch stack** rebased onto the upstream release tag being built | You (push/merge) and the pipeline (rebase, force-with-lease) |
+| `upstream-video` | Mirror of upstream `video` | The pipeline only. Never commit to it |
+| `rerere-cache` | Contents of `.git/rr-cache`: every conflict resolution learned so far | The pipeline only |
+| `sync/v<version>` | Temporary branch for a rebase-conflict fix PR | AI resolver or you |
+
+Release tags are `custom-v<upstream>-m3.<N>`, e.g. `custom-v85.0.0-m3.0`. Tags are kept
+forever, even when old GitHub Releases are pruned. Every release links to its exact
+source tag.
+
+## Patch stack
+
+New code lives in new files: the `com.tutpro.baresip.plus.custom` package, `app/custom.gradle`,
+`app/src/custom/res/`, `ci/`, `fdroid/` and `.github/`. Upstream files are edited only to
+call into it.
+
+**Upstream files touched** (keep this list current when you add patches):
+
+| File | Lines | Why |
+|---|---|---|
+| `app/build.gradle.kts` | +2 | `apply(from = "custom.gradle")` at the end |
+| `app/src/main/kotlin/com/tutpro/baresip/plus/Theme.kt` | +2 −1 | Import of the `custom` package. The `MaterialTheme(...)` call uses `customColorScheme(...)`, `CustomTypography` and `CustomShapes` |
+| `.gitignore` | +9 | `prebuilt-jni/`, F-Droid build output, keystores, `__pycache__/` |
+
+Fork-only files:
+
+- `app/custom.gradle`: applicationId, derived versioning, `-PprebuiltNative`, release signing.
+  It is Groovy because a Kotlin script plugin applied with `apply(from)` can't see AGP's types.
+- `app/src/custom/res/values/custom_overrides.xml`: app label, and the launcher background
+  `#A8F2CE`, which is primary tone 90 of the seed. The darker seed tone would hide the blue
+  "b+" logo. This is a build-type source set (debug and release), so it overrides `main`
+  without editing upstream resources.
+- `app/src/main/kotlin/com/tutpro/baresip/plus/custom/`: `CustomColors.kt` (generated) and
+  `CustomTheme.kt` (typography, shapes, `customColorScheme()`).
+- `upstream.version`: the upstream release `custom` is based on. CI updates it by folding
+  the change into the commit that owns the file, so the stack doesn't grow with each release.
+
+### Changing the theme
+
+`CustomColors.kt` is generated with Google's `material-color-utilities` (`SchemeTonalSpot`,
+spec 2021, i.e. Material Theme Builder with "Color match" off). To change the seed:
+
+```bash
+cd ci/colors && npm ci && node gen-colors.mjs '#RRGGBB'
+```
+
+Then update `ic_launcher_background` in `custom_overrides.xml` (use primary tone 90 from
+the palette comment in `CustomColors.kt`) and push. When **Dynamic colors** is on in the
+app's settings, the wallpaper-based scheme still wins, as it does upstream.
+
+### Adding replacement screens later (not done yet)
+
+Every upstream screen registers itself through an extension like
+`fun NavGraphBuilder.aboutScreenRoute(navController)` (e.g. `AboutScreen.kt`). They are all
+called from the single `NavHost { ... }` block in `MainActivity.kt` (`NavHost(navController,
+startDestination = "main")`). To replace a screen without touching its upstream file:
+
+1. Write the new screen in the `custom` package, e.g. `custom/AboutScreenM3.kt`, with its own
+   `fun NavGraphBuilder.customAboutScreenRoute(navController: NavController)` that registers
+   **the same route string** (`"about"`) and the **same arguments** as upstream's.
+2. In `MainActivity.kt`, swap that one call: `aboutScreenRoute(navController)` becomes
+   `customAboutScreenRoute(navController)`, plus one `import com.tutpro.baresip.plus.custom.*`
+   line if it is not there yet. That's one changed line per screen; add it to the table above.
+3. Reuse upstream's view models and `Api`/`BaresipService` state as they are. Don't copy
+   them, so upstream fixes keep flowing in.
+
+`MainScreen.kt` (~3.9k lines) is the riskiest to replace. Wrap upstream composables rather
+than copying them where possible.
+
+## Never change the package or namespace
+
+`libbaresip.so` exports JNI functions named `Java_com_tutpro_baresip_plus_<Class>_<method>`,
+and the C code calls back into `com/tutpro/baresip/plus/...` by name. The prebuilt native
+library therefore only works while class and method names stay identical. Only the
+`applicationId` differs. Upstream's ProGuard rules (`-dontobfuscate`) keep the names
+intact through R8.
+
+## Native libraries (prebuilt-JNI mode)
+
+The native build (NDK + FFmpeg + codecs, from `libbaresip-android`) is slow and fragile,
+so release builds take the `.so` files unchanged from the **official upstream release APK
+of the same version**:
+
+1. `ci/fetch-prebuilt-jni.sh <version>` downloads that release's `app-release.apk`,
+   verifies upstream's signing certificate (`ci/upstream-cert.sha256`), and extracts
+   `lib/<abi>/*.so` into `prebuilt-jni/`. Libraries that AndroidX AARs provide are left
+   out, because Gradle packages those itself.
+2. `gradle -PprebuiltNative=true assembleRelease` disables CMake, adds `prebuilt-jni/` as
+   a `jniLibs` dir, and ships the files byte-for-byte (no stripping, so no NDK is needed).
+   The build refuses to start if `prebuilt-jni/VERSION` doesn't match the sources.
+3. `ci/check-jni.py --apk <apk>` checks that every Kotlin `external fun` has an exported
+   symbol (or is registered with `RegisterNatives`). It also checks that every Java method
+   the C code calls back (`GetMethodID`) is still in the dex. CI runs it on every build.
+
+Verified for 85.0.0: 112 `external fun`s, of which 110 are exported symbols and 2 are
+`RegisterNatives` (Camera2). All 8 callbacks are present. All 20 `lib/` entries are
+byte-identical to upstream. Manifest permissions are identical, except the one that is
+scoped to the applicationId.
+
+## Versions are derived, never edited
+
+- `versionCode = upstreamVersionCode * 100 + customRevision`, for example 350 → 35000.
+- `versionName = <upstream>-m3.<customRevision>`, for example `85.0.0-m3.0`.
+- `customRevision` (0–99) is computed by `ci/derive-version.sh`. It is the next N after the
+  existing `custom-v<upstream>-m3.N` tags, or the tag already on HEAD when a run is
+  repeated. CI passes it as `-PcustomRevision=N`. Local builds default to 0.
+- A new upstream release always starts at `-m3.0`. Its versionCode is higher than any
+  `-m3.N` of the previous upstream version, so updates are monotonic either way.
+
+## The pipeline
+
+`.github/workflows/pipeline.yml` is the only entry point. It runs hourly, on any push to
+`custom`, on manual dispatch, and when a `sync/*` PR is merged. It chains reusable
+workflows with `workflow_call`, because events created with `GITHUB_TOKEN` (tags, releases)
+would not start other workflows:
+
+```
+sync-upstream ─► plan ─► build-release ─► fdroid-repo ─► notify
+   (rebase)     (what     (sign, verify,    (Pages)      (issue open/close)
+                 to do)    GitHub Release)
+```
+
+- **sync-upstream**: lists upstream Releases and picks the newest one named `baresip+ X.Y.Z`
+  that already has `app-release.apk`. Tag typos such as `v85,0.0` are normalised. Tags
+  without a Release are skipped until the Release appears, and plain-baresip releases are
+  ignored. If that release is newer than `upstream.version`, the workflow:
+  1. mirrors `upstream-video`,
+  2. rebases `custom` onto the release **tag**, replaying known resolutions from the rerere
+     cache,
+  3. folds the new version into `upstream.version`,
+  4. pushes `custom` (`--force-with-lease`) and `custom-v<version>-m3.0` atomically.
+- **plan** (`ci/plan.sh`) decides whether a build is needed. It builds when HEAD is
+  untagged and `app/`, the Gradle files or `upstream.version` changed since the last
+  release tag, when HEAD's tag has no Release yet, or on `force_release`. It also redeploys
+  the F-Droid repo whenever Pages doesn't serve the newest release. That makes every run
+  self-healing: a push that lost its own run is picked up by the next hourly run.
+- **build-release**: fetches the native libs, builds and signs. It then verifies the signer
+  against `APP_CERT_SHA256`, the applicationId, the versionName, the lib list and JNI. It
+  publishes `<app-id>-<versionName>.apk`, a `.sha256` file and the F-Droid changelog, with
+  notes that link the source tag and the upstream changelog. It keeps only the newest 10
+  GitHub Releases (their tags stay).
+- **fdroid-repo**: downloads the newest 3 releases and runs `fdroid update`, which must be
+  warning-free, and `fdroid lint`. It then deploys to GitHub Pages with a landing page and
+  QR code. Upstream's `fastlane/.../changelogs/<code>.txt` becomes each version's
+  "What's new". CI generates the `Builds:`/`CurrentVersion*` entries in a scratch copy of
+  the metadata, so the committed metadata never changes.
+- **notify**: any failed run opens a single `automation-failure` issue, or silently updates
+  its body if one is already open. The next green pipeline run closes it.
+
+Other workflows:
+
+| Workflow | Job |
+|---|---|
+| `ci.yml` | Pull requests into `custom`: actionlint, unsigned prebuilt-mode build, JNI check, APK artifact |
+| `dependabot-automerge.yml` | Merges Dependabot patch/minor Actions updates after `ci` passed; leaves majors open |
+| `keepalive.yml` | Monthly; re-enables all workflows through the API so the 60-day inactivity rule never disables the schedule |
+| `.github/dependabot.yml` | GitHub Actions only (Gradle dependencies come from upstream) |
+
+### Why a GitHub App token is needed
+
+Chaining uses `workflow_call`, so no token is needed for that. However, GitHub refuses
+**any** push by `GITHUB_TOKEN` that creates or changes `.github/workflows/*`. Rebasing
+`custom` rewrites the commit that adds the workflows, so the sync push, the AI fix branch
+and merging Dependabot's workflow updates all need a token with the `workflows`
+permission. A GitHub App is used (`SYNC_APP_CLIENT_ID` variable plus `SYNC_APP_PRIVATE_KEY`
+secret) because, unlike a PAT, it never expires. Until it is set up, everything works
+except pushing a rebase. That first fails when upstream publishes a new release, and the
+failure issue tells you.
+
+## Your own changes
+
+Push or merge to `custom`. A push that touches app code produces the next `-m3.N`
+release, and the F-Droid update follows on its own. Pushes that only touch docs or CI
+don't release. To rebuild without code changes, run **pipeline** manually with
+`force_release`.
+
+## Resolving a rebase-conflict issue
+
+A conflict that the rerere cache doesn't know produces a `rebase-conflict` issue. The
+issue lists the conflicting files, the patch being applied and the upstream compare range.
+The run fails once. Later hourly runs retry quietly with rerere, but don't re-run the AI
+or fail again for the same version.
+
+**With the AI resolver** (only if the `ANTHROPIC_API_KEY` secret exists): it resolves the
+conflict on `sync/v<version>` and opens a PR titled `... [sync]`. `ci.yml` builds the PR.
+Review the diff of the conflicting files, then **merge it; that is the only click**. On
+merge, the pipeline:
+
+1. replays the old stack and takes each resolution from the PR, so rerere learns it,
+2. saves the rerere cache,
+3. resets `custom` to the PR head (the merge commit itself is discarded),
+4. closes the issue and starts a fresh pipeline run, which tags, builds, releases and
+   updates F-Droid.
+
+**By hand:**
+
+```bash
+git fetch origin && git switch -C fix origin/custom
+git remote add upstream https://github.com/juha-h/baresip-studio.git 2>/dev/null || true
+ci/sync-upstream.sh rerere-restore
+ci/sync-upstream.sh rebase '<new upstream tag from the issue>' --keep-conflict
+# edit the files, git add them, git -c core.editor=true rebase --continue; repeat until done
+ci/sync-upstream.sh finalize <new version> '<new upstream tag>'
+git push origin HEAD:refs/heads/sync/v<new version>
+gh pr create --base custom --head sync/v<new version> --title "Rebase custom onto baresip+ <new version> [sync]" --body "Manual conflict resolution"
+```
+
+Then merge the PR; everything after that is automatic, as above. A conflict resolved once
+is replayed by rerere on every later release.
+
+## Keys
+
+| Key | Where | Secrets |
+|---|---|---|
+| App signing (RSA 4096, PKCS12, valid until 2056) | `~/keys/baresip-plus-m3/app-release.p12` | `APP_KEYSTORE_B64`, `APP_KEYSTORE_PASSWORD`, `APP_KEY_ALIAS`, `APP_KEY_PASSWORD`; variable `APP_CERT_SHA256` |
+| F-Droid repo index (separate key) | `~/keys/baresip-plus-m3/fdroid-repo.p12` | `FDROID_KEYSTORE_B64`, `FDROID_KEYSTORE_PASSWORD`, `FDROID_KEY_PASSWORD` |
+
+Passwords are in `~/keys/baresip-plus-m3/secrets.env` (mode 0600). PKCS12 uses one
+password for both the store and the key.
+
+**If you lose the app key**, every installed copy has to be uninstalled (losing its data)
+before a build signed with a new key can be installed. **If you lose the repo key**,
+everyone has to remove and re-add the repo with a new fingerprint. Back both up offline.
+
+## Phone: updates that install themselves
+
+- **targetSdk check: OK.** Android only lets an installer update an app without a prompt
+  (`setRequireUserAction(USER_ACTION_NOT_REQUIRED)`) when the app targets a recent enough
+  API level. Android 12 needs targetSdk ≥ 29, 13 needs ≥ 30, 14 needs ≥ 31, 15 needs ≥ 33,
+  16 needs ≥ 34 and 17 needs ≥ 35. This app has targetSdk **37** (inherited from
+  upstream), which satisfies every Android release up to 17. Upstream tracks the newest
+  API level, and future Android versions raise the minimum.
+- The installer must also be the **installer of record** (the app that first installed
+  it) and must declare `UPDATE_PACKAGES_WITHOUT_USER_ACTION`. F-Droid, Droid-ify and
+  Obtainium all declare it. So **install the app from the client you want to own its
+  updates**, not with `adb` or a browser download.
+- **F-Droid**: Settings → *Automatically install updates*. Unattended installs need
+  Android 12 or newer.
+- **Droid-ify**: Settings → *Auto-update apps* (*Install updates automatically*). Use the
+  *Session installer* (Settings → Installation) and *Disable battery optimizations* for
+  reliable background syncs.
+- **Obtainium** (alternative that tracks GitHub Releases directly): Settings → *Enable
+  background updates* and *Enable background silent installs*.
+
+## One-time manual checklist
+
+Done once, never per release. Pages (Actions source), the secrets, `APP_CERT_SHA256`, the
+labels, auto-merge and the workflow permissions are already set up.
+
+1. **Back up `~/keys/baresip-plus-m3/` offline** (both `.p12` files and `secrets.env`), for
+   example on an encrypted USB stick plus your password manager. Then you may delete
+   `secrets.env` from this disk.
+2. **Create the sync GitHub App.** Open
+   <https://github.com/settings/apps/new?name=baresip-plus-m3-sync-giopera&url=https://github.com/giopera/baresip-plus-m3&public=false&webhook_active=false&contents=write&workflows=write&pull_requests=write&issues=write>,
+   which pre-fills private, no webhook, Contents / Workflows / Pull requests / Issues: write.
+   Click *Create GitHub App*.
+   - Copy its **Client ID** and run `gh variable set SYNC_APP_CLIENT_ID --repo giopera/baresip-plus-m3 --body <client-id>`.
+   - *Generate a private key*, then run `gh secret set SYNC_APP_PRIVATE_KEY --repo giopera/baresip-plus-m3 < <downloaded>.pem`,
+     and delete the `.pem` afterwards.
+   - *Install App* → only `giopera/baresip-plus-m3`.
+3. *(Optional)* AI conflict resolver: run `gh secret set ANTHROPIC_API_KEY --repo giopera/baresip-plus-m3`.
+4. **Phone**: add the repo (README link or QR), install *baresip+ M3* from that client, and
+   enable unattended updates as described above.
+5. **Test once on the device**: register a SIP account and place an **audio and a video
+   call**. That's the only way to confirm the prebuilt native libraries work in this build.

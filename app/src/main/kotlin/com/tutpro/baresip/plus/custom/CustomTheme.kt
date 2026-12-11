@@ -45,7 +45,7 @@ val CustomTypography = Typography(
     labelSmall = TextStyle(fontFamily = Body, fontWeight = FontWeight.Medium, fontSize = 11.sp, lineHeight = 16.sp, letterSpacing = 0.5.sp),
 )
 
-/** Slightly rounder than the M3 baseline (4/8/12/16/28 dp). */
+/** Slightly rounder than the M3 baseline (4/8/12/16/28 dp); see CUSTOM.md to change. */
 val CustomShapes = Shapes(
     extraSmall = RoundedCornerShape(6.dp),
     small = RoundedCornerShape(10.dp),

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- baresip+ M3: phone-style screens. Keep the keys in step with values/custom_phone_strings.xml -->
+<resources>
+    <string name="m3_recents">履歴</string>
+    <string name="m3_chats">チャット</string>
+    <string name="m3_voicemail">ボイスメール</string>
+    <string name="m3_keypad">キーパッド</string>
+    <string name="m3_no_recent_calls">最近の通話はありません</string>
+    <string name="m3_no_recent_calls_hint">キーパッドボタンをタップして発信します</string>
+    <string name="m3_add_account">SIP アカウントを追加</string>
+    <string name="m3_add_account_hint">通話の発信と着信にはアカウントが必要です</string>
+    <string name="m3_see_all">すべて表示</string>
+    <string name="m3_just_now">たった今</string>
+    <string name="m3_call_back">折り返し電話</string>
+    <string name="m3_choose_account">アカウントを選択</string>
+    <string name="m3_toggle_registration">長押しで登録または登録解除</string>
+    <string name="m3_record_calls">通話を録音</string>
+    <string name="m3_more_options">その他のオプション</string>
+    <string name="m3_back">戻る</string>
+    <string name="m3_enter_number">番号または SIP アドレスを入力</string>
+    <string name="m3_backspace">削除</string>
+    <string name="m3_use_keyboard">SIP アドレスを入力</string>
+    <string name="m3_use_keypad">キーパッドを表示</string>
+    <string name="m3_conference_call">電話会議</string>
+    <string name="m3_mute">ミュート</string>
+    <string name="m3_speaker">スピーカー</string>
+    <string name="m3_hold">保留</string>
+    <string name="m3_resume">再開</string>
+    <string name="m3_transfer">転送</string>
+    <string name="m3_complete_transfer">接続</string>
+    <string name="m3_video">ビデオ</string>
+    <string name="m3_hide_keypad">キーパッドを非表示</string>
+    <string name="m3_end_call">通話を終了</string>
+    <string name="m3_answer">応答</string>
+    <string name="m3_answer_video">ビデオ</string>
+    <string name="m3_decline">拒否</string>
+    <string name="m3_calling">発信中…</string>
+    <string name="m3_incoming_call">着信</string>
+    <string name="m3_incoming_video_call">ビデオ通話の着信</string>
+    <string name="m3_on_hold">保留中</string>
+    <string name="m3_held_by_peer">相手が保留中</string>
+    <string name="m3_tap_to_swap">保留中 · タップして切り替え</string>
+    <string name="m3_secure">通話のセキュリティ</string>
+    <string name="m3_add_call">通話を追加</string>
+</resources>

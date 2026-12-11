@@ -609,7 +609,7 @@ private fun HomeNavigationBar(ctx: Context, navController: NavController, viewMo
             selected = false,
             onClick = { if (!checkLockedAndToast(ctx)) navController.navigate("contacts") },
             icon = { Icon(Icons.Outlined.Person, null) },
-            label = { Text(stringResource(R.string.m3_contacts)) }
+            label = { Text(stringResource(R.string.contacts)) }
         )
         NavigationBarItem(
             selected = false,

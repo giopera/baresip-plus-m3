@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- baresip+ M3: phone-style screens. Keep the keys in step with values/custom_phone_strings.xml -->
+<resources>
+    <string name="m3_recents">Récents</string>
+    <string name="m3_chats">Discussions</string>
+    <string name="m3_voicemail">Messagerie</string>
+    <string name="m3_keypad">Clavier</string>
+    <string name="m3_no_recent_calls">Aucun appel récent</string>
+    <string name="m3_no_recent_calls_hint">Appuyez sur le bouton du clavier pour appeler</string>
+    <string name="m3_add_account">Ajouter un compte SIP</string>
+    <string name="m3_add_account_hint">Un compte est nécessaire pour passer et recevoir des appels</string>
+    <string name="m3_see_all">Tout afficher</string>
+    <string name="m3_just_now">À l\'instant</string>
+    <string name="m3_call_back">Rappeler</string>
+    <string name="m3_choose_account">Choisir un compte</string>
+    <string name="m3_toggle_registration">Appui long pour s\'enregistrer ou se désenregistrer</string>
+    <string name="m3_record_calls">Enregistrer les appels</string>
+    <string name="m3_more_options">Plus d\'options</string>
+    <string name="m3_back">Retour</string>
+    <string name="m3_enter_number">Saisissez un numéro ou une adresse SIP</string>
+    <string name="m3_backspace">Effacer</string>
+    <string name="m3_use_keyboard">Saisir une adresse SIP</string>
+    <string name="m3_use_keypad">Afficher le clavier</string>
+    <string name="m3_conference_call">Conférence téléphonique</string>
+    <string name="m3_mute">Muet</string>
+    <string name="m3_speaker">Haut-parleur</string>
+    <string name="m3_hold">Attente</string>
+    <string name="m3_resume">Reprendre</string>
+    <string name="m3_transfer">Transférer</string>
+    <string name="m3_complete_transfer">Connecter</string>
+    <string name="m3_video">Vidéo</string>
+    <string name="m3_hide_keypad">Masquer le clavier</string>
+    <string name="m3_end_call">Raccrocher</string>
+    <string name="m3_answer">Répondre</string>
+    <string name="m3_answer_video">Vidéo</string>
+    <string name="m3_decline">Refuser</string>
+    <string name="m3_calling">Appel en cours…</string>
+    <string name="m3_incoming_call">Appel entrant</string>
+    <string name="m3_incoming_video_call">Appel vidéo entrant</string>
+    <string name="m3_on_hold">En attente</string>
+    <string name="m3_held_by_peer">Mis en attente par l\'interlocuteur</string>
+    <string name="m3_tap_to_swap">En attente · appuyez pour basculer</string>
+    <string name="m3_secure">Sécurité de l\'appel</string>
+    <string name="m3_add_call">Ajouter un appel</string>
+</resources>

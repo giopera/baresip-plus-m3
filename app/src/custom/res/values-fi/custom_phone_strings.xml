@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- baresip+ M3: phone-style screens. Keep the keys in step with values/custom_phone_strings.xml -->
+<resources>
+    <string name="m3_recents">Viimeisimmät</string>
+    <string name="m3_chats">Viestit</string>
+    <string name="m3_voicemail">Vastaaja</string>
+    <string name="m3_keypad">Näppäimistö</string>
+    <string name="m3_no_recent_calls">Ei viimeaikaisia puheluita</string>
+    <string name="m3_no_recent_calls_hint">Soita napauttamalla näppäimistöpainiketta</string>
+    <string name="m3_add_account">Lisää SIP-tili</string>
+    <string name="m3_add_account_hint">Tarvitset tilin soittaaksesi ja vastaanottaaksesi puheluita</string>
+    <string name="m3_see_all">Näytä kaikki</string>
+    <string name="m3_just_now">Juuri nyt</string>
+    <string name="m3_call_back">Soita takaisin</string>
+    <string name="m3_choose_account">Valitse tili</string>
+    <string name="m3_toggle_registration">Rekisteröi tai poista rekisteröinti pitkällä painalluksella</string>
+    <string name="m3_record_calls">Tallenna puhelut</string>
+    <string name="m3_more_options">Lisää vaihtoehtoja</string>
+    <string name="m3_back">Takaisin</string>
+    <string name="m3_enter_number">Anna numero tai SIP-osoite</string>
+    <string name="m3_backspace">Poista</string>
+    <string name="m3_use_keyboard">Kirjoita SIP-osoite</string>
+    <string name="m3_use_keypad">Näytä näppäimistö</string>
+    <string name="m3_conference_call">Neuvottelupuhelu</string>
+    <string name="m3_mute">Mykistä</string>
+    <string name="m3_speaker">Kaiutin</string>
+    <string name="m3_hold">Pito</string>
+    <string name="m3_resume">Jatka</string>
+    <string name="m3_transfer">Siirrä</string>
+    <string name="m3_complete_transfer">Yhdistä</string>
+    <string name="m3_video">Video</string>
+    <string name="m3_hide_keypad">Piilota näppäimistö</string>
+    <string name="m3_end_call">Lopeta puhelu</string>
+    <string name="m3_answer">Vastaa</string>
+    <string name="m3_answer_video">Video</string>
+    <string name="m3_decline">Hylkää</string>
+    <string name="m3_calling">Soitetaan…</string>
+    <string name="m3_incoming_call">Saapuva puhelu</string>
+    <string name="m3_incoming_video_call">Saapuva videopuhelu</string>
+    <string name="m3_on_hold">Pidossa</string>
+    <string name="m3_held_by_peer">Toinen osapuoli asetti pitoon</string>
+    <string name="m3_tap_to_swap">Pidossa · vaihda napauttamalla</string>
+    <string name="m3_secure">Puhelun suojaus</string>
+    <string name="m3_add_call">Lisää puhelu</string>
+</resources>

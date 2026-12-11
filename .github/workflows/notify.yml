@@ -1,0 +1,51 @@
+# One automation-failure issue for any failed pipeline run: opened once (that is the
+# notification), its body updated silently on repeated failures, closed by the next
+# successful run.
+name: notify
+
+on:
+  workflow_call:
+    inputs:
+      failed:
+        type: boolean
+        required: true
+      conflict:
+        description: The failure is a rebase conflict, which has its own rebase-conflict issue
+        type: boolean
+        default: false
+      close_on_success:
+        description: Close the issue on success (only the pipeline itself should)
+        type: boolean
+        default: true
+
+permissions: {}
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Open or update the automation-failure issue
+        if: inputs.failed && !inputs.conflict
+        run: |
+          n="$(gh issue list --label automation-failure --state open --json number --jq '.[0].number // ""')"
+          body="The pipeline failed. Latest failed run: $RUN_URL (attempt ${{ github.run_attempt }}, $(date -u '+%Y-%m-%d %H:%M UTC'), event \`${{ github.event_name }}\`).
+
+          This issue is updated in place on further failures and closed automatically by the next successful run."
+          if [[ -n "$n" ]]; then
+            gh issue edit "$n" --body "$body"
+          else
+            gh issue create --label automation-failure --title "Automation failure" --body "$body"
+          fi
+
+      - name: Close the automation-failure issue after a green run
+        if: ${{ !inputs.failed && inputs.close_on_success }}
+        run: |
+          for n in $(gh issue list --label automation-failure --state open --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "Fixed: $RUN_URL succeeded."
+          done

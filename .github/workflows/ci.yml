@@ -57,7 +57,7 @@ jobs:
         run: |
           # Retry: Maven Central sometimes answers 429 to shared runner IPs.
           for attempt in 1 2 3; do
-            gradle --no-daemon --console=plain -PprebuiltNative=true :app:assembleRelease && break
+            gradle --no-daemon --console=plain --init-script ci/maven-mirror.init.gradle -PprebuiltNative=true :app:assembleRelease && break
             (( attempt < 3 )) || exit 1
             echo "::warning::Gradle failed (attempt $attempt), retrying in $(( attempt * 90 ))s"; sleep $(( attempt * 90 ))
           done

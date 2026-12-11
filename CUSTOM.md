@@ -42,6 +42,7 @@ call into it.
 |---|---|---|
 | `app/build.gradle.kts` | +2 | `apply(from = "custom.gradle")` at the end |
 | `app/src/main/kotlin/com/tutpro/baresip/plus/Theme.kt` | +2 −1 | Import of the `custom` package. The `MaterialTheme(...)` call uses `customColorScheme(...)`, `CustomTypography` and `CustomShapes` |
+| `app/src/main/kotlin/com/tutpro/baresip/plus/MainScreen.kt` | +14 −8 | A 5-line hook at the top of `DefaultLayout`'s `Scaffold` that draws `custom/PhoneHome` instead. Eight declarations go from `private` to `internal` (`checkLockedAndToast`, `spinToAor`, `callClick`, `answer`, `reject`, `transfer`, `showCall`, `CallCard`) so the new screens reuse upstream's call logic. Each changed line ends in `// baresip+ M3` |
 | `.gitignore` | +9 | `prebuilt-jni/`, F-Droid build output, keystores, `__pycache__/` |
 
 Fork-only files:
@@ -53,7 +54,10 @@ Fork-only files:
   "b+" logo. This is a build-type source set (debug and release), so it overrides `main`
   without editing upstream resources.
 - `app/src/main/kotlin/com/tutpro/baresip/plus/custom/`: `CustomColors.kt` (generated) and
-  `CustomTheme.kt` (typography, shapes, `customColorScheme()`).
+  `CustomTheme.kt` (typography, shapes, `customColorScheme()`), and the phone-style main
+  screen (`Phone*.kt`, see below).
+- `app/src/custom/res/values/custom_phone_strings.xml`: labels of the phone-style screens
+  (`m3_*`). English only; add `values-<lang>/custom_phone_strings.xml` for translations.
 - `upstream.version`: the upstream release `custom` is based on. CI updates it by folding
   the change into the commit that owns the file, so the stack doesn't grow with each release.
 
@@ -70,7 +74,35 @@ Then update `ic_launcher_background` in `custom_overrides.xml` (use primary tone
 the palette comment in `CustomColors.kt`) and push. When **Dynamic colors** is on in the
 app's settings, the wallpaper-based scheme still wins, as it does upstream.
 
-### Adding replacement screens later (not done yet)
+### Phone-style main screen
+
+The main screen is redrawn as a phone app with Material 3 components:
+
+- **Home** (`PhoneHome.kt`): a pill-shaped account switcher on top (status dot, account
+  name; tap to switch accounts, long press to register or unregister, the dot opens the
+  account settings) with the overflow menu (record calls, accounts, settings, backup,
+  restore, logcat, about, restart, quit). Below it are the **recent calls** of the selected
+  account, grouped as in upstream's call history (tap: call details, phone icon: call back,
+  pull down: register again). At the bottom is a `NavigationBar`: Recents, Contacts, Chats,
+  and Voicemail when the account has a voicemail URI, with badges for missed calls, unread
+  messages and new voicemail. A large dialpad button opens the dialer.
+- **Dialer** (`PhoneDialer.kt`): a 4×3 keypad (long press 0 for +), a keyboard mode for SIP
+  addresses, contact suggestions, call, video call and conference call (top bar).
+- **Calls** (`PhoneCall.kt`): full-screen incoming (decline, answer, video), outgoing and
+  in-call screens with mute, keypad (DTMF), speaker, hold/resume, transfer (blind or
+  attended), video, call info and the ZRTP lock. Calls on hold show as cards to switch to.
+  With the only call on hold, the keypad slot becomes "Add call". **Conference calls** keep
+  upstream's own call cards.
+
+Upstream's `MainScreen` still runs around it: lifecycle, permissions, the service-event
+dialogs and the full-screen video layout are unchanged. The new screens call upstream's
+functions (`callClick`, `answer`, `showCall`, ...) and read its `ViewModel`, so call
+handling stays upstream's. The cost: changes to how upstream *draws* the main screen don't
+show up here, and if upstream renames one of those functions the build fails. The
+pipeline then opens the `automation-failure` issue. Fix it in `custom/Phone*.kt`, or set
+`PHONE_UI = false` in `PhoneCommon.kt` to fall back to upstream's layout.
+
+### Replacing other screens (not done yet)
 
 Every upstream screen registers itself through an extension like
 `fun NavGraphBuilder.aboutScreenRoute(navController)` (e.g. `AboutScreen.kt`). They are all
@@ -86,8 +118,8 @@ startDestination = "main")`). To replace a screen without touching its upstream 
 3. Reuse upstream's view models and `Api`/`BaresipService` state as they are. Don't copy
    them, so upstream fixes keep flowing in.
 
-`MainScreen.kt` (~3.9k lines) is the riskiest to replace. Wrap upstream composables rather
-than copying them where possible.
+The main screen is the exception: it has no separate route file, so it is hooked inside
+`DefaultLayout` instead (see above).
 
 ## Never change the package or namespace
 

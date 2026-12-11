@@ -89,12 +89,12 @@ jobs:
       - name: Build Pages site (repo + landing page + QR code)
         env:
           FDROID_KEYSTORE_PASSWORD: ${{ secrets.FDROID_KEYSTORE_PASSWORD }}
-          OWNER: ${{ github.repository_owner }}
-          REPO: ${{ github.event.repository.name }}
+          SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}
         run: |
           fp="$(keytool -list -v -keystore fdroid/keystore.p12 -storepass:env FDROID_KEYSTORE_PASSWORD -alias baresip-plus-m3-repo \
                 | sed -n 's/^.*SHA256: //p' | head -n1 | tr -d ':')"
-          url="https://$OWNER.github.io/$REPO/repo?fingerprint=$fp"
+          repo_url="$(sed -n 's/^repo_url: *//p' fdroid/config.yml)"
+          url="$repo_url?fingerprint=$fp"
           mkdir -p site
           mv fdroid/repo site/repo
           python -I -c 'import sys, qrcode; qrcode.make(sys.argv[1], box_size=8, border=2).save(sys.argv[2])' "$url" site/qr.png
@@ -109,7 +109,7 @@ jobs:
           <p><a href="$url"><img src="qr.png" alt="QR code for the repository URL" width="240"></a></p>
           <p>Add this repository in F-Droid, Droid-ify or Neo Store (scan the QR code or open the link on your phone):<br>
           <code>$url</code></p>
-          <p>Source code and instructions: <a href="https://github.com/$OWNER/$REPO">github.com/$OWNER/$REPO</a></p>
+          <p>Source code and instructions: <a href="$SOURCE_URL">${SOURCE_URL#https://}</a></p>
           </html>
           EOF
           du -sh site
@@ -120,3 +120,23 @@ jobs:
           path: site
       - id: deploy
         uses: actions/deploy-pages@v5
+
+      # repo.giope.re is proxied by Cloudflare, which caches *.jar. A stale entry.jar next to a
+      # fresh index-v2.json fails the client's hash check, so purge the index files (APKs have
+      # versioned names and may stay cached). Optional: runs only when the token is configured.
+      - name: Purge Cloudflare cache for the index files
+        if: vars.CLOUDFLARE_ZONE_ID != ''
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ZONE: ${{ vars.CLOUDFLARE_ZONE_ID }}
+        run: |
+          base="$(sed -n 's/^repo_url: *//p' fdroid/config.yml)"
+          site="${base%/repo}"
+          files="$(printf '"%s",' "$site/" "$site/index.html" "$site/latest.txt" "$site/qr.png" \
+            "$base/entry.jar" "$base/entry.json" "$base/index-v2.json" "$base/index-v1.jar" \
+            "$base/index-v1.json" "$base/index.jar" "$base/index.xml" "$base/index.html" "$base/diff/")"
+          sleep 20   # let the Pages deployment propagate before purging
+          curl -fsS -X POST "https://api.cloudflare.com/client/v4/zones/$CF_ZONE/purge_cache" \
+            -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" \
+            --data "{\"files\":[${files%,}]}" | jq -e '.success' >/dev/null
+          echo "Purged the index files from Cloudflare's cache."

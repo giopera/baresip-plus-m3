@@ -84,7 +84,6 @@ jobs:
           FORCE_RELEASE: ${{ inputs.force_release || false }}
           EVENT_NAME: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
-          PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
         run: |
           ci/plan.sh | tee -a "$GITHUB_OUTPUT"
           grep '^reason=' "$GITHUB_OUTPUT" | tail -n1 | sed 's/^reason=/### Plan\n/' >> "$GITHUB_STEP_SUMMARY"

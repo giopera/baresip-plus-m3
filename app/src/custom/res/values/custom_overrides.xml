@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- baresip+ M3 overrides. Build-type source sets (see app/custom.gradle.kts)
+     take precedence over app/src/main/res, so upstream files stay untouched. -->
+<resources>
+    <string name="app_name_plus" translatable="false">baresip+ M3</string>
+    <color name="ic_launcher_background">#A8F2CE</color> <!-- seed #006C4C, primary tone 90 -->
+</resources>

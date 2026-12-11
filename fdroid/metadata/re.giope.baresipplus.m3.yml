@@ -1,0 +1,33 @@
+Categories:
+  - Connectivity
+  - Phone & SMS
+License: BSD-3-Clause
+AuthorName: Juha Heinanen (upstream baresip+); Material 3 fork by giopera
+WebSite: https://github.com/giopera/baresip-plus-m3
+SourceCode: https://github.com/giopera/baresip-plus-m3
+IssueTracker: https://github.com/giopera/baresip-plus-m3/issues
+Changelog: https://github.com/giopera/baresip-plus-m3/releases
+
+Name: baresip+ M3
+Summary: SIP client with audio and video calls, Material 3 theme (unofficial)
+Description: |-
+  baresip+ M3 is an unofficial build of <a href="https://github.com/juha-h/baresip-studio">baresip+</a>,
+  the SIP user agent for Android based on the baresip library, with a custom
+  Material 3 colour scheme, typography and shapes. Dynamic colours still apply
+  when enabled in the app's settings.
+
+  It installs next to the official baresip+ app (different application ID) and
+  is rebuilt automatically for every upstream baresip+ release.
+
+  Features (from upstream): audio and video calls, multiple SIP accounts,
+  SRTP/ZRTP media encryption, call transfer, voicemail, instant messages,
+  contacts, call history and more.
+
+  The native libraries are taken unchanged from the official upstream release
+  APK of the same version; the app code is built from the public source tag
+  linked from every release.
+
+AllowedAPKSigningKeys: 015fbbbec9e2063c1e708873cc1e772ff71dd36e75d9a95b0947f58ae02f4770
+
+AutoUpdateMode: None
+UpdateCheckMode: None

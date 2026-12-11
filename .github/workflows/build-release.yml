@@ -1,0 +1,172 @@
+# Build, sign, verify and publish one release of custom (prebuilt-JNI mode).
+# Called by pipeline.yml; workflow_dispatch re-runs it for the tip of custom.
+name: build-release
+
+on:
+  workflow_call:
+    inputs:
+      sha:
+        description: Commit of custom to build
+        type: string
+        required: true
+    outputs:
+      tag:
+        value: ${{ jobs.build.outputs.tag }}
+  workflow_dispatch:
+
+permissions: {}
+
+env:
+  APP_ID: re.giope.baresipplus.m3
+  APP_NAME: baresip+ M3
+  UPSTREAM_REPO: juha-h/baresip-studio
+  KEEP_RELEASES: 10
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.ver.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.sha || 'custom' }}
+          fetch-depth: 0
+          fetch-tags: true
+
+      - id: ver
+        name: Derive version from tags
+        run: |
+          ci/derive-version.sh | tee -a "$GITHUB_OUTPUT"
+          echo "gradle=$(sed -n 's/^distributionUrl=.*gradle-\(.*\)-bin\.zip$/\1/p' gradle/wrapper/gradle-wrapper.properties)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      # Upstream git-ignores gradle-wrapper.jar, so provision the wrapper's Gradle version.
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: ${{ steps.ver.outputs.gradle }}
+          cache-read-only: false
+
+      - uses: actions/cache@v6
+        with:
+          path: build/upstream-apk
+          key: upstream-apk-${{ steps.ver.outputs.upstream }}
+
+      - name: Fetch native libraries from the upstream release APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ci/fetch-prebuilt-jni.sh "${{ steps.ver.outputs.upstream }}"
+
+      - name: Build signed release APK
+        env:
+          APP_KEYSTORE_B64: ${{ secrets.APP_KEYSTORE_B64 }}
+          APP_KEYSTORE_PASSWORD: ${{ secrets.APP_KEYSTORE_PASSWORD }}
+          APP_KEY_ALIAS: ${{ secrets.APP_KEY_ALIAS }}
+          APP_KEY_PASSWORD: ${{ secrets.APP_KEY_PASSWORD }}
+        run: |
+          [[ -n "$APP_KEYSTORE_B64" ]] || { echo "::error::APP_KEYSTORE_B64 secret is not set"; exit 1; }
+          export APP_KEYSTORE_FILE="$RUNNER_TEMP/app.p12"
+          base64 -d <<<"$APP_KEYSTORE_B64" > "$APP_KEYSTORE_FILE"
+          gradle --no-daemon --console=plain -PprebuiltNative=true \
+            -PcustomRevision="${{ steps.ver.outputs.revision }}" :app:assembleRelease
+          rm -f "$APP_KEYSTORE_FILE"
+
+      - name: Verify APK (signer, identity, version, native libs, JNI)
+        id: apk
+        env:
+          EXPECTED_CERT: ${{ vars.APP_CERT_SHA256 }}
+          VERSION_NAME: ${{ steps.ver.outputs.version_name }}
+        run: |
+          BT="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n1)"
+          APK=app/build/outputs/apk/release/app-release.apk
+          cert="$("$BT/apksigner" verify --print-certs "$APK" | grep -oE 'certificate SHA-256 digest: [0-9a-f]{64}' | head -n1 | awk '{print $NF}')"
+          [[ -n "$EXPECTED_CERT" ]] || { echo "::error::repository variable APP_CERT_SHA256 is not set"; exit 1; }
+          [[ "$cert" == "${EXPECTED_CERT,,}" ]] || { echo "::error::APK signed by $cert, expected $EXPECTED_CERT"; exit 1; }
+          badging="$("$BT/aapt2" dump badging "$APK")"
+          grep -q "^package: name='$APP_ID' " <<<"$badging" || { echo "::error::wrong applicationId"; exit 1; }
+          grep -q "versionName='$VERSION_NAME'" <<<"$badging" || { echo "::error::versionName is not $VERSION_NAME"; exit 1; }
+          code="$(sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" <<<"$badging" | head -n1)"
+          diff <(unzip -Z1 build/upstream-apk/app-release-*.apk | grep '^lib/' | sort) <(unzip -Z1 "$APK" | grep '^lib/' | sort) \
+            || { echo "::error::native library list differs from upstream"; exit 1; }
+          DEXDUMP="$BT/dexdump" python3 -I ci/check-jni.py --apk "$APK"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "cert=$cert" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare release assets and notes
+        env:
+          VERSION_NAME: ${{ steps.ver.outputs.version_name }}
+          UPSTREAM: ${{ steps.ver.outputs.upstream }}
+          REV: ${{ steps.ver.outputs.revision }}
+          CODE: ${{ steps.apk.outputs.code }}
+          CERT: ${{ steps.apk.outputs.cert }}
+          TAG: ${{ steps.ver.outputs.tag }}
+        run: |
+          mkdir -p dist
+          apk="dist/$APP_ID-$VERSION_NAME.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$apk"
+          (cd dist && sha256sum "$(basename "$apk")" > "$(basename "$apk").sha256")
+          up_tag="$(sed -n 's/^tag=//p' upstream.version)"
+          git fetch --quiet --no-tags "https://github.com/$UPSTREAM_REPO.git" "+refs/tags/$up_tag:refs/tags/$up_tag"
+          up_code=$(( CODE / 100 ))
+          up_tag_enc="$(jq -rn --arg s "$up_tag" '$s|@uri')"
+          up_cl="fastlane/metadata/android/en-US/changelogs/$up_code.txt"
+          # F-Droid "What's new" (max 500 chars): upstream changelog, plus fork changes for -m3.N>0.
+          {
+            if (( REV > 0 )); then
+              prev="$(git describe --tags --abbrev=0 --match "custom-v$UPSTREAM-m3.*" HEAD^ 2>/dev/null || true)"
+              echo "M3 update $REV:"
+              git log --no-merges --format='- %s' ${prev:+"$prev"..}HEAD -- app gradle '*.gradle.kts' | grep -v '^- M3: build overlay' | head -n 5
+              echo
+            fi
+            echo "baresip+ $UPSTREAM:"
+            if [[ -f "$up_cl" ]]; then cat "$up_cl"; else echo "See https://github.com/$UPSTREAM_REPO/releases"; fi
+          } | head -c 500 > "dist/changelog-$CODE-$VERSION_NAME.txt"
+          {
+            echo "**$APP_NAME $VERSION_NAME**: unofficial build of baresip+ $UPSTREAM with the Material 3 theme. Installs next to the official app."
+            echo
+            echo "- Source code of this build: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$TAG"
+            echo "- Upstream release: https://github.com/$UPSTREAM_REPO/releases/tag/$up_tag_enc"
+            echo "- Upstream changelog: https://github.com/$UPSTREAM_REPO/blob/$up_tag_enc/$up_cl"
+            echo "- Native libraries: unchanged from the upstream baresip+ $UPSTREAM release APK"
+            echo
+            echo "### Fork patches on top of upstream"
+            git log --reverse --no-merges --format='- %s' "refs/tags/$up_tag..HEAD"
+            echo
+            echo "### Verification"
+            echo "- versionCode: \`$CODE\` (upstream ${up_code} x 100 + $REV)"
+            echo "- APK SHA-256: \`$(cut -d' ' -f1 dist/*.apk.sha256)\`"
+            echo "- Signing certificate SHA-256: \`$CERT\`"
+          } > dist/notes.md
+          cat dist/notes.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.ver.outputs.tag }}
+          VERSION_NAME: ${{ steps.ver.outputs.version_name }}
+        run: |
+          files=(dist/*.apk dist/*.sha256 dist/changelog-*.txt)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${files[@]}" --clobber
+          else
+            # Creates the tag on this exact commit if the sync step did not push it already.
+            gh release create "$TAG" "${files[@]}" --target "$(git rev-parse HEAD)" \
+              --title "$APP_NAME $VERSION_NAME" --notes-file dist/notes.md --latest
+          fi
+
+      - name: Prune old releases (keep the newest ${{ env.KEEP_RELEASES }}; tags stay)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list --limit 1000 --json tagName,createdAt \
+            --jq "sort_by(.createdAt) | reverse | .[${KEEP_RELEASES}:] | .[].tagName" |
+          while read -r t; do
+            [[ "$t" == custom-v* ]] || continue
+            echo "deleting release $t (tag kept)"; gh release delete "$t" --yes
+          done

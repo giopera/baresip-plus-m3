@@ -92,6 +92,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.activity.compose.PredictiveBackHandler
+import androidx.compose.animation.Crossfade
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.graphics.graphicsLayer
+import com.tutpro.baresip.plus.NavigationCommand
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -189,29 +196,36 @@ fun PhoneHome(
     )
 
     val aorCalls = calls.filter { it.ua.account.aor == selectedAor }
-    var dialerOpen by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(aorCalls.isNotEmpty()) { if (aorCalls.isNotEmpty()) dialerOpen = false }
+    var tab by rememberSaveable { mutableStateOf(HomeTab.RECENTS) }
+    var contactQuery by rememberSaveable { mutableStateOf("") }
+
+    // Upstream's "dial" action (a contact's dial button, tel: links from other apps) fills in
+    // the number, sets the redial address and sends the app home: show the Keypad tab then.
+    // A "call" action clears the redial address at once, and the call screen takes over.
+    fun showDialedNumber() {
+        val dialer = viewModel.dialerState
+        if (dialer.callUri.value.isNotBlank() && dialer.redialUri != "" && Call.calls().isEmpty())
+            tab = HomeTab.KEYPAD
+    }
+    LaunchedEffect(Unit) {
+        showDialedNumber()  // back from upstream's contact screen
+        viewModel.navigationCommand.collect { if (it is NavigationCommand.NavigateToHome) showDialedNumber() }
+    }
 
     if (aorCalls.isNotEmpty()) {
         PhoneCallScreen(ctx, navController, viewModel, aorCalls)
         return
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        HomeScaffold(
-            ctx, navController, viewModel, selectedAor, accountUpdate, calls,
-            onOpenDialer = { if (!checkLockedAndToast(ctx)) dialerOpen = true },
-            onBackupClick, onRestoreClick, onLogcatClick, onRestartClick, onQuitClick
-        )
-        AnimatedVisibility(
-            visible = dialerOpen,
-            enter = slideInVertically { it / 3 } + fadeIn(),
-            exit = slideOutVertically { it / 3 } + fadeOut()
-        ) {
-            PhoneDialer(ctx, viewModel, onClose = { dialerOpen = false })
-        }
-    }
+    HomeScaffold(
+        ctx, navController, viewModel, selectedAor, accountUpdate, calls,
+        tab, { tab = it }, contactQuery, { contactQuery = it },
+        onBackupClick, onRestoreClick, onLogcatClick, onRestartClick, onQuitClick
+    )
 }
+
+/** The home screen's tabs, in bottom-bar order. Chats and voicemail open their own screens. */
+internal enum class HomeTab { KEYPAD, RECENTS, CONTACTS }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -222,7 +236,10 @@ private fun HomeScaffold(
     selectedAor: String,
     accountUpdate: Int,
     calls: List<Call>,
-    onOpenDialer: () -> Unit,
+    tab: HomeTab,
+    onTab: (HomeTab) -> Unit,
+    contactQuery: String,
+    onContactQuery: (String) -> Unit,
     onBackupClick: () -> Unit,
     onRestoreClick: () -> Unit,
     onLogcatClick: () -> Unit,
@@ -230,91 +247,142 @@ private fun HomeScaffold(
     onQuitClick: () -> Unit
 ) {
     val account = remember(selectedAor, accountUpdate) { Account.ofAor(selectedAor) }
-    var refreshing by remember { mutableStateOf(false) }
-    // Swipe left/right to switch accounts, as on upstream's main screen. The swipe direction
-    // is kept for the slide animation; a pick from the account menu slides by list order.
-    val swipeThreshold = with(LocalDensity.current) { 72.dp.toPx() }
-    val swipeDir = remember { IntArray(1) }
-    LaunchedEffect(refreshing) {
-        if (refreshing) { kotlinx.coroutines.delay(1000); refreshing = false }
+
+    // Back from Keypad or Contacts goes to Recents, sliding, and follows the finger while
+    // the predictive back gesture is in progress (instead of the system's shrink-to-close).
+    var backProgress by remember { mutableFloatStateOf(0f) }
+    PredictiveBackHandler(enabled = tab != HomeTab.RECENTS) { progress ->
+        try {
+            progress.collect { backProgress = it.progress }
+            onTab(HomeTab.RECENTS)
+        } finally {
+            backProgress = 0f
+        }
     }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
-            AccountBar(
-                ctx, navController, viewModel, selectedAor, accountUpdate,
-                onBackupClick, onRestoreClick, onLogcatClick, onRestartClick, onQuitClick
-            )
+            Crossfade(targetState = tab == HomeTab.CONTACTS, label = "topBar") { contacts ->
+                if (contacts)
+                    ContactsSearchBar(ctx, navController, contactQuery, onContactQuery)
+                else
+                    AccountBar(
+                        ctx, navController, viewModel, selectedAor, accountUpdate,
+                        onBackupClick, onRestoreClick, onLogcatClick, onRestartClick, onQuitClick
+                    )
+            }
         },
-        bottomBar = { HomeNavigationBar(ctx, navController, viewModel, account) },
+        bottomBar = { HomeNavigationBar(ctx, navController, viewModel, account, tab, onTab) },
         floatingActionButton = {
-            if (account != null)
+            if (tab == HomeTab.CONTACTS)
                 FloatingActionButton(
-                    onClick = onOpenDialer,
+                    onClick = { if (!checkLockedAndToast(ctx)) navController.navigate("contact//new") },
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(72.dp)
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 ) {
-                    Icon(Icons.Filled.Dialpad, stringResource(R.string.m3_keypad), Modifier.size(32.dp))
+                    Icon(Icons.Outlined.PersonAddAlt, stringResource(R.string.add_contact))
                 }
         }
     ) { padding ->
-        PullToRefreshBox(
-            isRefreshing = refreshing,
-            onRefresh = {
-                refreshing = true
-                UserAgent.ofAor(selectedAor)?.let { if (it.account.regint > 0) Api.ua_register(it.uap) }
+        AnimatedContent(
+            targetState = tab,
+            transitionSpec = {
+                val dir = if (targetState.ordinal > initialState.ordinal) 1 else -1
+                (slideInHorizontally { w -> dir * w / 4 } + fadeIn()) togetherWith
+                    (slideOutHorizontally { w -> -dir * w / 4 } + fadeOut())
             },
-            modifier = Modifier.fillMaxSize().padding(padding)
-                .pointerInput(Unit) {
-                    var drag = 0f
-                    detectHorizontalDragGestures(
-                        onDragStart = { drag = 0f },
-                        onDragEnd = {
-                            val step = when {
-                                drag < -swipeThreshold -> 1
-                                drag > swipeThreshold -> -1
-                                else -> 0
-                            }
-                            if (step != 0 && !checkLockedAndToast(ctx))
-                                neighbourAccount(viewModel.selectedAor.value, step)?.let {
-                                    swipeDir[0] = step
-                                    spinToAor(viewModel, it.aor)
-                                }
+            label = "tab",
+            modifier = Modifier.fillMaxSize().padding(padding).graphicsLayer {
+                // Recents is left of Contacts and right of Keypad: lean towards it.
+                val towardsRecents = if (tab == HomeTab.CONTACTS) 1f else -1f
+                translationX = towardsRecents * backProgress * size.width / 5
+                alpha = 1f - backProgress / 3
+            }
+        ) { shown ->
+            when (shown) {
+                HomeTab.KEYPAD -> DialerBody(ctx, viewModel, inTab = true)
+                HomeTab.CONTACTS -> ContactsTab(ctx, navController, viewModel, contactQuery)
+                HomeTab.RECENTS -> RecentsTab(ctx, navController, viewModel, selectedAor, accountUpdate, calls)
+            }
+        }
+    }
+}
+
+/** Recent calls of the selected account; swipe left/right to switch accounts, as on
+ *  upstream's main screen, and pull down to register again. */
+@Composable
+private fun RecentsTab(
+    ctx: Context,
+    navController: NavController,
+    viewModel: ViewModel,
+    selectedAor: String,
+    accountUpdate: Int,
+    calls: List<Call>
+) {
+    var refreshing by remember { mutableStateOf(false) }
+    LaunchedEffect(refreshing) {
+        if (refreshing) { kotlinx.coroutines.delay(1000); refreshing = false }
+    }
+    // The swipe direction is kept for the slide animation; a pick from the account menu
+    // slides by list order.
+    val swipeThreshold = with(LocalDensity.current) { 72.dp.toPx() }
+    val swipeDir = remember { IntArray(1) }
+
+    PullToRefreshBox(
+        isRefreshing = refreshing,
+        onRefresh = {
+            refreshing = true
+            UserAgent.ofAor(selectedAor)?.let { if (it.account.regint > 0) Api.ua_register(it.uap) }
+        },
+        modifier = Modifier.fillMaxSize()
+            .pointerInput(Unit) {
+                var drag = 0f
+                detectHorizontalDragGestures(
+                    onDragStart = { drag = 0f },
+                    onDragEnd = {
+                        val step = when {
+                            drag < -swipeThreshold -> 1
+                            drag > swipeThreshold -> -1
+                            else -> 0
                         }
-                    ) { _, amount -> drag += amount }
-                }
-        ) {
-            AnimatedContent(
-                targetState = selectedAor,
-                transitionSpec = {
-                    val order = selectableAccounts().map { it.aor }
-                    val dir = swipeDir[0].takeIf { it != 0 }
-                        ?: if (order.indexOf(targetState) >= order.indexOf(initialState)) 1 else -1
-                    swipeDir[0] = 0
-                    (slideInHorizontally { w -> dir * w / 3 } + fadeIn()) togetherWith
-                        (slideOutHorizontally { w -> -dir * w / 3 } + fadeOut())
-                },
-                label = "account"
-            ) { aor ->
-                val account = remember(aor, accountUpdate) { Account.ofAor(aor) }
-                val recents = remember(aor, accountUpdate, calls) { recentCalls(aor) }
-                when {
-                    account == null -> EmptyState(
-                        icon = Icons.Outlined.PersonAddAlt,
-                        title = stringResource(R.string.m3_add_account),
-                        hint = stringResource(R.string.m3_add_account_hint),
-                        action = stringResource(R.string.accounts),
-                        onAction = { if (!checkLockedAndToast(ctx)) navController.navigate("accounts") }
-                    )
-                    recents.isEmpty() -> EmptyState(
-                        icon = Icons.Outlined.History,
-                        title = stringResource(R.string.m3_no_recent_calls),
-                        hint = stringResource(R.string.m3_no_recent_calls_hint)
-                    )
-                    else -> RecentsList(ctx, navController, viewModel, account, recents)
-                }
+                        if (step != 0 && !checkLockedAndToast(ctx))
+                            neighbourAccount(viewModel.selectedAor.value, step)?.let {
+                                swipeDir[0] = step
+                                spinToAor(viewModel, it.aor)
+                            }
+                    }
+                ) { _, amount -> drag += amount }
+            }
+    ) {
+        AnimatedContent(
+            targetState = selectedAor,
+            transitionSpec = {
+                val order = selectableAccounts().map { it.aor }
+                val dir = swipeDir[0].takeIf { it != 0 }
+                    ?: if (order.indexOf(targetState) >= order.indexOf(initialState)) 1 else -1
+                swipeDir[0] = 0
+                (slideInHorizontally { w -> dir * w / 3 } + fadeIn()) togetherWith
+                    (slideOutHorizontally { w -> -dir * w / 3 } + fadeOut())
+            },
+            label = "account"
+        ) { aor ->
+            val account = remember(aor, accountUpdate) { Account.ofAor(aor) }
+            val recents = remember(aor, accountUpdate, calls) { recentCalls(aor) }
+            when {
+                account == null -> EmptyState(
+                    icon = Icons.Outlined.PersonAddAlt,
+                    title = stringResource(R.string.m3_add_account),
+                    hint = stringResource(R.string.m3_add_account_hint),
+                    action = stringResource(R.string.accounts),
+                    onAction = { if (!checkLockedAndToast(ctx)) navController.navigate("accounts") }
+                )
+                recents.isEmpty() -> EmptyState(
+                    icon = Icons.Outlined.History,
+                    title = stringResource(R.string.m3_no_recent_calls),
+                    hint = stringResource(R.string.m3_no_recent_calls_hint)
+                )
+                else -> RecentsList(ctx, navController, viewModel, account, recents)
             }
         }
     }
@@ -344,7 +412,7 @@ private fun recentCalls(aor: String): List<CallRow> {
 }
 
 @Composable
-private fun EmptyState(
+internal fun EmptyState(
     icon: ImageVector,
     title: String,
     hint: String,
@@ -372,7 +440,7 @@ private fun EmptyState(
         item {
             Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
             Spacer(Modifier.height(6.dp))
-            Text(
+            if (hint.isNotEmpty()) Text(
                 hint,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -623,25 +691,38 @@ private fun toggleRegistration(account: Account) {
 }
 
 @Composable
-private fun HomeNavigationBar(ctx: Context, navController: NavController, viewModel: ViewModel, account: Account?) {
+private fun HomeNavigationBar(
+    ctx: Context,
+    navController: NavController,
+    viewModel: ViewModel,
+    account: Account?,
+    tab: HomeTab,
+    onTab: (HomeTab) -> Unit
+) {
     var showVoicemail by remember { mutableStateOf(false) }
     val aor = account?.aor ?: ""
 
     NavigationBar {
         NavigationBarItem(
-            selected = true,
-            onClick = {},
+            selected = tab == HomeTab.KEYPAD,
+            onClick = { if (!checkLockedAndToast(ctx)) onTab(HomeTab.KEYPAD) },
+            icon = { Icon(Icons.Filled.Dialpad, null) },
+            label = { Text(stringResource(R.string.m3_keypad)) }
+        )
+        NavigationBarItem(
+            selected = tab == HomeTab.RECENTS,
+            onClick = { onTab(HomeTab.RECENTS) },
             icon = {
                 BadgedBox(badge = { if (account?.missedCalls == true) Badge() }) {
-                    Icon(Icons.Filled.Schedule, null)
+                    Icon(if (tab == HomeTab.RECENTS) Icons.Filled.Schedule else Icons.Outlined.Schedule, null)
                 }
             },
             label = { Text(stringResource(R.string.m3_recents)) }
         )
         NavigationBarItem(
-            selected = false,
-            onClick = { if (!checkLockedAndToast(ctx)) navController.navigate("contacts") },
-            icon = { Icon(Icons.Outlined.Person, null) },
+            selected = tab == HomeTab.CONTACTS,
+            onClick = { if (!checkLockedAndToast(ctx)) onTab(HomeTab.CONTACTS) },
+            icon = { Icon(if (tab == HomeTab.CONTACTS) Icons.Filled.Person else Icons.Outlined.Person, null) },
             label = { Text(stringResource(R.string.contacts)) }
         )
         NavigationBarItem(

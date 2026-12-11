@@ -1,0 +1,8 @@
+{
+  "name": "baresip-plus-m3-colors",
+  "private": true,
+  "description": "Generates app/src/main/kotlin/com/tutpro/baresip/plus/custom/CustomColors.kt from a seed colour",
+  "type": "module",
+  "scripts": { "gen": "node gen-colors.mjs" },
+  "dependencies": { "@material/material-color-utilities": "0.4.0" }
+}

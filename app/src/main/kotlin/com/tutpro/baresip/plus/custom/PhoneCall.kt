@@ -113,7 +113,7 @@ internal fun PhoneCallScreen(ctx: Context, navController: NavController, viewMod
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         when {
             incoming != null -> IncomingCall(ctx, incoming)
-            addingCall -> PhoneDialer(ctx, viewModel, onClose = { addingCall = false })
+            addingCall -> PhoneDialer(ctx, viewModel, onClose = { addingCall = false }, canSwitchAccount = false)
             else -> ActiveCall(ctx, viewModel, primary, aorCalls.filter { it !== primary },
                 onAddCall = { if (!checkLockedAndToast(ctx)) addingCall = true })
         }

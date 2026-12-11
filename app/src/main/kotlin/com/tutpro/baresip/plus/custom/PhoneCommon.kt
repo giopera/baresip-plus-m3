@@ -1,0 +1,155 @@
+package com.tutpro.baresip.plus.custom
+
+// baresip+ M3: building blocks shared by the phone-style screens (PhoneHome, PhoneDialer,
+// PhoneCall). Everything here is fork code; upstream only calls PhoneHome (MainScreen.kt).
+
+import android.content.Context
+import android.view.HapticFeedbackConstants
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
+import com.tutpro.baresip.plus.Account
+import com.tutpro.baresip.plus.Contact
+import com.tutpro.baresip.plus.CustomElements
+import com.tutpro.baresip.plus.Utils
+
+/** Switch for the phone-style main screen; false shows upstream's layout again. */
+const val PHONE_UI = true
+
+/** Answer/call green and hang-up red. Fixed hues, like every phone app, so they read the same with
+ *  dynamic colour; the red is M3's baseline error colour. */
+internal val CallGreen = Color(0xFF1E8E3E)
+internal val HangupRed = Color(0xFFB3261E)
+
+internal fun peerName(ctx: Context, peerUri: String, account: Account): String =
+    Contact.findContact(peerUri)?.name() ?: Utils.friendlyUri(ctx, peerUri, account)
+
+/** The peer's address (number or user@host), or "" when it is the same text as the name. */
+internal fun peerAddress(ctx: Context, peerUri: String, account: Account, name: String): String {
+    val friendly = Utils.friendlyUri(ctx, peerUri, account)
+    val address = if (friendly != name) friendly else Utils.uriUnescape(peerUri.substringAfter(":").substringBefore(";"))
+    return if (address == name) "" else address
+}
+
+@Composable
+internal fun PeerAvatar(peerUri: String, size: Dp) {
+    when (val contact = Contact.findContact(peerUri)) {
+        is Contact.BaresipContact -> {
+            val image = contact.avatarImage
+            if (image != null) CustomElements.ImageAvatar(image, size = size)
+            else CustomElements.TextAvatar(contact.name, contact.color, size = size)
+        }
+        is Contact.AndroidContact -> {
+            val thumbnail = contact.thumbnailUri
+            if (thumbnail != null)
+                AsyncImage(
+                    model = thumbnail,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.size(size).clip(CircleShape)
+                )
+            else CustomElements.TextAvatar(contact.name, contact.color, size = size)
+        }
+        null -> Surface(
+            modifier = Modifier.size(size),
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.Person, contentDescription = null, modifier = Modifier.size(size * 0.6f))
+            }
+        }
+    }
+}
+
+private val keyLetters = mapOf(
+    '1' to "", '2' to "ABC", '3' to "DEF", '4' to "GHI", '5' to "JKL", '6' to "MNO",
+    '7' to "PQRS", '8' to "TUV", '9' to "WXYZ", '*' to "", '0' to "+", '#' to ""
+)
+
+/** 4×3 phone keypad. A long press on 0 gives '+'. */
+@Composable
+internal fun Dialpad(
+    onKey: (Char) -> Unit,
+    modifier: Modifier = Modifier,
+    onLongKey: (Char) -> Boolean = { false },
+    keySize: Dp = 72.dp
+) {
+    Column(
+        modifier = modifier.widthIn(max = 360.dp).fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        listOf("123", "456", "789", "*0#").forEach { row ->
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                row.forEach { key -> DialKey(key, keyLetters[key] ?: "", keySize, onKey, onLongKey) }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun DialKey(key: Char, letters: String, size: Dp, onKey: (Char) -> Unit, onLongKey: (Char) -> Boolean) {
+    val view = LocalView.current
+    Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier
+            .size(width = size * 1.25f, height = size)
+            .clip(CircleShape)
+            .combinedClickable(
+                role = Role.Button,
+                onClick = {
+                    view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                    onKey(key)
+                },
+                onLongClick = {
+                    if (onLongKey(key)) view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                    else onKey(key)
+                }
+            )
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Text(
+                text = key.toString(),
+                style = MaterialTheme.typography.headlineMedium,
+                textAlign = TextAlign.Center
+            )
+            if (letters.isNotEmpty() || key in "1*#")
+                Text(
+                    text = letters.ifEmpty { " " },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 0.dp)
+                )
+        }
+    }
+}

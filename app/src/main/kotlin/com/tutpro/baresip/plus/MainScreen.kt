@@ -236,7 +236,7 @@ private val selectItems = CustomElements.selectItems
 private val selectItemAction = CustomElements.selectItemAction
 private val showSelectItemDialog = CustomElements.showSelectItemDialog
 
-private fun checkLockedAndToast(ctx: Context): Boolean {
+internal fun checkLockedAndToast(ctx: Context): Boolean {  // baresip+ M3
     val kgm = ctx.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
     if (kgm.isKeyguardLocked) {
         Toast.makeText(ctx, ctx.getString(R.string.unlock_to_access_full_app), Toast.LENGTH_LONG).show()
@@ -589,6 +589,12 @@ fun DefaultLayout(ctx: Context, navController: NavController, viewModel: ViewMod
             }
             logcatRequestLauncher.launch(intent)
         }
+    }
+
+    if (com.tutpro.baresip.plus.custom.PHONE_UI) {  // baresip+ M3: phone-style screens
+        com.tutpro.baresip.plus.custom.PhoneHome(ctx, navController, viewModel, { launchBackupRequest() },
+            { launchRestoreRequest() }, { launchLogcatRequest() }, onRestartClick, onQuitClick)
+        return
     }
 
     Scaffold(
@@ -1174,7 +1180,7 @@ private fun IncomingCallCard(
 }
 
 @Composable
-private fun CallCard(
+internal fun CallCard(  // baresip+ M3
     ctx: Context,
     viewModel: ViewModel,
     call: Call?,
@@ -2860,7 +2866,7 @@ fun VideoLayout(ctx: Context, viewModel: ViewModel, onCloseVideo: () -> Unit) {
     }
 }
 
-private fun spinToAor(viewModel: ViewModel, aor: String, call: Call? = null, force: Boolean = false) {
+internal fun spinToAor(viewModel: ViewModel, aor: String, call: Call? = null, force: Boolean = false) {  // baresip+ M3
     val aorChanged = aor != viewModel.selectedAor.value
     val callChanged = call != viewModel.focusedCall.value
     val statusChanged = call != null && call.status.value != viewModel.focusedCall.value?.status?.value
@@ -2871,7 +2877,7 @@ private fun spinToAor(viewModel: ViewModel, aor: String, call: Call? = null, for
 }
 
 
-private fun callClick(ctx: Context, viewModel: ViewModel, dialerState: ViewModel.DialerState?, video: Boolean) {
+internal fun callClick(ctx: Context, viewModel: ViewModel, dialerState: ViewModel.DialerState?, video: Boolean) {  // baresip+ M3
     if (viewModel.selectedAor.value != "" && dialerState != null) {
         val uriText = dialerState.callUri.value.trim()
         if (uriText.isNotEmpty()) {
@@ -3077,7 +3083,7 @@ private fun makeCall(ctx: Context, viewModel: ViewModel, uriText: String,
     }
 }
 
-private fun answer(ctx: Context, call: Call, videoCall: Boolean) {
+internal fun answer(ctx: Context, call: Call, videoCall: Boolean) {  // baresip+ M3
     Log.d(TAG, "AoR ${call.ua.account.aor} answering call from ${call.callUri.value}")
     if (videoCall) {
         val videoDir = if (Utils.isCameraAvailable(ctx))
@@ -3098,12 +3104,12 @@ private fun answer(ctx: Context, call: Call, videoCall: Boolean) {
     ContextCompat.startForegroundService(ctx, intent)
 }
 
-private fun reject(call: Call) {
+internal fun reject(call: Call) {  // baresip+ M3
     Log.d(TAG, "AoR ${call.ua.account.aor} rejecting call ${call.callp} from ${call.callUri.value}")
     call.reject()
 }
 
-private fun transfer(ctx: Context, viewModel: ViewModel, ua: UserAgent, uriText: String, attended: Boolean) {
+internal fun transfer(ctx: Context, viewModel: ViewModel, ua: UserAgent, uriText: String, attended: Boolean) {  // baresip+ M3
     val uri = if (Utils.isTelUri(uriText))
         Utils.telToSip(uriText, ua.account)
     else
@@ -3137,7 +3143,7 @@ private fun transfer(ctx: Context, viewModel: ViewModel, ua: UserAgent, uriText:
     }
 }
 
-private fun showCall(ctx: Context, viewModel: ViewModel, ua: UserAgent?, showCall: Call? = null) {
+internal fun showCall(ctx: Context, viewModel: ViewModel, ua: UserAgent?, showCall: Call? = null) {  // baresip+ M3
     if (ua == null)
         return
     val call = showCall ?: ua.currentCall()

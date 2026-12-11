@@ -1,7 +1,7 @@
 # fdroidserver configuration for the self-hosted baresip+ M3 repo.
 # No secrets here: passwords come from the environment ({env: VAR}), the keystore
 # is decoded from the FDROID_KEYSTORE_B64 secret at run time. See CUSTOM.md.
-repo_url: https://giopera.github.io/baresip-plus-m3/repo
+repo_url: https://repo.giope.re/repo
 repo_name: baresip+ M3
 repo_description: >-
   Unofficial builds of baresip+ (SIP client with audio and video calls) with a

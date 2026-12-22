@@ -103,13 +103,50 @@ jobs:
           <!doctype html><html lang="en"><meta charset="utf-8">
           <meta name="viewport" content="width=device-width,initial-scale=1">
           <title>baresip+ M3 F-Droid repository</title>
-          <style>body{font:16px/1.5 system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem}code{word-break:break-all}</style>
+          <script>
+          // Theme picked with the button, shared by all the *.giope.re sites. Without the cookie the system theme applies.
+          { const t = /(?:^|; )giope_theme=(light|dark)/.exec(document.cookie); if (t) document.documentElement.dataset.theme = t[1]; }
+          </script>
+          <style>
+          :root{color-scheme:light dark;--bg:light-dark(#fff,#1a1b1e);--ink:light-dark(#000,#e6e6e9);--link:light-dark(#0000ee,#9db8ff);--line:light-dark(#ccc,#45474d)}
+          :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+          body{font:16px/1.5 system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem;background:var(--bg);color:var(--ink)}a{color:var(--link)}code{word-break:break-all}h1{padding-right:3rem}
+          #theme { position: absolute; top: 16px; right: 16px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--bg); color: var(--ink); cursor: pointer }
+          #theme[hidden] { display: none }
+          #theme svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+          </style>
+          <button id="theme" type="button" hidden></button>
           <h1>baresip+ M3: F-Droid repository</h1>
           <p>Unofficial builds of baresip+ with a Material 3 theme. Newest release: <b>$LATEST_TAG</b>.</p>
           <p><a href="$url"><img src="qr.png" alt="QR code for the repository URL" width="240"></a></p>
           <p>Add this repository in F-Droid, Droid-ify or Neo Store (scan the QR code or open the link on your phone):<br>
           <code>$url</code></p>
           <p>Source code and instructions: <a href="$SOURCE_URL">${SOURCE_URL#https://}</a></p>
+          <script>
+          {
+            const root = document.documentElement, btn = document.getElementById("theme");
+            const system = matchMedia("(prefers-color-scheme: dark)");
+            const moon = '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>';
+            const sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+            const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : system.matches;
+            const draw = () => {
+              btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (isDark() ? sun : moon) + "</svg>";
+              btn.title = isDark() ? "Switch to light theme" : "Switch to dark theme";
+              btn.setAttribute("aria-label", btn.title);
+            };
+            btn.addEventListener("click", () => {
+              const dark = !isDark(), follow = dark === system.matches;
+              // When the choice equals the system theme, the cookie is deleted and the page follows the system again.
+              if (follow) delete root.dataset.theme; else root.dataset.theme = dark ? "dark" : "light";
+              document.cookie = "giope_theme=" + (dark ? "dark" : "light") + "; Path=/; Max-Age=" + (follow ? 0 : 31536000) +
+                "; SameSite=Lax; Secure" + (/(^|[.])giope[.]re$/.test(location.hostname) ? "; Domain=giope.re" : "");
+              draw();
+            });
+            system.addEventListener("change", draw);
+            draw();
+            btn.hidden = false;
+          }
+          </script>
           </html>
           EOF
           du -sh site

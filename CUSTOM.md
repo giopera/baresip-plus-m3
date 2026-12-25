@@ -217,7 +217,7 @@ sync-upstream ─► plan ─► build-release ─► fdroid-repo ─► notify
   GitHub Releases (their tags stay).
 - **fdroid-repo**: downloads the newest 3 releases and runs `fdroid update`, which must be
   warning-free, and `fdroid lint`. It then deploys to GitHub Pages with a landing page and
-  QR code. Its URL comes from `repo_url` in `fdroid/config.yml`, the single source for the
+  QR code, trying a second time after 60 seconds if Pages rejects the deployment. Its URL comes from `repo_url` in `fdroid/config.yml`, the single source for the
   domain. If the Cloudflare variables are set, `ci/cf-purge.sh` then purges the index
   files from Cloudflare's cache and checks that Cloudflare serves the deployed files (see
   below). Upstream's `fastlane/.../changelogs/<code>.txt` becomes each version's

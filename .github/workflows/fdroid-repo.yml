@@ -26,7 +26,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy-retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -155,7 +155,19 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
+
+      # GitHub Pages sometimes rejects a deployment with "try again later", so try twice.
+      # Same job, same artifact: rerunning the job would upload a duplicate and fail.
       - id: deploy
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - name: Wait before retrying the deployment
+        if: steps.deploy.outcome == 'failure'
+        run: |
+          echo "::warning::GitHub Pages deployment failed; retrying once in 60 seconds"
+          sleep 60
+      - id: deploy-retry
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v5
 
       # repo.giope.re is proxied by Cloudflare, which caches *.jar: a stale entry.jar next to a

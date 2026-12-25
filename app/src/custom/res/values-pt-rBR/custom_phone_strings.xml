@@ -47,4 +47,9 @@
     <string name="m3_no_contacts">Nenhum contato</string>
     <string name="m3_no_contacts_hint">Os contatos que você adicionar aparecem aqui</string>
     <string name="m3_no_matches">Nenhum contato encontrado</string>
+    <string name="m3_new_chat">Nova conversa</string>
+    <string name="m3_chat_peer">Nome, número ou endereço SIP</string>
+    <string name="m3_no_chats">Nenhuma conversa</string>
+    <string name="m3_no_chats_hint">As mensagens enviadas e recebidas aparecem aqui</string>
+    <string name="m3_delete_all_chats">Excluir todas as conversas</string>
 </resources>

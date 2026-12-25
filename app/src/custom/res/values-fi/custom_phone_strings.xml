@@ -47,4 +47,9 @@
     <string name="m3_no_contacts">Ei yhteystietoja</string>
     <string name="m3_no_contacts_hint">Lisäämäsi yhteystiedot näkyvät tässä</string>
     <string name="m3_no_matches">Ei vastaavia yhteystietoja</string>
+    <string name="m3_new_chat">Uusi keskustelu</string>
+    <string name="m3_chat_peer">Nimi, numero tai SIP-osoite</string>
+    <string name="m3_no_chats">Ei viestejä</string>
+    <string name="m3_no_chats_hint">Lähetetyt ja vastaanotetut viestit näkyvät tässä</string>
+    <string name="m3_delete_all_chats">Poista kaikki keskustelut</string>
 </resources>

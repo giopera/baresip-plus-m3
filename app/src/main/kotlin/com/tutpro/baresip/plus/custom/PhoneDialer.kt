@@ -85,7 +85,7 @@ import com.tutpro.baresip.plus.spinToAor
 import com.tutpro.baresip.plus.checkLockedAndToast
 
 /** A contact address to suggest; [match] is the part of the name that matched, if any. */
-private data class Suggestion(val name: String, val uri: String, val label: String, val match: IntRange?)
+internal data class Suggestion(val name: String, val uri: String, val label: String, val match: IntRange?)
 
 /** The keypad digit of a letter (2 = ABC ... 9 = WXYZ); digits stand for themselves. */
 private fun keypadDigit(c: Char): Char? = when (c.lowercaseChar()) {
@@ -118,8 +118,8 @@ private fun keypadMatch(name: String, digits: String): IntRange? {
 
 /** Contacts whose name or number matches the typed text (as upstream's suggestion list),
  *  and, for digits, whose name the digits spell on the keypad. */
-private fun suggestions(input: String, account: Account?): List<Suggestion> {
-    if (input.length < 2 || account == null) return emptyList()
+internal fun suggestions(input: String, account: Account?, minLength: Int = 2): List<Suggestion> {
+    if (input.length < minLength || account == null) return emptyList()
     val normalized = Utils.unaccent(input)
     val numeric = input.filter { it.isDigit() || it == '+' }
     val e164 = if (numeric.isNotEmpty()) Utils.e164Uri("tel:$numeric", account.countryCode).substring(4) else ""
@@ -138,14 +138,39 @@ private fun suggestions(input: String, account: Account?): List<Suggestion> {
                     (u.uri.substring(4).contains(numeric) || (e164 != "" && u.uri.substring(4).contains(e164)))) ||
                 (u.uri.startsWith("sip:") && Utils.uriUserPart(u.uri).contains(normalized, ignoreCase = true))
         }.map { Suggestion(name, it.uri, it.label, nameMatch) }
-    }.take(20)
+    }.distinctBy { it.uri to it.label }.take(20)
+}
+
+@Composable
+internal fun SuggestionName(s: Suggestion) {
+    val highlight = MaterialTheme.colorScheme.primary
+    Text(
+        s.match?.let { m ->
+            buildAnnotatedString {
+                append(s.name)
+                addStyle(SpanStyle(fontWeight = FontWeight.Bold, color = highlight), m.first, m.last + 1)
+            }
+        } ?: AnnotatedString(s.name),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis
+    )
+}
+
+@Composable
+internal fun SuggestionAddress(s: Suggestion) {
+    Text(
+        listOf(s.label, s.uri.substringAfter(":")).filter { it.isNotEmpty() }.joinToString(" · "),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis
+    )
 }
 
 /** Number, contact matches, keypad and call buttons: the Keypad tab ([inTab]) and the
- *  dialer for "Add call" both draw this. */
+ *  dialer for "Add call" both draw this. [active] is false while the tab is only swiped past,
+ *  so that it doesn't open the keyboard. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun DialerBody(ctx: Context, viewModel: ViewModel, inTab: Boolean, modifier: Modifier = Modifier) {
+internal fun DialerBody(ctx: Context, viewModel: ViewModel, inTab: Boolean, modifier: Modifier = Modifier, active: Boolean = true) {
     val dialer = viewModel.dialerState
     val selectedAor by viewModel.selectedAor.collectAsState()
     val account = Account.ofAor(selectedAor)
@@ -192,27 +217,8 @@ internal fun DialerBody(ctx: Context, viewModel: ViewModel, inTab: Boolean, modi
                         },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                         leadingContent = { PeerAvatar(s.uri, 40.dp) },
-                        headlineContent = {
-                            val highlight = MaterialTheme.colorScheme.primary
-                            Text(
-                                s.match?.let { m ->
-                                    buildAnnotatedString {
-                                        append(s.name)
-                                        addStyle(SpanStyle(fontWeight = FontWeight.Bold, color = highlight),
-                                            m.first, m.last + 1)
-                                    }
-                                } ?: AnnotatedString(s.name),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        },
-                        supportingContent = {
-                            Text(
-                                listOf(s.label, s.uri.substringAfter(":")).filter { it.isNotEmpty() }.joinToString(" · "),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
+                        headlineContent = { SuggestionName(s) },
+                        supportingContent = { SuggestionAddress(s) }
                     )
                 }
             }
@@ -220,7 +226,7 @@ internal fun DialerBody(ctx: Context, viewModel: ViewModel, inTab: Boolean, modi
 
         if (keyboardMode) {
             val focus = remember { FocusRequester() }
-            LaunchedEffect(Unit) { focus.requestFocus() }
+            LaunchedEffect(active) { if (active) focus.requestFocus() }
             OutlinedTextField(
                 value = number,
                 onValueChange = ::setNumber,

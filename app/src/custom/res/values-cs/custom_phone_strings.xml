@@ -47,4 +47,9 @@
     <string name="m3_no_contacts">Žádné kontakty</string>
     <string name="m3_no_contacts_hint">Přidané kontakty se zobrazí zde</string>
     <string name="m3_no_matches">Žádné odpovídající kontakty</string>
+    <string name="m3_new_chat">Nový chat</string>
+    <string name="m3_chat_peer">Jméno, číslo nebo SIP adresa</string>
+    <string name="m3_no_chats">Žádné chaty</string>
+    <string name="m3_no_chats_hint">Odeslané a přijaté zprávy se zobrazí zde</string>
+    <string name="m3_delete_all_chats">Smazat všechny chaty</string>
 </resources>

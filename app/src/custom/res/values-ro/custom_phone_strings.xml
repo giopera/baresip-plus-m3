@@ -47,4 +47,9 @@
     <string name="m3_no_contacts">Niciun contact</string>
     <string name="m3_no_contacts_hint">Contactele adăugate apar aici</string>
     <string name="m3_no_matches">Niciun contact potrivit</string>
+    <string name="m3_new_chat">Conversație nouă</string>
+    <string name="m3_chat_peer">Nume, număr sau adresă SIP</string>
+    <string name="m3_no_chats">Nicio conversație</string>
+    <string name="m3_no_chats_hint">Mesajele trimise și primite apar aici</string>
+    <string name="m3_delete_all_chats">Șterge toate conversațiile</string>
 </resources>

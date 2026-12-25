@@ -82,19 +82,19 @@ app's settings, the wallpaper-based scheme still wins, as it does upstream.
 
 The main screen is redrawn as a phone app with Material 3 components:
 
-- **Home** (`PhoneHome.kt`): three tabs in a `NavigationBar`, **Keypad**, **Recents** and
-  **Contacts**, followed by Chats and Voicemail (when the account has a voicemail URI),
-  which open upstream's screens. Badges show missed calls, unread messages and new
-  voicemail. Back from Keypad or Contacts slides to Recents and follows the predictive
-  back gesture. A "dial" action (a contact's dial button, `tel:` links from other apps)
+- **Home** (`PhoneHome.kt`): four tabs in a `NavigationBar`, **Keypad**, **Recents**,
+  **Contacts** and **Chats**, followed by Voicemail (when the account has a voicemail URI).
+  Swipe left or right to change tab (a `HorizontalPager`), except over the lock screen.
+  Badges show missed calls, unread messages and new voicemail. Back from any other tab
+  slides to Recents and follows the predictive back gesture. A "dial" action (a contact's dial button, `tel:` links from other apps)
   opens the Keypad tab with the number filled in.
-  - Keypad and Recents have a pill-shaped account switcher on top: status dot and account
-    name. Tap it for the account list, long press to register or unregister, tap the dot
+  - All but Contacts have a pill-shaped account switcher on top: status dot and account
+    name. Tap it for the account list, swipe it for the next or previous account (upstream:
+    swipe the main screen), long press to register or unregister, tap the dot
     for the account settings. Its overflow menu has record calls, accounts, settings,
     backup, restore, logcat, about, restart and quit.
   - **Recents** lists the selected account's calls, grouped as in upstream's call history
-    (tap: call details, phone icon: call back, pull down: register again). Swipe left or
-    right for the next or previous account, as upstream.
+    (tap: call details, phone icon: call back, pull down: register again).
   - **Keypad** (`PhoneDialer.kt`, `DialerBody`): a 4×3 keypad (long press 0 for +), a
     keyboard mode for SIP addresses, contact suggestions, and call, video call and
     conference call buttons. Switching account keeps the typed number. Digits also find
@@ -105,6 +105,13 @@ The main screen is redrawn as a phone app with Material 3 components:
     contact for upstream's contact screen, long press to delete, and use the button to add
     one. The search bar's menu opens upstream's contacts screen for contact source, call
     action, import, export and delete all.
+  - **Chats** (`PhoneChats.kt`) lists the selected account's chats, latest first, unread ones
+    in bold, failed messages in red. Tap one for upstream's chat screen, long press to add
+    the contact, block or delete; the menu has blocked messages and delete all. The button
+    opens a sheet to pick a contact or type a name, number or SIP address. Unlike upstream's
+    list, which marks everything read when opened, a chat stays unread until you open it.
+    Upstream's own `chats/{aor}` screen is still there, but only opens in a rare case: the
+    app is started while a message notification is showing and no message is unread.
 - **Account list** (`PhoneAccounts.kt`): every account with its status dot, the selected one
   checked. The dots are upstream's icons, which the service sets: green registered, yellow
   registering, red failed, white not registering (colour-blind set when that option is on).
@@ -217,8 +224,8 @@ sync-upstream ─► plan ─► build-release ─► fdroid-repo ─► notify
   GitHub Releases (their tags stay).
 - **fdroid-repo**: downloads the newest 3 releases and runs `fdroid update`, which must be
   warning-free, and `fdroid lint`. It then deploys to GitHub Pages with a landing page and
-  QR code, trying a second time after 60 seconds if Pages rejects the deployment. Its URL comes from `repo_url` in `fdroid/config.yml`, the single source for the
-  domain. If the Cloudflare variables are set, `ci/cf-purge.sh` then purges the index
+  QR code, trying a second time after 60 seconds if Pages rejects the deployment. Its URL
+  comes from `repo_url` in `fdroid/config.yml`, the single source for the domain. If the Cloudflare variables are set, `ci/cf-purge.sh` then purges the index
   files from Cloudflare's cache and checks that Cloudflare serves the deployed files (see
   below). Upstream's `fastlane/.../changelogs/<code>.txt` becomes each version's
   "What's new". CI generates the `Builds:`/`CurrentVersion*` entries in a scratch copy of

@@ -47,4 +47,9 @@
     <string name="m3_no_contacts">連絡先はありません</string>
     <string name="m3_no_contacts_hint">追加した連絡先がここに表示されます</string>
     <string name="m3_no_matches">一致する連絡先はありません</string>
+    <string name="m3_new_chat">新しいチャット</string>
+    <string name="m3_chat_peer">名前、番号、または SIP アドレス</string>
+    <string name="m3_no_chats">チャットはありません</string>
+    <string name="m3_no_chats_hint">送受信したメッセージがここに表示されます</string>
+    <string name="m3_delete_all_chats">すべてのチャットを削除</string>
 </resources>

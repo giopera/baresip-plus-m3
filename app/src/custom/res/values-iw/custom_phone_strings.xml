@@ -47,4 +47,9 @@
     <string name="m3_no_contacts">אין אנשי קשר</string>
     <string name="m3_no_contacts_hint">אנשי קשר שתוסיף יופיעו כאן</string>
     <string name="m3_no_matches">אין אנשי קשר תואמים</string>
+    <string name="m3_new_chat">צ\'אט חדש</string>
+    <string name="m3_chat_peer">שם, מספר או כתובת SIP</string>
+    <string name="m3_no_chats">אין צ\'אטים</string>
+    <string name="m3_no_chats_hint">הודעות שתשלח ותקבל יופיעו כאן</string>
+    <string name="m3_delete_all_chats">מחיקת כל הצ\'אטים</string>
 </resources>

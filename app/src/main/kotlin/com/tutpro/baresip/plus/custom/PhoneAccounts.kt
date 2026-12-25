@@ -54,7 +54,7 @@ internal fun selectableAccounts(): List<Account> =
         .map { it.account }
 
 /** The account [step] places after (or before, if negative) [aor], wrapping around:
- *  what upstream's swipe on the main screen picks. */
+ *  what upstream's swipe on the main screen picks, and here a swipe on the account pill. */
 internal fun neighbourAccount(aor: String, step: Int): Account? {
     val accounts = selectableAccounts()
     if (accounts.size < 2) return null

@@ -47,4 +47,9 @@
     <string name="m3_no_contacts">தொடர்புகள் இல்லை</string>
     <string name="m3_no_contacts_hint">நீங்கள் சேர்க்கும் தொடர்புகள் இங்கே தோன்றும்</string>
     <string name="m3_no_matches">பொருந்தும் தொடர்புகள் இல்லை</string>
+    <string name="m3_new_chat">புதிய அரட்டை</string>
+    <string name="m3_chat_peer">பெயர், எண் அல்லது SIP முகவரி</string>
+    <string name="m3_no_chats">அரட்டைகள் இல்லை</string>
+    <string name="m3_no_chats_hint">நீங்கள் அனுப்பும் மற்றும் பெறும் செய்திகள் இங்கே தோன்றும்</string>
+    <string name="m3_delete_all_chats">எல்லா அரட்டைகளையும் நீக்கு</string>
 </resources>

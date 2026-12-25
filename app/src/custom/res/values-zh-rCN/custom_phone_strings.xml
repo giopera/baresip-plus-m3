@@ -47,4 +47,9 @@
     <string name="m3_no_contacts">没有联系人</string>
     <string name="m3_no_contacts_hint">您添加的联系人会显示在这里</string>
     <string name="m3_no_matches">没有匹配的联系人</string>
+    <string name="m3_new_chat">新聊天</string>
+    <string name="m3_chat_peer">姓名、号码或 SIP 地址</string>
+    <string name="m3_no_chats">没有聊天</string>
+    <string name="m3_no_chats_hint">发送和接收的消息会显示在这里</string>
+    <string name="m3_delete_all_chats">删除所有聊天</string>
 </resources>

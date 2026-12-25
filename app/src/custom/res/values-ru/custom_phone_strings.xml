@@ -47,4 +47,9 @@
     <string name="m3_no_contacts">Нет контактов</string>
     <string name="m3_no_contacts_hint">Добавленные контакты появятся здесь</string>
     <string name="m3_no_matches">Нет подходящих контактов</string>
+    <string name="m3_new_chat">Новый чат</string>
+    <string name="m3_chat_peer">Имя, номер или SIP-адрес</string>
+    <string name="m3_no_chats">Нет чатов</string>
+    <string name="m3_no_chats_hint">Отправленные и полученные сообщения появятся здесь</string>
+    <string name="m3_delete_all_chats">Удалить все чаты</string>
 </resources>

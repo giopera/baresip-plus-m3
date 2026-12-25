@@ -5,22 +5,28 @@ package com.tutpro.baresip.plus.custom
 // DefaultLayout drew (top bar, call cards, docked toolbar). Call logic is upstream's own
 // (callClick, answer, showCall, ... in MainScreen.kt), so behaviour stays the same.
 
+import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
 import android.os.Build.VERSION
 import android.text.format.DateUtils
 import android.widget.Toast
-import androidx.compose.animation.AnimatedVisibility
+import androidx.activity.compose.PredictiveBackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -29,10 +35,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.CallMade
@@ -48,19 +57,21 @@ import androidx.compose.material.icons.filled.Dialpad
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Voicemail
+import androidx.compose.material.icons.outlined.AddComment
 import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.FiberManualRecord
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.ManageAccounts
 import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material.icons.outlined.PersonAddAlt
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.PersonAddAlt
 import androidx.compose.material.icons.outlined.RestartAlt
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Upload
 import androidx.compose.material.icons.outlined.Voicemail
-import androidx.compose.material.icons.outlined.FiberManualRecord
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -88,45 +99,37 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.activity.compose.PredictiveBackHandler
-import androidx.compose.animation.Crossfade
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.ui.graphics.graphicsLayer
-import com.tutpro.baresip.plus.NavigationCommand
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.navigation.NavController
 import com.tutpro.baresip.plus.Account
 import com.tutpro.baresip.plus.Api
 import com.tutpro.baresip.plus.BaresipService
 import com.tutpro.baresip.plus.BaresipService.Companion.uas
-import com.tutpro.baresip.plus.BaresipService.Companion.uasStatus
 import com.tutpro.baresip.plus.CALL_DOWN_BLUE
 import com.tutpro.baresip.plus.CALL_DOWN_GREEN
 import com.tutpro.baresip.plus.CALL_DOWN_RED
@@ -138,9 +141,10 @@ import com.tutpro.baresip.plus.Call
 import com.tutpro.baresip.plus.CallRow
 import com.tutpro.baresip.plus.CustomElements
 import com.tutpro.baresip.plus.MainActivity
+import com.tutpro.baresip.plus.Message
+import com.tutpro.baresip.plus.NavigationCommand
 import com.tutpro.baresip.plus.R
 import com.tutpro.baresip.plus.UserAgent
-import com.tutpro.baresip.plus.Utils
 import com.tutpro.baresip.plus.ViewModel
 import com.tutpro.baresip.plus.callTint
 import com.tutpro.baresip.plus.callUp
@@ -148,6 +152,7 @@ import com.tutpro.baresip.plus.checkLockedAndToast
 import com.tutpro.baresip.plus.handleIntent
 import com.tutpro.baresip.plus.showCall
 import com.tutpro.baresip.plus.spinToAor
+import kotlinx.coroutines.launch
 
 @Composable
 fun PhoneHome(
@@ -196,7 +201,9 @@ fun PhoneHome(
     )
 
     val aorCalls = calls.filter { it.ua.account.aor == selectedAor }
-    var tab by rememberSaveable { mutableStateOf(HomeTab.RECENTS) }
+    // Lives here, above the call screen, so the tab is kept while a call is shown. (Upstream's
+    // "call" action, e.g. from a contact, opens the home screen anew: that ends on Recents.)
+    val pager = rememberPagerState(initialPage = HomeTab.RECENTS.ordinal) { HomeTab.entries.size }
     var contactQuery by rememberSaveable { mutableStateOf("") }
 
     // Upstream's "dial" action (a contact's dial button, tel: links from other apps) fills in
@@ -205,7 +212,7 @@ fun PhoneHome(
     fun showDialedNumber() {
         val dialer = viewModel.dialerState
         if (dialer.callUri.value.isNotBlank() && dialer.redialUri != "" && Call.calls().isEmpty())
-            tab = HomeTab.KEYPAD
+            pager.requestScrollToPage(HomeTab.KEYPAD.ordinal)
     }
     LaunchedEffect(Unit) {
         showDialedNumber()  // back from upstream's contact screen
@@ -219,13 +226,13 @@ fun PhoneHome(
 
     HomeScaffold(
         ctx, navController, viewModel, selectedAor, accountUpdate, calls,
-        tab, { tab = it }, contactQuery, { contactQuery = it },
+        pager, contactQuery, { contactQuery = it },
         onBackupClick, onRestoreClick, onLogcatClick, onRestartClick, onQuitClick
     )
 }
 
-/** The home screen's tabs, in bottom-bar order. Chats and voicemail open their own screens. */
-internal enum class HomeTab { KEYPAD, RECENTS, CONTACTS }
+/** The home screen's tabs, in bottom-bar and swipe order. Voicemail opens a dialog instead. */
+internal enum class HomeTab { KEYPAD, RECENTS, CONTACTS, CHATS }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -236,8 +243,7 @@ private fun HomeScaffold(
     selectedAor: String,
     accountUpdate: Int,
     calls: List<Call>,
-    tab: HomeTab,
-    onTab: (HomeTab) -> Unit,
+    pager: PagerState,
     contactQuery: String,
     onContactQuery: (String) -> Unit,
     onBackupClick: () -> Unit,
@@ -248,13 +254,43 @@ private fun HomeScaffold(
 ) {
     val account = remember(selectedAor, accountUpdate) { Account.ofAor(selectedAor) }
 
-    // Back from Keypad or Contacts goes to Recents, sliding, and follows the finger while
-    // the predictive back gesture is in progress (instead of the system's shrink-to-close).
+    // The tab being shown or, during a swipe or a tap's animation, the one it will end on.
+    val tab = HomeTab.entries[pager.targetPage]
+    val scope = rememberCoroutineScope()
+    fun showTab(to: HomeTab) { scope.launch { pager.animateScrollToPage(to.ordinal) } }
+
+    // The search and address fields don't keep the keyboard open on another tab.
+    val focus = LocalFocusManager.current
+    LaunchedEffect(pager.currentPage) { focus.clearFocus() }
+
+    // Over the lock screen (after a call) only Recents is reachable, as with the bottom bar's
+    // buttons. Checked when a touch starts, before the pager sees it.
+    val keyguard = remember { ctx.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager }
+    var locked by remember { mutableStateOf(keyguard.isKeyguardLocked) }
+    LifecycleResumeEffect(Unit) {
+        locked = keyguard.isKeyguardLocked
+        if (locked) pager.requestScrollToPage(HomeTab.RECENTS.ordinal)
+        onPauseOrDispose {}
+    }
+
+    // Messages are marked read in place, which Compose can't see: look again on every message
+    // event and when the app comes back.
+    val messageUpdate by BaresipService.messageUpdate.observeAsState()
+    var resumes by remember { mutableIntStateOf(0) }
+    LifecycleResumeEffect(Unit) { resumes++; onPauseOrDispose {} }
+    val messages = BaresipService.messages
+    val unread = remember(messages, messageUpdate, resumes, accountUpdate, selectedAor) {
+        Message.unreadMessages(selectedAor)
+    }
+    var newChat by rememberSaveable { mutableStateOf(false) }
+
+    // Back from another tab goes to Recents, sliding, and follows the finger while the
+    // predictive back gesture is in progress (instead of the system's shrink-to-close).
     var backProgress by remember { mutableFloatStateOf(0f) }
     PredictiveBackHandler(enabled = tab != HomeTab.RECENTS) { progress ->
         try {
             progress.collect { backProgress = it.progress }
-            onTab(HomeTab.RECENTS)
+            showTab(HomeTab.RECENTS)
         } finally {
             backProgress = 0f
         }
@@ -273,7 +309,7 @@ private fun HomeScaffold(
                     )
             }
         },
-        bottomBar = { HomeNavigationBar(ctx, navController, viewModel, account, tab, onTab) },
+        bottomBar = { HomeNavigationBar(ctx, viewModel, account, unread, tab, ::showTab) },
         floatingActionButton = {
             if (tab == HomeTab.CONTACTS)
                 FloatingActionButton(
@@ -283,34 +319,49 @@ private fun HomeScaffold(
                 ) {
                     Icon(Icons.Outlined.PersonAddAlt, stringResource(R.string.add_contact))
                 }
+            else if (tab == HomeTab.CHATS && account != null)
+                FloatingActionButton(
+                    onClick = { if (!checkLockedAndToast(ctx)) newChat = true },
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                ) {
+                    Icon(Icons.Outlined.AddComment, stringResource(R.string.m3_new_chat))
+                }
         }
     ) { padding ->
-        AnimatedContent(
-            targetState = tab,
-            transitionSpec = {
-                val dir = if (targetState.ordinal > initialState.ordinal) 1 else -1
-                (slideInHorizontally { w -> dir * w / 4 } + fadeIn()) togetherWith
-                    (slideOutHorizontally { w -> -dir * w / 4 } + fadeOut())
-            },
-            label = "tab",
-            modifier = Modifier.fillMaxSize().padding(padding).graphicsLayer {
-                // Recents is left of Contacts and right of Keypad: lean towards it.
-                val towardsRecents = if (tab == HomeTab.CONTACTS) 1f else -1f
-                translationX = towardsRecents * backProgress * size.width / 5
-                alpha = 1f - backProgress / 3
-            }
-        ) { shown ->
-            when (shown) {
-                HomeTab.KEYPAD -> DialerBody(ctx, viewModel, inTab = true)
-                HomeTab.CONTACTS -> ContactsTab(ctx, navController, viewModel, contactQuery)
+        HorizontalPager(
+            state = pager,
+            userScrollEnabled = !locked,
+            verticalAlignment = Alignment.Top,
+            modifier = Modifier.fillMaxSize().padding(padding)
+                .pointerInput(Unit) {
+                    awaitEachGesture {
+                        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                        locked = keyguard.isKeyguardLocked
+                    }
+                }
+                .graphicsLayer {
+                    // Recents is right of Keypad and left of the others: lean towards it.
+                    val towardsRecents = if (pager.currentPage > HomeTab.RECENTS.ordinal) 1f else -1f
+                    translationX = towardsRecents * backProgress * size.width / 5
+                    alpha = 1f - backProgress / 3
+                }
+        ) { page ->
+            when (HomeTab.entries[page]) {
+                HomeTab.KEYPAD -> DialerBody(ctx, viewModel, inTab = true, active = pager.settledPage == page)
                 HomeTab.RECENTS -> RecentsTab(ctx, navController, viewModel, selectedAor, accountUpdate, calls)
+                HomeTab.CONTACTS -> ContactsTab(ctx, navController, viewModel, contactQuery)
+                HomeTab.CHATS -> ChatsTab(ctx, navController, account, refresh = messageUpdate to resumes,
+                    onNewChat = { if (!checkLockedAndToast(ctx)) newChat = true })
             }
         }
     }
+
+    if (newChat && account != null)
+        NewChatSheet(ctx, navController, account, onDismiss = { newChat = false })
 }
 
-/** Recent calls of the selected account; swipe left/right to switch accounts, as on
- *  upstream's main screen, and pull down to register again. */
+/** Recent calls of the selected account; pull down to register again. */
 @Composable
 private fun RecentsTab(
     ctx: Context,
@@ -324,10 +375,6 @@ private fun RecentsTab(
     LaunchedEffect(refreshing) {
         if (refreshing) { kotlinx.coroutines.delay(1000); refreshing = false }
     }
-    // The swipe direction is kept for the slide animation; a pick from the account menu
-    // slides by list order.
-    val swipeThreshold = with(LocalDensity.current) { 72.dp.toPx() }
-    val swipeDir = remember { IntArray(1) }
 
     PullToRefreshBox(
         isRefreshing = refreshing,
@@ -336,32 +383,12 @@ private fun RecentsTab(
             UserAgent.ofAor(selectedAor)?.let { if (it.account.regint > 0) Api.ua_register(it.uap) }
         },
         modifier = Modifier.fillMaxSize()
-            .pointerInput(Unit) {
-                var drag = 0f
-                detectHorizontalDragGestures(
-                    onDragStart = { drag = 0f },
-                    onDragEnd = {
-                        val step = when {
-                            drag < -swipeThreshold -> 1
-                            drag > swipeThreshold -> -1
-                            else -> 0
-                        }
-                        if (step != 0 && !checkLockedAndToast(ctx))
-                            neighbourAccount(viewModel.selectedAor.value, step)?.let {
-                                swipeDir[0] = step
-                                spinToAor(viewModel, it.aor)
-                            }
-                    }
-                ) { _, amount -> drag += amount }
-            }
     ) {
         AnimatedContent(
             targetState = selectedAor,
             transitionSpec = {
                 val order = selectableAccounts().map { it.aor }
-                val dir = swipeDir[0].takeIf { it != 0 }
-                    ?: if (order.indexOf(targetState) >= order.indexOf(initialState)) 1 else -1
-                swipeDir[0] = 0
+                val dir = if (order.indexOf(targetState) >= order.indexOf(initialState)) 1 else -1
                 (slideInHorizontally { w -> dir * w / 3 } + fadeIn()) togetherWith
                     (slideOutHorizontally { w -> -dir * w / 3 } + fadeOut())
             },
@@ -370,13 +397,7 @@ private fun RecentsTab(
             val account = remember(aor, accountUpdate) { Account.ofAor(aor) }
             val recents = remember(aor, accountUpdate, calls) { recentCalls(aor) }
             when {
-                account == null -> EmptyState(
-                    icon = Icons.Outlined.PersonAddAlt,
-                    title = stringResource(R.string.m3_add_account),
-                    hint = stringResource(R.string.m3_add_account_hint),
-                    action = stringResource(R.string.accounts),
-                    onAction = { if (!checkLockedAndToast(ctx)) navController.navigate("accounts") }
-                )
+                account == null -> NoAccount(ctx, navController)
                 recents.isEmpty() -> EmptyState(
                     icon = Icons.Outlined.History,
                     title = stringResource(R.string.m3_no_recent_calls),
@@ -410,6 +431,15 @@ private fun recentCalls(aor: String): List<CallRow> {
     }
     return res
 }
+
+@Composable
+internal fun NoAccount(ctx: Context, navController: NavController) = EmptyState(
+    icon = Icons.Outlined.PersonAddAlt,
+    title = stringResource(R.string.m3_add_account),
+    hint = stringResource(R.string.m3_add_account_hint),
+    action = stringResource(R.string.accounts),
+    onAction = { if (!checkLockedAndToast(ctx)) navController.navigate("accounts") }
+)
 
 @Composable
 internal fun EmptyState(
@@ -580,6 +610,21 @@ private fun AccountBar(
                     .fillMaxWidth()
                     .height(56.dp)
                     .clip(CircleShape)
+                    // Swipe the pill for the next or previous account (upstream: anywhere on the
+                    // main screen, but there a swipe changes tabs here).
+                    .pointerInput(Unit) {
+                        val threshold = 72.dp.toPx()
+                        var drag = 0f
+                        detectHorizontalDragGestures(
+                            onDragStart = { drag = 0f },
+                            onDragEnd = {
+                                val step = if (drag < -threshold) 1 else if (drag > threshold) -1 else 0
+                                if (step != 0 && !checkLockedAndToast(ctx))
+                                    neighbourAccount(viewModel.selectedAor.value, step)
+                                        ?.let { spinToAor(viewModel, it.aor) }
+                            }
+                        ) { _, amount -> drag += amount }
+                    }
                     .combinedClickable(
                         onClick = {
                             if (checkLockedAndToast(ctx)) return@combinedClickable
@@ -693,14 +738,13 @@ private fun toggleRegistration(account: Account) {
 @Composable
 private fun HomeNavigationBar(
     ctx: Context,
-    navController: NavController,
     viewModel: ViewModel,
     account: Account?,
+    unread: Boolean,
     tab: HomeTab,
     onTab: (HomeTab) -> Unit
 ) {
     var showVoicemail by remember { mutableStateOf(false) }
-    val aor = account?.aor ?: ""
 
     NavigationBar {
         NavigationBarItem(
@@ -726,12 +770,11 @@ private fun HomeNavigationBar(
             label = { Text(stringResource(R.string.contacts)) }
         )
         NavigationBarItem(
-            selected = false,
-            enabled = account != null,
-            onClick = { if (!checkLockedAndToast(ctx)) navController.navigate("chats/$aor") },
+            selected = tab == HomeTab.CHATS,
+            onClick = { if (!checkLockedAndToast(ctx)) onTab(HomeTab.CHATS) },
             icon = {
-                BadgedBox(badge = { if (account?.unreadMessages == true) Badge() }) {
-                    Icon(Icons.AutoMirrored.Outlined.Chat, null)
+                BadgedBox(badge = { if (unread) Badge() }) {
+                    Icon(if (tab == HomeTab.CHATS) Icons.AutoMirrored.Filled.Chat else Icons.AutoMirrored.Outlined.Chat, null)
                 }
             },
             label = { Text(stringResource(R.string.m3_chats)) }

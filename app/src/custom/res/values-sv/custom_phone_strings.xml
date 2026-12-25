@@ -47,4 +47,9 @@
     <string name="m3_no_contacts">Inga kontakter</string>
     <string name="m3_no_contacts_hint">Kontakter du lägger till visas här</string>
     <string name="m3_no_matches">Inga matchande kontakter</string>
+    <string name="m3_new_chat">Ny chatt</string>
+    <string name="m3_chat_peer">Namn, nummer eller SIP-adress</string>
+    <string name="m3_no_chats">Inga chattar</string>
+    <string name="m3_no_chats_hint">Meddelanden du skickar och tar emot visas här</string>
+    <string name="m3_delete_all_chats">Radera alla chattar</string>
 </resources>

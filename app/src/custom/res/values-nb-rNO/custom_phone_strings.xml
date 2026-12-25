@@ -47,4 +47,9 @@
     <string name="m3_no_contacts">Ingen kontakter</string>
     <string name="m3_no_contacts_hint">Kontakter du legger til, vises her</string>
     <string name="m3_no_matches">Ingen samsvarende kontakter</string>
+    <string name="m3_new_chat">Ny chat</string>
+    <string name="m3_chat_peer">Navn, nummer eller SIP-adresse</string>
+    <string name="m3_no_chats">Ingen chatter</string>
+    <string name="m3_no_chats_hint">Meldinger du sender og mottar, vises her</string>
+    <string name="m3_delete_all_chats">Slett alle chatter</string>
 </resources>

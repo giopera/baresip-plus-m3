@@ -47,4 +47,9 @@
     <string name="m3_no_contacts">Tidak ada kontak</string>
     <string name="m3_no_contacts_hint">Kontak yang Anda tambahkan muncul di sini</string>
     <string name="m3_no_matches">Tidak ada kontak yang cocok</string>
+    <string name="m3_new_chat">Obrolan baru</string>
+    <string name="m3_chat_peer">Nama, nomor, atau alamat SIP</string>
+    <string name="m3_no_chats">Tidak ada obrolan</string>
+    <string name="m3_no_chats_hint">Pesan yang dikirim dan diterima muncul di sini</string>
+    <string name="m3_delete_all_chats">Hapus semua obrolan</string>
 </resources>

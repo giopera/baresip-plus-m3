@@ -59,4 +59,16 @@
     <string name="m3_attach_image">Atașează o imagine</string>
     <string name="m3_select_text">Selectează text</string>
     <string name="m3_latest_messages">Cele mai recente mesaje</string>
+    <string name="m3_all">Toate</string>
+    <string name="m3_missed">Pierdute</string>
+    <string name="m3_incoming">Primite</string>
+    <string name="m3_outgoing">Efectuate</string>
+    <string name="m3_recorded">Înregistrate</string>
+    <string name="m3_search_calls">Caută apeluri</string>
+    <string name="m3_no_matching_calls">Niciun apel găsit</string>
+    <string name="m3_keep_history">Păstrează istoricul apelurilor</string>
+    <string name="m3_history_off">Apelurile noi ale acestui cont nu sunt salvate</string>
+    <string name="m3_delete_history">Șterge istoricul apelurilor</string>
+    <string name="m3_recent_calls">Apeluri recente</string>
+    <string name="m3_message">Mesaj</string>
 </resources>

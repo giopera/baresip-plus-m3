@@ -202,7 +202,7 @@ private fun ContactScreen(
             val avatarFile = File(BaresipService.filesPath, "${contact.id()}.png")
             screenState = ScreenState(
                 new = false,
-                isEditing = false,
+                isEditing = kindArg == "edit",  // baresip+ M3
                 name = contact.name(),
                 uris = contact.uris(),
                 email = contact.email(),
@@ -259,7 +259,7 @@ private fun ContactScreen(
     }
 
     val onBack: () -> Unit = {
-        if (screenState.isEditing && !screenState.new)
+        if (screenState.isEditing && !screenState.new && kindArg != "edit")  // baresip+ M3
             reloadContact()
         else {
             screenState.tmpAvatarFile?.let { tempFile ->
@@ -277,7 +277,7 @@ private fun ContactScreen(
             val result = checkOnClick(ctx = ctx, currentState = screenState, uriOrNameArg = uriOrNameArg)
             if (result) {
                 Handler(Looper.getMainLooper()).post {
-                    if (screenState.new) {
+                    if (screenState.new || kindArg == "edit") {  // baresip+ M3
                         navController.previousBackStackEntry?.savedStateHandle?.set("scrollToContact", screenState.name)
                         navController.navigateUp()
                     }

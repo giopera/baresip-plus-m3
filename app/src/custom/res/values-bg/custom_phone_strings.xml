@@ -59,4 +59,16 @@
     <string name="m3_attach_image">Прикачване на снимка</string>
     <string name="m3_select_text">Избиране на текст</string>
     <string name="m3_latest_messages">Последни съобщения</string>
+    <string name="m3_all">Всички</string>
+    <string name="m3_missed">Пропуснати</string>
+    <string name="m3_incoming">Входящи</string>
+    <string name="m3_outgoing">Изходящи</string>
+    <string name="m3_recorded">Записани</string>
+    <string name="m3_search_calls">Търсене в обажданията</string>
+    <string name="m3_no_matching_calls">Няма съвпадащи обаждания</string>
+    <string name="m3_keep_history">Запазване на историята</string>
+    <string name="m3_history_off">Новите обаждания на този акаунт не се запазват</string>
+    <string name="m3_delete_history">Изтриване на историята</string>
+    <string name="m3_recent_calls">Скорошни обаждания</string>
+    <string name="m3_message">Съобщение</string>
 </resources>

@@ -59,4 +59,16 @@
     <string name="m3_attach_image">படத்தை இணை</string>
     <string name="m3_select_text">உரையைத் தேர்ந்தெடு</string>
     <string name="m3_latest_messages">சமீபத்திய செய்திகள்</string>
+    <string name="m3_all">அனைத்தும்</string>
+    <string name="m3_missed">தவறியவை</string>
+    <string name="m3_incoming">உள்வருபவை</string>
+    <string name="m3_outgoing">வெளிச்செல்பவை</string>
+    <string name="m3_recorded">பதிவானவை</string>
+    <string name="m3_search_calls">அழைப்புகளைத் தேடு</string>
+    <string name="m3_no_matching_calls">பொருந்தும் அழைப்புகள் இல்லை</string>
+    <string name="m3_keep_history">அழைப்பு வரலாற்றைச் சேமி</string>
+    <string name="m3_history_off">இந்தக் கணக்கின் புதிய அழைப்புகள் சேமிக்கப்படுவதில்லை</string>
+    <string name="m3_delete_history">அழைப்பு வரலாற்றை நீக்கு</string>
+    <string name="m3_recent_calls">சமீபத்திய அழைப்புகள்</string>
+    <string name="m3_message">செய்தி</string>
 </resources>

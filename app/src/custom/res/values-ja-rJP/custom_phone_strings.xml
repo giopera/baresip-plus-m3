@@ -59,4 +59,16 @@
     <string name="m3_attach_image">画像を添付</string>
     <string name="m3_select_text">テキストを選択</string>
     <string name="m3_latest_messages">最新のメッセージ</string>
+    <string name="m3_all">すべて</string>
+    <string name="m3_missed">不在着信</string>
+    <string name="m3_incoming">着信</string>
+    <string name="m3_outgoing">発信</string>
+    <string name="m3_recorded">録音あり</string>
+    <string name="m3_search_calls">通話を検索</string>
+    <string name="m3_no_matching_calls">一致する通話はありません</string>
+    <string name="m3_keep_history">通話履歴を保存</string>
+    <string name="m3_history_off">このアカウントの新しい通話は保存されません</string>
+    <string name="m3_delete_history">通話履歴を削除</string>
+    <string name="m3_recent_calls">最近の通話</string>
+    <string name="m3_message">メッセージ</string>
 </resources>

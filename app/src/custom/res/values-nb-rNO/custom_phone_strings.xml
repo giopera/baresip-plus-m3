@@ -59,4 +59,16 @@
     <string name="m3_attach_image">Legg ved bilde</string>
     <string name="m3_select_text">Velg tekst</string>
     <string name="m3_latest_messages">Nyeste meldinger</string>
+    <string name="m3_all">Alle</string>
+    <string name="m3_missed">Tapte</string>
+    <string name="m3_incoming">Innkommende</string>
+    <string name="m3_outgoing">Utgående</string>
+    <string name="m3_recorded">Tatt opp</string>
+    <string name="m3_search_calls">Søk i anrop</string>
+    <string name="m3_no_matching_calls">Ingen samsvarende anrop</string>
+    <string name="m3_keep_history">Lagre anropslogg</string>
+    <string name="m3_history_off">Nye anrop for denne kontoen lagres ikke</string>
+    <string name="m3_delete_history">Slett anropsloggen</string>
+    <string name="m3_recent_calls">Nylige anrop</string>
+    <string name="m3_message">Melding</string>
 </resources>

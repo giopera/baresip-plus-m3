@@ -97,7 +97,6 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
@@ -126,9 +125,6 @@ import com.tutpro.baresip.plus.ViewModel
 import com.tutpro.baresip.plus.chatScreenRoute
 import com.tutpro.baresip.plus.handleIntent
 import java.io.File
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
 import kotlin.math.abs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -335,11 +331,7 @@ private fun ChatTopBar(
                     if (email.isNotEmpty())
                         MenuItem(Icons.Outlined.Email, stringResource(R.string.email)) {
                             menuOpen = false
-                            try {
-                                ctx.startActivity(Intent(Intent.ACTION_SENDTO, "mailto:$email".toUri()))
-                            } catch (e: Exception) {
-                                Log.e(TAG, "Failed to start email activity: ${e.message}")
-                            }
+                            sendEmail(ctx, email)
                         }
                     if (known && contact == null)
                         MenuItem(Icons.Outlined.PersonAddAlt, stringResource(R.string.add_contact)) {
@@ -370,7 +362,7 @@ private fun ChatTopBar(
 }
 
 @Composable
-private fun MenuItem(icon: ImageVector, text: String, enabled: Boolean = true, onClick: () -> Unit) =
+internal fun MenuItem(icon: ImageVector, text: String, enabled: Boolean = true, onClick: () -> Unit) =
     DropdownMenuItem(text = { Text(text) }, leadingIcon = { Icon(icon, null) }, enabled = enabled, onClick = onClick)
 
 @Composable
@@ -386,8 +378,6 @@ private fun AccountLine(account: Account) {
             overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
-
-private fun day(time: Long): LocalDate = Instant.ofEpochMilli(time).atZone(ZoneId.systemDefault()).toLocalDate()
 
 /** Messages from the same side within five minutes of each other are drawn as one group. */
 private fun sameGroup(a: Message, b: Message?): Boolean =
@@ -474,15 +464,8 @@ private fun Conversation(
 
 @Composable
 private fun DayHeader(ctx: Context, time: Long) {
-    val daysAgo = LocalDate.now().toEpochDay() - day(time).toEpochDay()
     Text(
-        text = when (daysAgo) {
-            0L -> stringResource(R.string.today)
-            1L -> DateUtils.getRelativeTimeSpanString(time, System.currentTimeMillis(), DateUtils.DAY_IN_MILLIS)
-                .toString()
-            else -> DateUtils.formatDateTime(ctx, time,
-                DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_ABBREV_ALL)
-        },
+        text = dayLabel(ctx, time),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 8.dp),

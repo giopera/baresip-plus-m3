@@ -192,11 +192,14 @@ fun PhoneHome(
     // A "call" action clears the redial address at once, and the call screen takes over.
     fun showDialedNumber() {
         val dialer = viewModel.dialerState
-        if (dialer.callUri.value.isNotBlank() && dialer.redialUri != "" && Call.calls().isEmpty())
+        if (dialer.callUri.value.isNotBlank() && dialer.redialUri != "" && Call.calls().isEmpty()) {
+            shownDial = dialer.callUri.value
             pager.requestScrollToPage(HomeTab.KEYPAD.ordinal)
+        }
     }
     LaunchedEffect(Unit) {
-        showDialedNumber()  // back from upstream's contact screen
+        // Back from a contact's screen, but only once: the number stays in the field.
+        if (viewModel.dialerState.callUri.value != shownDial) showDialedNumber()
         viewModel.navigationCommand.collect { if (it is NavigationCommand.NavigateToHome) showDialedNumber() }
     }
 
@@ -211,6 +214,9 @@ fun PhoneHome(
         onBackupClick, onRestoreClick, onLogcatClick, onRestartClick, onQuitClick
     )
 }
+
+/** The dialed number the Keypad tab was last opened for; [callPeer] clears it. */
+internal var shownDial = ""
 
 /** The home screen's tabs, in bottom-bar and swipe order. Voicemail opens a dialog instead. */
 internal enum class HomeTab { KEYPAD, RECENTS, CONTACTS, CHATS }

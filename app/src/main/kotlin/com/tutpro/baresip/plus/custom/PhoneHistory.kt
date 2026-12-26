@@ -197,6 +197,7 @@ internal fun mobileReady(ctx: Context, account: Account): Boolean {
 internal fun callPeer(ctx: Context, viewModel: ViewModel, account: Account, peerUri: String, action: String = "call") {
     val ua = UserAgent.ofAor(account.aor) ?: return
     if (!mobileReady(ctx, account)) return
+    shownDial = ""
     val intent = Intent(ctx, MainActivity::class.java).putExtra("uap", ua.uap).putExtra("peer", peerUri)
     handleIntent(ctx, viewModel, intent, action)
 }

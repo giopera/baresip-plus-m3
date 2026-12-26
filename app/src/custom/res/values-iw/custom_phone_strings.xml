@@ -43,7 +43,6 @@
     <string name="m3_secure">אבטחת השיחה</string>
     <string name="m3_add_call">הוסף שיחה</string>
     <string name="m3_search_contacts">חיפוש אנשי קשר</string>
-    <string name="m3_contact_settings">הגדרות אנשי קשר</string>
     <string name="m3_no_contacts">אין אנשי קשר</string>
     <string name="m3_no_contacts_hint">אנשי קשר שתוסיף יופיעו כאן</string>
     <string name="m3_no_matches">אין אנשי קשר תואמים</string>
@@ -71,4 +70,5 @@
     <string name="m3_delete_history">מחיקת יומן השיחות</string>
     <string name="m3_recent_calls">שיחות אחרונות</string>
     <string name="m3_message">הודעה</string>
+    <string name="m3_delete_all_contacts">מחיקת כל אנשי הקשר</string>
 </resources>

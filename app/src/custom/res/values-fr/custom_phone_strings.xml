@@ -43,7 +43,6 @@
     <string name="m3_secure">Sécurité de l\'appel</string>
     <string name="m3_add_call">Ajouter un appel</string>
     <string name="m3_search_contacts">Rechercher des contacts</string>
-    <string name="m3_contact_settings">Paramètres des contacts</string>
     <string name="m3_no_contacts">Aucun contact</string>
     <string name="m3_no_contacts_hint">Les contacts que vous ajoutez apparaissent ici</string>
     <string name="m3_no_matches">Aucun contact correspondant</string>
@@ -71,4 +70,5 @@
     <string name="m3_delete_history">Supprimer l\'historique des appels</string>
     <string name="m3_recent_calls">Appels récents</string>
     <string name="m3_message">Message</string>
+    <string name="m3_delete_all_contacts">Supprimer tous les contacts</string>
 </resources>

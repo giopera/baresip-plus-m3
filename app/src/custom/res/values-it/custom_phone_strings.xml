@@ -45,7 +45,6 @@
     <!-- upstream has no Italian; this one upstream label shows on the home screen -->
     <string name="contacts">Contatti</string>
     <string name="m3_search_contacts">Cerca contatti</string>
-    <string name="m3_contact_settings">Impostazioni contatti</string>
     <string name="m3_no_contacts">Nessun contatto</string>
     <string name="m3_no_contacts_hint">I contatti che aggiungi compaiono qui</string>
     <string name="m3_no_matches">Nessun contatto corrispondente</string>
@@ -73,4 +72,5 @@
     <string name="m3_delete_history">Elimina il registro chiamate</string>
     <string name="m3_recent_calls">Chiamate recenti</string>
     <string name="m3_message">Messaggio</string>
+    <string name="m3_delete_all_contacts">Elimina tutti i contatti</string>
 </resources>

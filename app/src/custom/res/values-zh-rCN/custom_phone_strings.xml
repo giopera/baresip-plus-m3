@@ -43,7 +43,6 @@
     <string name="m3_secure">通话安全</string>
     <string name="m3_add_call">添加通话</string>
     <string name="m3_search_contacts">搜索联系人</string>
-    <string name="m3_contact_settings">联系人设置</string>
     <string name="m3_no_contacts">没有联系人</string>
     <string name="m3_no_contacts_hint">您添加的联系人会显示在这里</string>
     <string name="m3_no_matches">没有匹配的联系人</string>
@@ -71,4 +70,5 @@
     <string name="m3_delete_history">删除通话记录</string>
     <string name="m3_recent_calls">最近通话</string>
     <string name="m3_message">消息</string>
+    <string name="m3_delete_all_contacts">删除所有联系人</string>
 </resources>

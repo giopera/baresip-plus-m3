@@ -43,7 +43,6 @@
     <string name="m3_secure">Samtalesikkerhet</string>
     <string name="m3_add_call">Legg til anrop</string>
     <string name="m3_search_contacts">Søk i kontakter</string>
-    <string name="m3_contact_settings">Kontaktinnstillinger</string>
     <string name="m3_no_contacts">Ingen kontakter</string>
     <string name="m3_no_contacts_hint">Kontakter du legger til, vises her</string>
     <string name="m3_no_matches">Ingen samsvarende kontakter</string>
@@ -71,4 +70,5 @@
     <string name="m3_delete_history">Slett anropsloggen</string>
     <string name="m3_recent_calls">Nylige anrop</string>
     <string name="m3_message">Melding</string>
+    <string name="m3_delete_all_contacts">Slett alle kontakter</string>
 </resources>

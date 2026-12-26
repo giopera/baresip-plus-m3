@@ -81,6 +81,7 @@ import coil.compose.AsyncImage
 import com.tutpro.baresip.plus.CustomElements.AlertDialog
 import com.tutpro.baresip.plus.CustomElements.TextAvatar
 import com.tutpro.baresip.plus.CustomElements.verticalScrollbar
+import com.tutpro.baresip.plus.custom.ContactsMenuSlot  // baresip+ M3
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -96,7 +97,7 @@ fun NavGraphBuilder.contactsScreenRoute(navController: NavController) {
 }
 
 @Composable
-private fun ContactsScreen(navController: NavController) {
+internal fun ContactsScreen(navController: NavController, menu: ContactsMenuSlot? = null) {  // baresip+ M3
 
     val ctx = LocalContext.current
     val activity = LocalActivity.current!!
@@ -452,6 +453,8 @@ private fun ContactsScreen(navController: NavController) {
         else
             setContactsMode(mode)
     }
+
+    if (menu != null) return menu(::handleContactModeSelection, vcfImportLauncher, vcfExportLauncher)  // baresip+ M3
 
     Scaffold(
         modifier = Modifier.fillMaxSize().imePadding(),

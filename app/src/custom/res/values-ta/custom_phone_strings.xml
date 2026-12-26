@@ -43,7 +43,6 @@
     <string name="m3_secure">அழைப்புப் பாதுகாப்பு</string>
     <string name="m3_add_call">அழைப்பைச் சேர்</string>
     <string name="m3_search_contacts">தொடர்புகளைத் தேடு</string>
-    <string name="m3_contact_settings">தொடர்பு அமைப்புகள்</string>
     <string name="m3_no_contacts">தொடர்புகள் இல்லை</string>
     <string name="m3_no_contacts_hint">நீங்கள் சேர்க்கும் தொடர்புகள் இங்கே தோன்றும்</string>
     <string name="m3_no_matches">பொருந்தும் தொடர்புகள் இல்லை</string>
@@ -71,4 +70,5 @@
     <string name="m3_delete_history">அழைப்பு வரலாற்றை நீக்கு</string>
     <string name="m3_recent_calls">சமீபத்திய அழைப்புகள்</string>
     <string name="m3_message">செய்தி</string>
+    <string name="m3_delete_all_contacts">எல்லா தொடர்புகளையும் நீக்கு</string>
 </resources>

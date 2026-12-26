@@ -43,7 +43,6 @@
     <string name="m3_secure">Безопасность вызова</string>
     <string name="m3_add_call">Добавить вызов</string>
     <string name="m3_search_contacts">Поиск контактов</string>
-    <string name="m3_contact_settings">Настройки контактов</string>
     <string name="m3_no_contacts">Нет контактов</string>
     <string name="m3_no_contacts_hint">Добавленные контакты появятся здесь</string>
     <string name="m3_no_matches">Нет подходящих контактов</string>
@@ -71,4 +70,5 @@
     <string name="m3_delete_history">Удалить журнал вызовов</string>
     <string name="m3_recent_calls">Недавние вызовы</string>
     <string name="m3_message">Сообщение</string>
+    <string name="m3_delete_all_contacts">Удалить все контакты</string>
 </resources>

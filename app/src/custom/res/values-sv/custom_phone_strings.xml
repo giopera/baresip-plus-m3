@@ -43,7 +43,6 @@
     <string name="m3_secure">Samtalssäkerhet</string>
     <string name="m3_add_call">Lägg till samtal</string>
     <string name="m3_search_contacts">Sök kontakter</string>
-    <string name="m3_contact_settings">Kontaktinställningar</string>
     <string name="m3_no_contacts">Inga kontakter</string>
     <string name="m3_no_contacts_hint">Kontakter du lägger till visas här</string>
     <string name="m3_no_matches">Inga matchande kontakter</string>
@@ -71,4 +70,5 @@
     <string name="m3_delete_history">Radera samtalshistorik</string>
     <string name="m3_recent_calls">Senaste samtal</string>
     <string name="m3_message">Meddelande</string>
+    <string name="m3_delete_all_contacts">Radera alla kontakter</string>
 </resources>

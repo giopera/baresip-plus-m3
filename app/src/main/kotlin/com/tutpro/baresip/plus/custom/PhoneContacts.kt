@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
@@ -27,14 +26,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Clear
-import androidx.compose.material.icons.outlined.ManageAccounts
-import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.PersonAddAlt
 import androidx.compose.material.icons.outlined.PersonSearch
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -79,13 +74,11 @@ import com.tutpro.baresip.plus.ViewModel
 import com.tutpro.baresip.plus.checkLockedAndToast
 import com.tutpro.baresip.plus.handleIntent
 import java.io.File
+import java.text.Collator
 
-/** The Contacts tab's top bar: a search field in the account pill's place and shape. Its
- *  menu opens upstream's contacts screen, which keeps the less used actions (contact
- *  source, call action, import, export, delete all). */
+/** The Contacts tab's top bar: a search field in the account pill's place and shape. */
 @Composable
 internal fun ContactsSearchBar(ctx: Context, navController: NavController, query: String, onQueryChange: (String) -> Unit) {
-    var menuOpen by remember { mutableStateOf(false) }
     val focus = LocalFocusManager.current
     Row(
         modifier = Modifier.fillMaxWidth().windowInsetsPadding(TopAppBarDefaults.windowInsets)
@@ -120,22 +113,7 @@ internal fun ContactsSearchBar(ctx: Context, navController: NavController, query
                     IconButton(onClick = { onQueryChange(""); focus.clearFocus() }) {
                         Icon(Icons.Outlined.Clear, stringResource(R.string.cancel))
                     }
-                Box {
-                    IconButton(onClick = { menuOpen = true }) {
-                        Icon(Icons.Outlined.MoreVert, stringResource(R.string.m3_more_options))
-                    }
-                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false },
-                        shape = MaterialTheme.shapes.large) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.m3_contact_settings)) },
-                            leadingIcon = { Icon(Icons.Outlined.ManageAccounts, null) },
-                            onClick = {
-                                menuOpen = false
-                                if (!checkLockedAndToast(ctx)) navController.navigate("contacts")
-                            }
-                        )
-                    }
-                }
+                ContactsMenu(ctx, navController)
             }
         }
     }
@@ -143,8 +121,24 @@ internal fun ContactsSearchBar(ctx: Context, navController: NavController, query
 
 private class ContactRow(val contact: Contact, val name: AnnotatedString, val detail: AnnotatedString?)
 
-/** Contacts as upstream lists them (favourites first), filtered as upstream's search does:
- *  by name, or by phone number for digits. */
+private fun header(c: Contact): String {
+    if (c.favorite()) return "★"
+    val first = Utils.unaccent(c.name().trim()).take(1).uppercase()
+    return if (first.firstOrNull()?.isLetter() == true) first else "#"
+}
+
+/** Favourites first, then by letter whatever its case or accent; upstream lists "anna" and
+ *  "Élodie" after "Zoe". Each heading must come up only once, as it is also a list key. */
+private fun sorted(contacts: List<Contact>): List<Contact> {
+    val collator = Collator.getInstance()
+    return contacts.map { header(it) to it }.sortedWith(
+        compareBy<Pair<String, Contact>>({ it.first != "★" }, { it.first == "#" })
+            .thenComparing({ it.first }, collator).thenBy { it.first }
+            .thenComparing({ it.second.name() }, collator)
+    ).map { it.second }
+}
+
+/** Filtered as upstream's search does: by name, or by phone number for digits. */
 private fun contactRows(query: String, contacts: List<Contact>): List<ContactRow> {
     fun firstAddress(c: Contact) = c.uris().firstOrNull()?.let {
         AnnotatedString(listOf(it.label, it.uri.substringAfter(":")).filter { s -> s.isNotEmpty() }.joinToString(" · "))
@@ -195,7 +189,7 @@ private fun callContact(ctx: Context, viewModel: ViewModel, contact: Contact) {
         val intent = Intent(ctx, MainActivity::class.java)
         intent.putExtra("uap", ua.uap)
         intent.putExtra("peer", uri)
-        handleIntent(ctx, viewModel, intent, "call")
+        handleIntent(ctx, viewModel, intent, BaresipService.contactAction)
     }
     when {
         uris.isEmpty() -> return
@@ -241,7 +235,7 @@ internal fun ContactsTab(
     contentPadding: PaddingValues = PaddingValues()
 ) {
     val contacts = BaresipService.contacts
-    val rows = remember(contacts, query) { contactRows(query, contacts) }
+    val rows = remember(contacts, query) { contactRows(query, sorted(contacts)) }
     val listState = rememberLazyListState()
     var toDelete by remember { mutableStateOf<Contact?>(null) }
     LaunchedEffect(query) { if (rows.isNotEmpty()) listState.scrollToItem(0) }
@@ -265,10 +259,10 @@ internal fun ContactsTab(
     }
 
     LazyColumn(state = listState, contentPadding = contentPadding, modifier = Modifier.fillMaxWidth()) {
-        // Upstream sorts favourites first; a star heads them, then initial letters.
+        // A star heads the favourites, then initial letters.
         var lastHeader: String? = null
         rows.forEach { row ->
-            val header = if (row.contact.favorite()) "★" else row.contact.name().take(1).uppercase()
+            val header = header(row.contact)
             if (header != lastHeader) {
                 lastHeader = header
                 stickyHeader(key = "header:$header") {

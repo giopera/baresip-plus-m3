@@ -44,6 +44,7 @@ call into it.
 | `app/src/main/kotlin/com/tutpro/baresip/plus/Theme.kt` | +2 −1 | Import of the `custom` package. The `MaterialTheme(...)` call uses `customColorScheme(...)`, `CustomTypography` and `CustomShapes` |
 | `app/src/main/kotlin/com/tutpro/baresip/plus/MainScreen.kt` | +14 −8 | A 5-line hook at the top of `DefaultLayout`'s `Scaffold` that draws `custom/PhoneHome` instead. Eight declarations go from `private` to `internal` (`checkLockedAndToast`, `spinToAor`, `callClick`, `answer`, `reject`, `transfer`, `showCall`, `CallCard`) so the new screens reuse upstream's call logic. Each changed line ends in `// baresip+ M3` |
 | `app/src/main/kotlin/com/tutpro/baresip/plus/MainActivity.kt` | +6 −2 | The `NavHost` calls `customChatScreenRoute` and `customCallsScreenRoute` instead of upstream's, and `customContactScreenRoute` next to `contactScreenRoute`; three imports |
+| `app/src/main/kotlin/com/tutpro/baresip/plus/ContactsScreen.kt` | +4 −1 | `ContactsScreen` takes an optional menu and hands it upstream's contact mode, import and export instead of drawing its screen, for the Contacts tab's menu |
 | `app/src/main/kotlin/com/tutpro/baresip/plus/ContactScreen.kt` | +3 −3 | `contact/<name>/edit` opens upstream's editor directly and goes back when done, for the contact info screen's edit button |
 | `app/src/main/kotlin/com/tutpro/baresip/plus/BaresipService.kt` | +1 | First line of `proximitySensing()` hands over to `custom/Proximity.kt` |
 | `.gitignore` | +9 | `prebuilt-jni/`, F-Droid build output, keystores, `__pycache__/` |
@@ -105,10 +106,14 @@ The main screen is redrawn as a phone app with Material 3 components:
     names by the letters on the keys (253733 finds "Alfred"), from the start of any word,
     accents ignored; the matched letters are shown in bold.
   - **Contacts** (`PhoneContacts.kt`) puts a search bar where the account pill is. The list
-    is upstream's (favourites first, then by letter), with a call button on each row. Tap a
+    is upstream's (favourites first, then by letter, here ignoring case and accents), with a
+    call button on each row. Tap a
     contact for its info screen, long press to delete, and use the button to add
-    one. The search bar's menu opens upstream's contacts screen for contact source, call
-    action, import, export and delete all.
+    one. The search bar's menu (`PhoneContactsMenu.kt`) has contact mode, call action, import,
+    export and delete all. Contact mode, import and export run upstream's own code: its
+    `ContactsScreen` takes a menu slot and then draws only its dialogs. Its own screen isn't
+    reachable any more. Import is off in "Android" mode, where it would overwrite the app's
+    stored contacts.
   - **Chats** (`PhoneChats.kt`) lists the selected account's chats, latest first, unread ones
     in bold, failed messages in red. Tap one to open it, long press to add
     the contact, block or delete; blocked messages and delete all are on top of the account pill's menu

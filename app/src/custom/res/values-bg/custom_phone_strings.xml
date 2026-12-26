@@ -43,7 +43,6 @@
     <string name="m3_secure">Сигурност на обаждането</string>
     <string name="m3_add_call">Добавяне на обаждане</string>
     <string name="m3_search_contacts">Търсене в контактите</string>
-    <string name="m3_contact_settings">Настройки на контактите</string>
     <string name="m3_no_contacts">Няма контакти</string>
     <string name="m3_no_contacts_hint">Добавените контакти ще се показват тук</string>
     <string name="m3_no_matches">Няма съвпадащи контакти</string>
@@ -71,4 +70,5 @@
     <string name="m3_delete_history">Изтриване на историята</string>
     <string name="m3_recent_calls">Скорошни обаждания</string>
     <string name="m3_message">Съобщение</string>
+    <string name="m3_delete_all_contacts">Изтриване на всички контакти</string>
 </resources>

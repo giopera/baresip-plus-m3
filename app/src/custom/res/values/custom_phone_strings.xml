@@ -44,7 +44,6 @@
     <string name="m3_secure">Call security</string>
     <string name="m3_add_call">Add call</string>
     <string name="m3_search_contacts">Search contacts</string>
-    <string name="m3_contact_settings">Contact settings</string>
     <string name="m3_no_contacts">No contacts</string>
     <string name="m3_no_contacts_hint">Contacts you add appear here</string>
     <string name="m3_no_matches">No matching contacts</string>
@@ -72,4 +71,5 @@
     <string name="m3_delete_history">Delete call history</string>
     <string name="m3_recent_calls">Recent calls</string>
     <string name="m3_message">Message</string>
+    <string name="m3_delete_all_contacts">Delete all contacts</string>
 </resources>

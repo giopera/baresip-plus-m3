@@ -43,7 +43,6 @@
     <string name="m3_secure">通話のセキュリティ</string>
     <string name="m3_add_call">通話を追加</string>
     <string name="m3_search_contacts">連絡先を検索</string>
-    <string name="m3_contact_settings">連絡先の設定</string>
     <string name="m3_no_contacts">連絡先はありません</string>
     <string name="m3_no_contacts_hint">追加した連絡先がここに表示されます</string>
     <string name="m3_no_matches">一致する連絡先はありません</string>
@@ -71,4 +70,5 @@
     <string name="m3_delete_history">通話履歴を削除</string>
     <string name="m3_recent_calls">最近の通話</string>
     <string name="m3_message">メッセージ</string>
+    <string name="m3_delete_all_contacts">すべての連絡先を削除</string>
 </resources>

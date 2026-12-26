@@ -43,7 +43,8 @@ call into it.
 | `app/build.gradle.kts` | +2 | `apply(from = "custom.gradle")` at the end |
 | `app/src/main/kotlin/com/tutpro/baresip/plus/Theme.kt` | +2 −1 | Import of the `custom` package. The `MaterialTheme(...)` call uses `customColorScheme(...)`, `CustomTypography` and `CustomShapes` |
 | `app/src/main/kotlin/com/tutpro/baresip/plus/MainScreen.kt` | +14 −8 | A 5-line hook at the top of `DefaultLayout`'s `Scaffold` that draws `custom/PhoneHome` instead. Eight declarations go from `private` to `internal` (`checkLockedAndToast`, `spinToAor`, `callClick`, `answer`, `reject`, `transfer`, `showCall`, `CallCard`) so the new screens reuse upstream's call logic. Each changed line ends in `// baresip+ M3` |
-| `app/src/main/kotlin/com/tutpro/baresip/plus/MainActivity.kt` | +2 −1 | The `NavHost` calls `customChatScreenRoute` instead of `chatScreenRoute`, plus its import |
+| `app/src/main/kotlin/com/tutpro/baresip/plus/MainActivity.kt` | +6 −2 | The `NavHost` calls `customChatScreenRoute` and `customCallsScreenRoute` instead of upstream's, and `customContactScreenRoute` next to `contactScreenRoute`; three imports |
+| `app/src/main/kotlin/com/tutpro/baresip/plus/ContactScreen.kt` | +3 −3 | `contact/<name>/edit` opens upstream's editor directly and goes back when done, for the contact info screen's edit button |
 | `app/src/main/kotlin/com/tutpro/baresip/plus/BaresipService.kt` | +1 | First line of `proximitySensing()` hands over to `custom/Proximity.kt` |
 | `.gitignore` | +9 | `prebuilt-jni/`, F-Droid build output, keystores, `__pycache__/` |
 
@@ -96,7 +97,8 @@ The main screen is redrawn as a phone app with Material 3 components:
     for the account settings. Its overflow menu has record calls, accounts, settings,
     backup, restore, logcat, about, restart and quit.
   - **Recents** lists the selected account's calls, grouped as in upstream's call history
-    (tap: call details, phone icon: call back, pull down: register again).
+    (tap: call details, long press: contact, message, block or delete, phone icon: call
+    back, pull down: register again). "See all" opens the call history.
   - **Keypad** (`PhoneDialer.kt`, `DialerBody`): a 4×3 keypad (long press 0 for +), a
     keyboard mode for SIP addresses, contact suggestions, and call, video call and
     conference call buttons. Switching account keeps the typed number. Digits also find
@@ -104,16 +106,26 @@ The main screen is redrawn as a phone app with Material 3 components:
     accents ignored; the matched letters are shown in bold.
   - **Contacts** (`PhoneContacts.kt`) puts a search bar where the account pill is. The list
     is upstream's (favourites first, then by letter), with a call button on each row. Tap a
-    contact for upstream's contact screen, long press to delete, and use the button to add
+    contact for its info screen, long press to delete, and use the button to add
     one. The search bar's menu opens upstream's contacts screen for contact source, call
     action, import, export and delete all.
   - **Chats** (`PhoneChats.kt`) lists the selected account's chats, latest first, unread ones
     in bold, failed messages in red. Tap one to open it, long press to add
-    the contact, block or delete; the menu has blocked messages and delete all. The button
+    the contact, block or delete; blocked messages and delete all are on top of the account pill's menu
+    while this tab shows. The button
     opens a sheet to pick a contact or type a name, number or SIP address. Unlike upstream's
     list, which marks everything read when opened, a chat stays unread until you open it.
     Upstream's own `chats/{aor}` screen is still there, but only opens in a rare case: the
     app is started while a message notification is showing and no message is unread.
+- **Call history** (`PhoneHistory.kt`), under upstream's `calls/{aor}` route plus an optional
+  `?query=`: calls under day headings with time and duration, filters (all, missed, incoming,
+  outgoing, recorded when there are any) and search by name or address. The menu turns the
+  history on or off, opens blocked calls and deletes it all (with the blocked calls, as
+  upstream). Upstream's `call_details` screen still shows a row's calls and plays recordings.
+- **Contact info** (`PhoneContact.kt`), route `contact/{name}/old`, which Navigation prefers to
+  upstream's `contact/{uri_or_name}/{kind}`: call, video, message and email buttons, every
+  address (tap to call, long press to copy), the last calls with the selected account, a star
+  for favourites, edit and delete. Adding and editing stay in upstream's `ContactScreen`.
 - **Conversation** (`PhoneChat.kt`), under upstream's `chat/{aor}/{peer}` route. Messages from
   the same side within five minutes form a group with one time below it, days are separated,
   and failed messages are red with the reason. Tap a message for its time, long press to
@@ -147,7 +159,8 @@ pipeline then opens the `automation-failure` issue. Fix it in `custom/Phone*.kt`
 
 ### Replacing other screens
 
-Done for the conversation (`customChatScreenRoute` in `PhoneChat.kt`); the others are upstream's.
+Done for the conversation, call history and contact info (`custom...ScreenRoute` in `PhoneChat.kt`,
+`PhoneHistory.kt`, `PhoneContact.kt`); the others are upstream's.
 
 Every upstream screen registers itself through an extension like
 `fun NavGraphBuilder.aboutScreenRoute(navController)` (e.g. `AboutScreen.kt`). They are all

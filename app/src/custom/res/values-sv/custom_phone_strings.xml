@@ -59,4 +59,16 @@
     <string name="m3_attach_image">Bifoga bild</string>
     <string name="m3_select_text">Markera text</string>
     <string name="m3_latest_messages">Senaste meddelanden</string>
+    <string name="m3_all">Alla</string>
+    <string name="m3_missed">Missade</string>
+    <string name="m3_incoming">Inkommande</string>
+    <string name="m3_outgoing">Utgående</string>
+    <string name="m3_recorded">Inspelade</string>
+    <string name="m3_search_calls">Sök samtal</string>
+    <string name="m3_no_matching_calls">Inga matchande samtal</string>
+    <string name="m3_keep_history">Spara samtalshistorik</string>
+    <string name="m3_history_off">Nya samtal för det här kontot sparas inte</string>
+    <string name="m3_delete_history">Radera samtalshistorik</string>
+    <string name="m3_recent_calls">Senaste samtal</string>
+    <string name="m3_message">Meddelande</string>
 </resources>

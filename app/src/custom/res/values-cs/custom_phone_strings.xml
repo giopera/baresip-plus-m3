@@ -59,4 +59,16 @@
     <string name="m3_attach_image">Připojit obrázek</string>
     <string name="m3_select_text">Vybrat text</string>
     <string name="m3_latest_messages">Nejnovější zprávy</string>
+    <string name="m3_all">Vše</string>
+    <string name="m3_missed">Zmeškané</string>
+    <string name="m3_incoming">Příchozí</string>
+    <string name="m3_outgoing">Odchozí</string>
+    <string name="m3_recorded">Nahrané</string>
+    <string name="m3_search_calls">Hledat hovory</string>
+    <string name="m3_no_matching_calls">Žádné odpovídající hovory</string>
+    <string name="m3_keep_history">Ukládat historii hovorů</string>
+    <string name="m3_history_off">Nové hovory tohoto účtu se neukládají</string>
+    <string name="m3_delete_history">Smazat historii hovorů</string>
+    <string name="m3_recent_calls">Nedávné hovory</string>
+    <string name="m3_message">Zpráva</string>
 </resources>

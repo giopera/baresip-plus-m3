@@ -59,4 +59,16 @@
     <string name="m3_attach_image">Lampirkan gambar</string>
     <string name="m3_select_text">Pilih teks</string>
     <string name="m3_latest_messages">Pesan terbaru</string>
+    <string name="m3_all">Semua</string>
+    <string name="m3_missed">Tak terjawab</string>
+    <string name="m3_incoming">Masuk</string>
+    <string name="m3_outgoing">Keluar</string>
+    <string name="m3_recorded">Direkam</string>
+    <string name="m3_search_calls">Cari panggilan</string>
+    <string name="m3_no_matching_calls">Tidak ada panggilan yang cocok</string>
+    <string name="m3_keep_history">Simpan riwayat panggilan</string>
+    <string name="m3_history_off">Panggilan baru akun ini tidak disimpan</string>
+    <string name="m3_delete_history">Hapus riwayat panggilan</string>
+    <string name="m3_recent_calls">Panggilan terbaru</string>
+    <string name="m3_message">Pesan</string>
 </resources>

@@ -43,7 +43,6 @@
     <string name="m3_secure">Segurança da chamada</string>
     <string name="m3_add_call">Adicionar chamada</string>
     <string name="m3_search_contacts">Pesquisar contactos</string>
-    <string name="m3_contact_settings">Definições de contactos</string>
     <string name="m3_no_contacts">Sem contactos</string>
     <string name="m3_no_contacts_hint">Os contactos que adicionar aparecem aqui</string>
     <string name="m3_no_matches">Nenhum contacto corresponde</string>
@@ -71,4 +70,5 @@
     <string name="m3_delete_history">Eliminar histórico de chamadas</string>
     <string name="m3_recent_calls">Chamadas recentes</string>
     <string name="m3_message">Mensagem</string>
+    <string name="m3_delete_all_contacts">Eliminar todos os contactos</string>
 </resources>

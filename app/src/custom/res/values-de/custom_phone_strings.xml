@@ -43,7 +43,6 @@
     <string name="m3_secure">Anrufsicherheit</string>
     <string name="m3_add_call">Anruf hinzufügen</string>
     <string name="m3_search_contacts">Kontakte durchsuchen</string>
-    <string name="m3_contact_settings">Kontakteinstellungen</string>
     <string name="m3_no_contacts">Keine Kontakte</string>
     <string name="m3_no_contacts_hint">Hinzugefügte Kontakte erscheinen hier</string>
     <string name="m3_no_matches">Keine passenden Kontakte</string>
@@ -71,4 +70,5 @@
     <string name="m3_delete_history">Anrufliste löschen</string>
     <string name="m3_recent_calls">Letzte Anrufe</string>
     <string name="m3_message">Nachricht</string>
+    <string name="m3_delete_all_contacts">Alle Kontakte löschen</string>
 </resources>

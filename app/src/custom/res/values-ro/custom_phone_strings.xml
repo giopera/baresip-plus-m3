@@ -43,7 +43,6 @@
     <string name="m3_secure">Securitatea apelului</string>
     <string name="m3_add_call">Adaugă un apel</string>
     <string name="m3_search_contacts">Caută contacte</string>
-    <string name="m3_contact_settings">Setări contacte</string>
     <string name="m3_no_contacts">Niciun contact</string>
     <string name="m3_no_contacts_hint">Contactele adăugate apar aici</string>
     <string name="m3_no_matches">Niciun contact potrivit</string>
@@ -71,4 +70,5 @@
     <string name="m3_delete_history">Șterge istoricul apelurilor</string>
     <string name="m3_recent_calls">Apeluri recente</string>
     <string name="m3_message">Mesaj</string>
+    <string name="m3_delete_all_contacts">Șterge toate contactele</string>
 </resources>

@@ -52,4 +52,11 @@
     <string name="m3_no_chats">Aucune discussion</string>
     <string name="m3_no_chats_hint">Les messages envoyés et reçus apparaissent ici</string>
     <string name="m3_delete_all_chats">Supprimer toutes les discussions</string>
+    <string name="m3_send">Envoyer</string>
+    <string name="m3_send_again">Renvoyer</string>
+    <string name="m3_sent">Envoyé</string>
+    <string name="m3_sending">Envoi en cours</string>
+    <string name="m3_attach_image">Joindre une image</string>
+    <string name="m3_select_text">Sélectionner du texte</string>
+    <string name="m3_latest_messages">Derniers messages</string>
 </resources>

@@ -52,4 +52,11 @@
     <string name="m3_no_chats">Inga chattar</string>
     <string name="m3_no_chats_hint">Meddelanden du skickar och tar emot visas här</string>
     <string name="m3_delete_all_chats">Radera alla chattar</string>
+    <string name="m3_send">Skicka</string>
+    <string name="m3_send_again">Skicka igen</string>
+    <string name="m3_sent">Skickat</string>
+    <string name="m3_sending">Skickar</string>
+    <string name="m3_attach_image">Bifoga bild</string>
+    <string name="m3_select_text">Markera text</string>
+    <string name="m3_latest_messages">Senaste meddelanden</string>
 </resources>

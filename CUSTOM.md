@@ -43,6 +43,7 @@ call into it.
 | `app/build.gradle.kts` | +2 | `apply(from = "custom.gradle")` at the end |
 | `app/src/main/kotlin/com/tutpro/baresip/plus/Theme.kt` | +2 −1 | Import of the `custom` package. The `MaterialTheme(...)` call uses `customColorScheme(...)`, `CustomTypography` and `CustomShapes` |
 | `app/src/main/kotlin/com/tutpro/baresip/plus/MainScreen.kt` | +14 −8 | A 5-line hook at the top of `DefaultLayout`'s `Scaffold` that draws `custom/PhoneHome` instead. Eight declarations go from `private` to `internal` (`checkLockedAndToast`, `spinToAor`, `callClick`, `answer`, `reject`, `transfer`, `showCall`, `CallCard`) so the new screens reuse upstream's call logic. Each changed line ends in `// baresip+ M3` |
+| `app/src/main/kotlin/com/tutpro/baresip/plus/MainActivity.kt` | +2 −1 | The `NavHost` calls `customChatScreenRoute` instead of `chatScreenRoute`, plus its import |
 | `.gitignore` | +9 | `prebuilt-jni/`, F-Droid build output, keystores, `__pycache__/` |
 
 Fork-only files:
@@ -106,12 +107,21 @@ The main screen is redrawn as a phone app with Material 3 components:
     one. The search bar's menu opens upstream's contacts screen for contact source, call
     action, import, export and delete all.
   - **Chats** (`PhoneChats.kt`) lists the selected account's chats, latest first, unread ones
-    in bold, failed messages in red. Tap one for upstream's chat screen, long press to add
+    in bold, failed messages in red. Tap one to open it, long press to add
     the contact, block or delete; the menu has blocked messages and delete all. The button
     opens a sheet to pick a contact or type a name, number or SIP address. Unlike upstream's
     list, which marks everything read when opened, a chat stays unread until you open it.
     Upstream's own `chats/{aor}` screen is still there, but only opens in a rare case: the
     app is started while a message notification is showing and no message is unread.
+- **Conversation** (`PhoneChat.kt`), under upstream's `chat/{aor}/{peer}` route. Messages from
+  the same side within five minutes form a group with one time below it, days are separated,
+  and failed messages are red with the reason. Tap a message for its time, long press to
+  copy, select text, delete or (when it failed) send again. Tap the name for the contact; the
+  menu has email, add contact, block and delete chat. The account is shown when there are
+  several. The view follows new messages unless you have scrolled up. `sendMessage()` repeats
+  the send steps of upstream's `NewMessage` (`ChatScreen.kt`), which are inside a button
+  handler and can't be called: **when upstream changes those, change them here too**. One
+  difference: a missing telephony provider is reported before the message is stored.
 - **Account list** (`PhoneAccounts.kt`): every account with its status dot, the selected one
   checked. The dots are upstream's icons, which the service sets: green registered, yellow
   registering, red failed, white not registering (colour-blind set when that option is on).
@@ -129,7 +139,9 @@ show up here, and if upstream renames one of those functions the build fails. Th
 pipeline then opens the `automation-failure` issue. Fix it in `custom/Phone*.kt`, or set
 `PHONE_UI = false` in `PhoneCommon.kt` to fall back to upstream's layout.
 
-### Replacing other screens (not done yet)
+### Replacing other screens
+
+Done for the conversation (`customChatScreenRoute` in `PhoneChat.kt`); the others are upstream's.
 
 Every upstream screen registers itself through an extension like
 `fun NavGraphBuilder.aboutScreenRoute(navController)` (e.g. `AboutScreen.kt`). They are all

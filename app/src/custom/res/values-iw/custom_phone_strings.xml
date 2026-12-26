@@ -52,4 +52,11 @@
     <string name="m3_no_chats">אין צ\'אטים</string>
     <string name="m3_no_chats_hint">הודעות שתשלח ותקבל יופיעו כאן</string>
     <string name="m3_delete_all_chats">מחיקת כל הצ\'אטים</string>
+    <string name="m3_send">שליחה</string>
+    <string name="m3_send_again">שליחה חוזרת</string>
+    <string name="m3_sent">נשלחה</string>
+    <string name="m3_sending">בשליחה</string>
+    <string name="m3_attach_image">צירוף תמונה</string>
+    <string name="m3_select_text">בחירת טקסט</string>
+    <string name="m3_latest_messages">ההודעות האחרונות</string>
 </resources>

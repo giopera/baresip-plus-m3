@@ -52,4 +52,11 @@
     <string name="m3_no_chats">Ingen chatter</string>
     <string name="m3_no_chats_hint">Meldinger du sender og mottar, vises her</string>
     <string name="m3_delete_all_chats">Slett alle chatter</string>
+    <string name="m3_send">Send</string>
+    <string name="m3_send_again">Send på nytt</string>
+    <string name="m3_sent">Sendt</string>
+    <string name="m3_sending">Sender</string>
+    <string name="m3_attach_image">Legg ved bilde</string>
+    <string name="m3_select_text">Velg tekst</string>
+    <string name="m3_latest_messages">Nyeste meldinger</string>
 </resources>

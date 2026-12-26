@@ -52,4 +52,11 @@
     <string name="m3_no_chats">Nicio conversație</string>
     <string name="m3_no_chats_hint">Mesajele trimise și primite apar aici</string>
     <string name="m3_delete_all_chats">Șterge toate conversațiile</string>
+    <string name="m3_send">Trimite</string>
+    <string name="m3_send_again">Trimite din nou</string>
+    <string name="m3_sent">Trimis</string>
+    <string name="m3_sending">Se trimite</string>
+    <string name="m3_attach_image">Atașează o imagine</string>
+    <string name="m3_select_text">Selectează text</string>
+    <string name="m3_latest_messages">Cele mai recente mesaje</string>
 </resources>

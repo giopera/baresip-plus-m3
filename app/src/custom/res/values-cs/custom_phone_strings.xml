@@ -52,4 +52,11 @@
     <string name="m3_no_chats">Žádné chaty</string>
     <string name="m3_no_chats_hint">Odeslané a přijaté zprávy se zobrazí zde</string>
     <string name="m3_delete_all_chats">Smazat všechny chaty</string>
+    <string name="m3_send">Odeslat</string>
+    <string name="m3_send_again">Odeslat znovu</string>
+    <string name="m3_sent">Odesláno</string>
+    <string name="m3_sending">Odesílání</string>
+    <string name="m3_attach_image">Připojit obrázek</string>
+    <string name="m3_select_text">Vybrat text</string>
+    <string name="m3_latest_messages">Nejnovější zprávy</string>
 </resources>

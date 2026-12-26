@@ -52,4 +52,11 @@
     <string name="m3_no_chats">Нет чатов</string>
     <string name="m3_no_chats_hint">Отправленные и полученные сообщения появятся здесь</string>
     <string name="m3_delete_all_chats">Удалить все чаты</string>
+    <string name="m3_send">Отправить</string>
+    <string name="m3_send_again">Отправить ещё раз</string>
+    <string name="m3_sent">Отправлено</string>
+    <string name="m3_sending">Отправка</string>
+    <string name="m3_attach_image">Прикрепить изображение</string>
+    <string name="m3_select_text">Выбрать текст</string>
+    <string name="m3_latest_messages">Последние сообщения</string>
 </resources>

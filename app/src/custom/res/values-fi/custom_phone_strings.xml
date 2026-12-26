@@ -52,4 +52,11 @@
     <string name="m3_no_chats">Ei viestejä</string>
     <string name="m3_no_chats_hint">Lähetetyt ja vastaanotetut viestit näkyvät tässä</string>
     <string name="m3_delete_all_chats">Poista kaikki keskustelut</string>
+    <string name="m3_send">Lähetä</string>
+    <string name="m3_send_again">Lähetä uudelleen</string>
+    <string name="m3_sent">Lähetetty</string>
+    <string name="m3_sending">Lähetetään</string>
+    <string name="m3_attach_image">Liitä kuva</string>
+    <string name="m3_select_text">Valitse tekstiä</string>
+    <string name="m3_latest_messages">Uusimmat viestit</string>
 </resources>

@@ -1,4 +1,4 @@
-// baresip+ M3: the Chats tab of the home screen. A chat itself opens in upstream's ChatScreen.
+// baresip+ M3: the Chats tab of the home screen. A chat itself opens in PhoneChat.
 package com.tutpro.baresip.plus.custom
 
 import android.content.Context
@@ -81,7 +81,7 @@ private fun chatRows(aor: String): List<ChatRow> {
 }
 
 /** Deletes the account's chat with [peerUri], or all its chats when null. */
-private fun deleteChats(account: Account, peerUri: String?) {
+internal fun deleteChats(account: Account, peerUri: String?) {
     synchronized(BaresipService.messagesLock) {
         BaresipService.messages = BaresipService.messages.filterNot {
             it.aor == account.aor && (peerUri == null || it.peerUri == peerUri)
@@ -278,7 +278,7 @@ private fun ChatListItem(
 }
 
 @Composable
-private fun ConfirmDelete(question: String, onDismiss: () -> Unit, onDelete: () -> Unit) {
+internal fun ConfirmDelete(question: String, onDismiss: () -> Unit, onDelete: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.confirmation)) },

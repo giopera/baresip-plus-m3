@@ -10,7 +10,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -26,7 +25,6 @@ import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.DeleteSweep
-import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.PersonAddAlt
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
@@ -91,7 +89,7 @@ internal fun deleteChats(account: Account, peerUri: String?) {
     account.unreadMessages = Message.unreadMessages(account.aor)
 }
 
-private fun openChat(navController: NavController, account: Account, peerUri: String) =
+internal fun openChat(navController: NavController, account: Account, peerUri: String) =
     navController.navigate("chat/${Uri.encode(account.aor)}/${Uri.encode(peerUri)}")
 
 /** Chats of the selected account. Unlike upstream's list, showing it doesn't mark everything
@@ -113,16 +111,14 @@ internal fun ChatsTab(
     val messages = BaresipService.messages
     val chats = remember(account.aor, messages, refresh) { chatRows(account.aor) }
     var toDelete by remember(account.aor) { mutableStateOf<String?>(null) }
-    var deleteAll by remember(account.aor) { mutableStateOf(false) }
 
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
         item(key = "header") {
-            ChatsHeader(
-                canDelete = chats.isNotEmpty(),
-                onBlocked = {
-                    if (!checkLockedAndToast(ctx)) navController.navigate("blocked/message/${account.aor}")
-                },
-                onDeleteAll = { if (!checkLockedAndToast(ctx)) deleteAll = true }
+            Text(
+                stringResource(R.string.m3_chats),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 8.dp)
             )
         }
         if (chats.isEmpty())
@@ -142,11 +138,6 @@ internal fun ChatsTab(
         }
     }
 
-    if (deleteAll)
-        ConfirmDelete(
-            String.format(stringResource(R.string.delete_chats_alert), account.text()),
-            onDismiss = { deleteAll = false }
-        ) { deleteChats(account, null) }
     toDelete?.let { peerUri ->
         ConfirmDelete(
             String.format(stringResource(R.string.short_chat_question), peerName(ctx, peerUri, account)),
@@ -155,40 +146,33 @@ internal fun ChatsTab(
     }
 }
 
+/** Blocked messages and delete all, for the account pill's menu while the Chats tab shows. */
 @Composable
-private fun ChatsHeader(canDelete: Boolean, onBlocked: () -> Unit, onDeleteAll: () -> Unit) {
-    var menuOpen by remember { mutableStateOf(false) }
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            stringResource(R.string.m3_chats),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.weight(1f)
-        )
-        Box {
-            IconButton(onClick = { menuOpen = true }) {
-                Icon(Icons.Outlined.MoreVert, stringResource(R.string.m3_more_options),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false },
-                shape = MaterialTheme.shapes.large) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.blocked)) },
-                    leadingIcon = { Icon(Icons.Outlined.Block, null) },
-                    onClick = { menuOpen = false; onBlocked() }
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.m3_delete_all_chats)) },
-                    leadingIcon = { Icon(Icons.Outlined.DeleteSweep, null) },
-                    enabled = canDelete,
-                    onClick = { menuOpen = false; onDeleteAll() }
-                )
-            }
-        }
+internal fun ChatsMenuItems(ctx: Context, navController: NavController, account: Account, onDone: () -> Unit,
+                            onDeleteAll: () -> Unit) {
+    MenuItem(Icons.Outlined.Block, stringResource(R.string.blocked_messages)) {
+        onDone()
+        if (!checkLockedAndToast(ctx)) navController.navigate("blocked/message/${account.aor}")
     }
+    MenuItem(Icons.Outlined.DeleteSweep, stringResource(R.string.m3_delete_all_chats),
+        enabled = BaresipService.messages.any { it.aor == account.aor }) {
+        onDone()
+        if (!checkLockedAndToast(ctx)) onDeleteAll()
+    }
+}
+
+@Composable
+internal fun ConfirmDeleteAllChats(account: Account, onDismiss: () -> Unit) =
+    ConfirmDelete(String.format(stringResource(R.string.delete_chats_alert), account.text()), onDismiss) {
+        deleteChats(account, null)
+    }
+
+/** The address a chat with [uri] is kept under, or null when the account can't write to it. */
+internal fun chatUri(account: Account, uri: String): String? = when {
+    account.isMobile -> uri.takeIf { Utils.isTelUri(it) }
+    !Utils.isTelUri(uri) -> uri
+    account.telProvider == "" -> null
+    else -> Utils.telToSip(uri, account)
 }
 
 @OptIn(ExperimentalFoundationApi::class)

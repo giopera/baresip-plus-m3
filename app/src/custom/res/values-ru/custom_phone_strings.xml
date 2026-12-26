@@ -59,4 +59,16 @@
     <string name="m3_attach_image">Прикрепить изображение</string>
     <string name="m3_select_text">Выбрать текст</string>
     <string name="m3_latest_messages">Последние сообщения</string>
+    <string name="m3_all">Все</string>
+    <string name="m3_missed">Пропущенные</string>
+    <string name="m3_incoming">Входящие</string>
+    <string name="m3_outgoing">Исходящие</string>
+    <string name="m3_recorded">С записью</string>
+    <string name="m3_search_calls">Поиск вызовов</string>
+    <string name="m3_no_matching_calls">Нет подходящих вызовов</string>
+    <string name="m3_keep_history">Вести журнал вызовов</string>
+    <string name="m3_history_off">Новые вызовы этого аккаунта не сохраняются</string>
+    <string name="m3_delete_history">Удалить журнал вызовов</string>
+    <string name="m3_recent_calls">Недавние вызовы</string>
+    <string name="m3_message">Сообщение</string>
 </resources>

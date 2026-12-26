@@ -59,4 +59,16 @@
     <string name="m3_attach_image">Bild anhängen</string>
     <string name="m3_select_text">Text auswählen</string>
     <string name="m3_latest_messages">Neueste Nachrichten</string>
+    <string name="m3_all">Alle</string>
+    <string name="m3_missed">Verpasst</string>
+    <string name="m3_incoming">Eingehend</string>
+    <string name="m3_outgoing">Ausgehend</string>
+    <string name="m3_recorded">Aufgezeichnet</string>
+    <string name="m3_search_calls">Anrufe durchsuchen</string>
+    <string name="m3_no_matching_calls">Keine passenden Anrufe</string>
+    <string name="m3_keep_history">Anrufliste führen</string>
+    <string name="m3_history_off">Neue Anrufe dieses Kontos werden nicht gespeichert</string>
+    <string name="m3_delete_history">Anrufliste löschen</string>
+    <string name="m3_recent_calls">Letzte Anrufe</string>
+    <string name="m3_message">Nachricht</string>
 </resources>

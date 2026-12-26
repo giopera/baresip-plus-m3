@@ -4,6 +4,9 @@ package com.tutpro.baresip.plus.custom
 // PhoneCall). Everything here is fork code; upstream only calls PhoneHome (MainScreen.kt).
 
 import android.content.Context
+import android.content.Intent
+import android.text.format.DateUtils
+import android.util.Log
 import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -29,15 +32,22 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import coil.compose.AsyncImage
 import com.tutpro.baresip.plus.Account
 import com.tutpro.baresip.plus.Contact
 import com.tutpro.baresip.plus.CustomElements
+import com.tutpro.baresip.plus.R
+import com.tutpro.baresip.plus.TAG
 import com.tutpro.baresip.plus.Utils
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 
 /** Switch for the phone-style main screen; false shows upstream's layout again. */
 const val PHONE_UI = true
@@ -86,6 +96,26 @@ internal fun PeerAvatar(peerUri: String, size: Dp) {
                 Icon(Icons.Filled.Person, contentDescription = null, modifier = Modifier.size(size * 0.6f))
             }
         }
+    }
+}
+
+internal fun day(time: Long): LocalDate =
+    Instant.ofEpochMilli(time).atZone(ZoneId.systemDefault()).toLocalDate()
+
+/** "Today", "Yesterday" or the date, as a heading. */
+@Composable
+internal fun dayLabel(ctx: Context, time: Long): String = when (LocalDate.now().toEpochDay() - day(time).toEpochDay()) {
+    0L -> stringResource(R.string.today)
+    1L -> DateUtils.getRelativeTimeSpanString(time, System.currentTimeMillis(), DateUtils.DAY_IN_MILLIS).toString()
+    else -> DateUtils.formatDateTime(ctx, time,
+        DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_ABBREV_ALL)
+}
+
+internal fun sendEmail(ctx: Context, email: String) {
+    try {
+        ctx.startActivity(Intent(Intent.ACTION_SENDTO, "mailto:$email".toUri()))
+    } catch (e: Exception) {
+        Log.e(TAG, "Failed to start email activity: ${e.message}")
     }
 }
 

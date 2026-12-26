@@ -9,7 +9,6 @@ import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
 import android.os.Build.VERSION
-import android.text.format.DateUtils
 import android.widget.Toast
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.AnimatedContent
@@ -20,7 +19,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -44,9 +42,6 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.CallMade
-import androidx.compose.material.icons.automirrored.filled.CallMissed
-import androidx.compose.material.icons.automirrored.filled.CallReceived
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.automirrored.outlined.Logout
@@ -84,8 +79,6 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -110,7 +103,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -118,9 +110,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -130,13 +120,6 @@ import com.tutpro.baresip.plus.Account
 import com.tutpro.baresip.plus.Api
 import com.tutpro.baresip.plus.BaresipService
 import com.tutpro.baresip.plus.BaresipService.Companion.uas
-import com.tutpro.baresip.plus.CALL_DOWN_BLUE
-import com.tutpro.baresip.plus.CALL_DOWN_GREEN
-import com.tutpro.baresip.plus.CALL_DOWN_RED
-import com.tutpro.baresip.plus.CALL_MISSED_IN
-import com.tutpro.baresip.plus.CALL_MISSED_OUT
-import com.tutpro.baresip.plus.CALL_UP_GREEN
-import com.tutpro.baresip.plus.CALL_UP_RED
 import com.tutpro.baresip.plus.Call
 import com.tutpro.baresip.plus.CallRow
 import com.tutpro.baresip.plus.CustomElements
@@ -146,8 +129,6 @@ import com.tutpro.baresip.plus.NavigationCommand
 import com.tutpro.baresip.plus.R
 import com.tutpro.baresip.plus.UserAgent
 import com.tutpro.baresip.plus.ViewModel
-import com.tutpro.baresip.plus.callTint
-import com.tutpro.baresip.plus.callUp
 import com.tutpro.baresip.plus.checkLockedAndToast
 import com.tutpro.baresip.plus.handleIntent
 import com.tutpro.baresip.plus.showCall
@@ -283,6 +264,7 @@ private fun HomeScaffold(
         Message.unreadMessages(selectedAor)
     }
     var newChat by rememberSaveable { mutableStateOf(false) }
+    var deleteAllChats by remember(selectedAor) { mutableStateOf(false) }
 
     // Back from another tab goes to Recents, sliding, and follows the finger while the
     // predictive back gesture is in progress (instead of the system's shrink-to-close).
@@ -305,6 +287,7 @@ private fun HomeScaffold(
                 else
                     AccountBar(
                         ctx, navController, viewModel, selectedAor, accountUpdate,
+                        inChats = tab == HomeTab.CHATS, onDeleteAllChats = { deleteAllChats = true },
                         onBackupClick, onRestoreClick, onLogcatClick, onRestartClick, onQuitClick
                     )
             }
@@ -357,6 +340,8 @@ private fun HomeScaffold(
         }
     }
 
+    if (deleteAllChats && account != null)
+        ConfirmDeleteAllChats(account, onDismiss = { deleteAllChats = false })
     if (newChat && account != null)
         NewChatSheet(ctx, navController, account, onDismiss = { newChat = false })
 }
@@ -395,7 +380,7 @@ private fun RecentsTab(
             label = "account"
         ) { aor ->
             val account = remember(aor, accountUpdate) { Account.ofAor(aor) }
-            val recents = remember(aor, accountUpdate, calls) { recentCalls(aor) }
+            val recents = remember(aor, accountUpdate, calls) { callRows(aor) }
             when {
                 account == null -> NoAccount(ctx, navController)
                 recents.isEmpty() -> EmptyState(
@@ -407,29 +392,6 @@ private fun RecentsTab(
             }
         }
     }
-}
-
-/** Call history of one account, newest first, consecutive calls with the same peer merged:
- *  the same grouping as upstream's CallsScreen, so "call_details" shows the same rows. */
-private fun recentCalls(aor: String): List<CallRow> {
-    val res = mutableListOf<CallRow>()
-    val history = synchronized(BaresipService.callHistory) { ArrayList(BaresipService.callHistory) }
-    for (h in history.asReversed()) {
-        if (h.aor != aor) continue
-        val direction = if (h.direction == "in") {
-            if (h.startTime != null) { if (h.startTime != h.stopTime) CALL_DOWN_GREEN else CALL_DOWN_BLUE }
-            else if (h.rejected) CALL_DOWN_RED else CALL_MISSED_IN
-        }
-        else {
-            if (h.startTime != null) CALL_UP_GREEN
-            else if (h.rejected) CALL_UP_RED else CALL_MISSED_OUT
-        }
-        if (res.isNotEmpty() && res.last().peerUri == h.peerUri)
-            res.last().details.add(CallRow.Details(direction, h.startTime, h.stopTime, h.recording.toList()))
-        else
-            res.add(CallRow(h.aor, h.peerUri, direction, h.startTime, h.stopTime, h.recording.toList()))
-    }
-    return res
 }
 
 @Composable
@@ -494,6 +456,7 @@ private fun RecentsList(
     account: Account,
     recents: List<CallRow>
 ) {
+    val keys = remember(recents) { callRowKeys(recents) }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 96.dp)
@@ -510,68 +473,13 @@ private fun RecentsList(
                     modifier = Modifier.weight(1f)
                 )
                 TextButton(onClick = {
-                    if (!checkLockedAndToast(ctx)) navController.navigate("calls/${account.aor}")
+                    if (!checkLockedAndToast(ctx)) navController.navigate("calls/${android.net.Uri.encode(account.aor)}")
                 }) { Text(stringResource(R.string.m3_see_all)) }
             }
         }
-        items(recents, key = { "${it.peerUri}:${it.stopTime.timeInMillis}" }) { row ->
-            val name = remember(row.peerUri) { peerName(ctx, row.peerUri, account) }
-            val missed = row.direction == CALL_MISSED_IN
-            ListItem(
-                modifier = Modifier.clickable {
-                    if (checkLockedAndToast(ctx)) return@clickable
-                    viewModel.selectCallRow(row)
-                    navController.navigate("call_details")
-                },
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                leadingContent = { PeerAvatar(row.peerUri, 44.dp) },
-                headlineContent = {
-                    Text(
-                        name,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        fontWeight = if (missed) FontWeight.SemiBold else null,
-                        color = if (missed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-                    )
-                },
-                supportingContent = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = when {
-                                row.direction == CALL_MISSED_IN -> Icons.AutoMirrored.Filled.CallMissed
-                                callUp(row.direction) -> Icons.AutoMirrored.Filled.CallMade
-                                else -> Icons.AutoMirrored.Filled.CallReceived
-                            },
-                            contentDescription = null,
-                            tint = colorResource(callTint(row.direction)),
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        val count = if (row.details.size > 1) "(${row.details.size}) " else ""
-                        val now = System.currentTimeMillis()
-                        val time = row.stopTime.timeInMillis
-                        Text(
-                            count + if (now - time < DateUtils.MINUTE_IN_MILLIS) stringResource(R.string.m3_just_now)
-                                else DateUtils.getRelativeTimeSpanString(time, now, DateUtils.MINUTE_IN_MILLIS,
-                                    DateUtils.FORMAT_ABBREV_RELATIVE),
-                            maxLines = 1
-                        )
-                    }
-                },
-                trailingContent = {
-                    IconButton(onClick = {
-                        if (checkLockedAndToast(ctx)) return@IconButton
-                        val ua = UserAgent.ofAor(row.aor) ?: return@IconButton
-                        val intent = Intent(ctx, MainActivity::class.java)
-                        intent.putExtra("uap", ua.uap)
-                        intent.putExtra("peer", row.peerUri)
-                        handleIntent(ctx, viewModel, intent, "call")
-                    }) {
-                        Icon(Icons.Outlined.Call, stringResource(R.string.m3_call_back),
-                            tint = MaterialTheme.colorScheme.primary)
-                    }
-                }
-            )
+        items(recents, key = { keys[it]!! }) { row ->
+            CallListItem(ctx, navController, viewModel, account, row, clock = false,
+                onChanged = { viewModel.triggerAccountUpdate() })
         }
     }
 }
@@ -584,6 +492,8 @@ private fun AccountBar(
     viewModel: ViewModel,
     selectedAor: String,
     accountUpdate: Int,
+    inChats: Boolean,
+    onDeleteAllChats: () -> Unit,
     onBackupClick: () -> Unit,
     onRestoreClick: () -> Unit,
     onLogcatClick: () -> Unit,
@@ -683,6 +593,11 @@ private fun AccountBar(
                                 if (!checkLockedAndToast(ctx)) action()
                             }
                         )
+                    }
+                    // One menu for the whole screen: the Chats tab adds its own items on top.
+                    if (inChats && account != null) {
+                        ChatsMenuItems(ctx, navController, account, { menuExpanded = false }, onDeleteAllChats)
+                        HorizontalDivider()
                     }
                     if (account != null && !account.isMobile)
                         DropdownMenuItem(

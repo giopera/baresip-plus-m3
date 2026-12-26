@@ -59,4 +59,16 @@
     <string name="m3_attach_image">Liitä kuva</string>
     <string name="m3_select_text">Valitse tekstiä</string>
     <string name="m3_latest_messages">Uusimmat viestit</string>
+    <string name="m3_all">Kaikki</string>
+    <string name="m3_missed">Vastaamattomat</string>
+    <string name="m3_incoming">Saapuvat</string>
+    <string name="m3_outgoing">Lähtevät</string>
+    <string name="m3_recorded">Nauhoitetut</string>
+    <string name="m3_search_calls">Hae puheluista</string>
+    <string name="m3_no_matching_calls">Ei vastaavia puheluita</string>
+    <string name="m3_keep_history">Tallenna puheluhistoria</string>
+    <string name="m3_history_off">Tämän tilin uusia puheluita ei tallenneta</string>
+    <string name="m3_delete_history">Poista puheluhistoria</string>
+    <string name="m3_recent_calls">Viimeisimmät puhelut</string>
+    <string name="m3_message">Viesti</string>
 </resources>

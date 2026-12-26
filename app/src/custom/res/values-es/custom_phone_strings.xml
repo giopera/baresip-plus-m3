@@ -59,4 +59,16 @@
     <string name="m3_attach_image">Adjuntar imagen</string>
     <string name="m3_select_text">Seleccionar texto</string>
     <string name="m3_latest_messages">Mensajes más recientes</string>
+    <string name="m3_all">Todas</string>
+    <string name="m3_missed">Perdidas</string>
+    <string name="m3_incoming">Entrantes</string>
+    <string name="m3_outgoing">Salientes</string>
+    <string name="m3_recorded">Grabadas</string>
+    <string name="m3_search_calls">Buscar llamadas</string>
+    <string name="m3_no_matching_calls">No hay llamadas coincidentes</string>
+    <string name="m3_keep_history">Guardar historial de llamadas</string>
+    <string name="m3_history_off">Las llamadas nuevas de esta cuenta no se guardan</string>
+    <string name="m3_delete_history">Eliminar historial de llamadas</string>
+    <string name="m3_recent_calls">Llamadas recientes</string>
+    <string name="m3_message">Mensaje</string>
 </resources>

@@ -60,4 +60,16 @@
     <string name="m3_attach_image">Attach picture</string>
     <string name="m3_select_text">Select text</string>
     <string name="m3_latest_messages">Latest messages</string>
+    <string name="m3_all">All</string>
+    <string name="m3_missed">Missed</string>
+    <string name="m3_incoming">Incoming</string>
+    <string name="m3_outgoing">Outgoing</string>
+    <string name="m3_recorded">Recorded</string>
+    <string name="m3_search_calls">Search calls</string>
+    <string name="m3_no_matching_calls">No matching calls</string>
+    <string name="m3_keep_history">Keep call history</string>
+    <string name="m3_history_off">New calls of this account are not saved</string>
+    <string name="m3_delete_history">Delete call history</string>
+    <string name="m3_recent_calls">Recent calls</string>
+    <string name="m3_message">Message</string>
 </resources>

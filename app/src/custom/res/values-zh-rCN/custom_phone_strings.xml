@@ -59,4 +59,16 @@
     <string name="m3_attach_image">添加图片</string>
     <string name="m3_select_text">选择文本</string>
     <string name="m3_latest_messages">最新消息</string>
+    <string name="m3_all">全部</string>
+    <string name="m3_missed">未接</string>
+    <string name="m3_incoming">呼入</string>
+    <string name="m3_outgoing">呼出</string>
+    <string name="m3_recorded">已录音</string>
+    <string name="m3_search_calls">搜索通话</string>
+    <string name="m3_no_matching_calls">没有匹配的通话</string>
+    <string name="m3_keep_history">保留通话记录</string>
+    <string name="m3_history_off">此账户的新通话不会被保存</string>
+    <string name="m3_delete_history">删除通话记录</string>
+    <string name="m3_recent_calls">最近通话</string>
+    <string name="m3_message">消息</string>
 </resources>

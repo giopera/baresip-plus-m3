@@ -59,4 +59,16 @@
     <string name="m3_attach_image">צירוף תמונה</string>
     <string name="m3_select_text">בחירת טקסט</string>
     <string name="m3_latest_messages">ההודעות האחרונות</string>
+    <string name="m3_all">הכול</string>
+    <string name="m3_missed">שלא נענו</string>
+    <string name="m3_incoming">נכנסות</string>
+    <string name="m3_outgoing">יוצאות</string>
+    <string name="m3_recorded">מוקלטות</string>
+    <string name="m3_search_calls">חיפוש שיחות</string>
+    <string name="m3_no_matching_calls">אין שיחות תואמות</string>
+    <string name="m3_keep_history">שמירת יומן השיחות</string>
+    <string name="m3_history_off">שיחות חדשות של חשבון זה אינן נשמרות</string>
+    <string name="m3_delete_history">מחיקת יומן השיחות</string>
+    <string name="m3_recent_calls">שיחות אחרונות</string>
+    <string name="m3_message">הודעה</string>
 </resources>

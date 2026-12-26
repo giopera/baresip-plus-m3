@@ -168,7 +168,7 @@ private fun contactRows(query: String, contacts: List<Contact>): List<ContactRow
 }
 
 @Composable
-private fun ContactAvatar(contact: Contact, size: Dp) {
+internal fun ContactAvatar(contact: Contact, size: Dp) {
     when (contact) {
         is Contact.BaresipContact -> {
             val image = contact.avatarImage
@@ -214,7 +214,7 @@ private fun callContact(ctx: Context, viewModel: ViewModel, contact: Contact) {
 }
 
 /** Upstream's long-press delete, with the same confirmation. */
-private fun deleteContact(ctx: Context, contact: Contact) {
+internal fun deleteContact(ctx: Context, contact: Contact) {
     when (contact) {
         is Contact.BaresipContact -> {
             val avatar = File(BaresipService.filesPath, "${contact.id}.png")
@@ -288,7 +288,7 @@ internal fun ContactsTab(
                 ListItem(
                     modifier = Modifier.combinedClickable(
                         onClick = {
-                            if (!checkLockedAndToast(ctx)) navController.navigate("contact/${row.contact.name()}/old")
+                            if (!checkLockedAndToast(ctx)) navController.navigate("contact/${android.net.Uri.encode(row.contact.name())}/old")
                         },
                         onLongClick = { if (!checkLockedAndToast(ctx)) toDelete = row.contact }
                     ),

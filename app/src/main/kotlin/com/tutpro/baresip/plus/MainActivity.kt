@@ -35,6 +35,7 @@ import androidx.lifecycle.Observer
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
+import com.tutpro.baresip.plus.custom.customChatScreenRoute  // baresip+ M3
 import kotlin.system.exitProcess
 
 class MainActivity : ComponentActivity() {
@@ -289,7 +290,7 @@ class MainActivity : ComponentActivity() {
                     blockedScreenRoute(navController)
                     blockingScreenRoute(navController)
                     chatsScreenRoute(navController)
-                    chatScreenRoute(navController, viewModel)
+                    customChatScreenRoute(navController, viewModel)  // baresip+ M3
                 }
             }
         }

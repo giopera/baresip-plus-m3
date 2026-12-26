@@ -52,4 +52,11 @@
     <string name="m3_no_chats">Tidak ada obrolan</string>
     <string name="m3_no_chats_hint">Pesan yang dikirim dan diterima muncul di sini</string>
     <string name="m3_delete_all_chats">Hapus semua obrolan</string>
+    <string name="m3_send">Kirim</string>
+    <string name="m3_send_again">Kirim ulang</string>
+    <string name="m3_sent">Terkirim</string>
+    <string name="m3_sending">Mengirim</string>
+    <string name="m3_attach_image">Lampirkan gambar</string>
+    <string name="m3_select_text">Pilih teks</string>
+    <string name="m3_latest_messages">Pesan terbaru</string>
 </resources>

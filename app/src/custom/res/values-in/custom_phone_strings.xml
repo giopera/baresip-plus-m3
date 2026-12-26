@@ -43,7 +43,6 @@
     <string name="m3_secure">Keamanan panggilan</string>
     <string name="m3_add_call">Tambah panggilan</string>
     <string name="m3_search_contacts">Cari kontak</string>
-    <string name="m3_contact_settings">Setelan kontak</string>
     <string name="m3_no_contacts">Tidak ada kontak</string>
     <string name="m3_no_contacts_hint">Kontak yang Anda tambahkan muncul di sini</string>
     <string name="m3_no_matches">Tidak ada kontak yang cocok</string>
@@ -71,4 +70,5 @@
     <string name="m3_delete_history">Hapus riwayat panggilan</string>
     <string name="m3_recent_calls">Panggilan terbaru</string>
     <string name="m3_message">Pesan</string>
+    <string name="m3_delete_all_contacts">Hapus semua kontak</string>
 </resources>

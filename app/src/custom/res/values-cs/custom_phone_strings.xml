@@ -43,7 +43,6 @@
     <string name="m3_secure">Zabezpečení hovoru</string>
     <string name="m3_add_call">Přidat hovor</string>
     <string name="m3_search_contacts">Hledat kontakty</string>
-    <string name="m3_contact_settings">Nastavení kontaktů</string>
     <string name="m3_no_contacts">Žádné kontakty</string>
     <string name="m3_no_contacts_hint">Přidané kontakty se zobrazí zde</string>
     <string name="m3_no_matches">Žádné odpovídající kontakty</string>
@@ -71,4 +70,5 @@
     <string name="m3_delete_history">Smazat historii hovorů</string>
     <string name="m3_recent_calls">Nedávné hovory</string>
     <string name="m3_message">Zpráva</string>
+    <string name="m3_delete_all_contacts">Smazat všechny kontakty</string>
 </resources>

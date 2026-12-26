@@ -43,7 +43,6 @@
     <string name="m3_secure">Puhelun suojaus</string>
     <string name="m3_add_call">Lisää puhelu</string>
     <string name="m3_search_contacts">Hae yhteystietoja</string>
-    <string name="m3_contact_settings">Yhteystietoasetukset</string>
     <string name="m3_no_contacts">Ei yhteystietoja</string>
     <string name="m3_no_contacts_hint">Lisäämäsi yhteystiedot näkyvät tässä</string>
     <string name="m3_no_matches">Ei vastaavia yhteystietoja</string>
@@ -71,4 +70,5 @@
     <string name="m3_delete_history">Poista puheluhistoria</string>
     <string name="m3_recent_calls">Viimeisimmät puhelut</string>
     <string name="m3_message">Viesti</string>
+    <string name="m3_delete_all_contacts">Poista kaikki yhteystiedot</string>
 </resources>

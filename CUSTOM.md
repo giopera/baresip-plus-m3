@@ -44,6 +44,7 @@ call into it.
 | `app/src/main/kotlin/com/tutpro/baresip/plus/Theme.kt` | +2 −1 | Import of the `custom` package. The `MaterialTheme(...)` call uses `customColorScheme(...)`, `CustomTypography` and `CustomShapes` |
 | `app/src/main/kotlin/com/tutpro/baresip/plus/MainScreen.kt` | +14 −8 | A 5-line hook at the top of `DefaultLayout`'s `Scaffold` that draws `custom/PhoneHome` instead. Eight declarations go from `private` to `internal` (`checkLockedAndToast`, `spinToAor`, `callClick`, `answer`, `reject`, `transfer`, `showCall`, `CallCard`) so the new screens reuse upstream's call logic. Each changed line ends in `// baresip+ M3` |
 | `app/src/main/kotlin/com/tutpro/baresip/plus/MainActivity.kt` | +2 −1 | The `NavHost` calls `customChatScreenRoute` instead of `chatScreenRoute`, plus its import |
+| `app/src/main/kotlin/com/tutpro/baresip/plus/BaresipService.kt` | +1 | First line of `proximitySensing()` hands over to `custom/Proximity.kt` |
 | `.gitignore` | +9 | `prebuilt-jni/`, F-Droid build output, keystores, `__pycache__/` |
 
 Fork-only files:
@@ -130,6 +131,11 @@ The main screen is redrawn as a phone app with Material 3 components:
   attended), video, call info and the ZRTP lock. Calls on hold show as cards to switch to.
   With the only call on hold, the keypad slot becomes "Add call", which opens the
   dialer full screen (`PhoneDialer`). **Conference calls** keep upstream's own call cards.
+
+**Proximity sensing** (`Proximity.kt`) turns the screen off at the ear during calls, as
+upstream's does, but pauses on speakerphone and during video. It looks at the speaker and video
+state once a second during a call, so the patch needs a single line in `BaresipService.kt`
+instead of a hook wherever those change. Remove that line to get upstream's behaviour back.
 
 Upstream's `MainScreen` still runs around it: lifecycle, permissions, the service-event
 dialogs and the full-screen video layout are unchanged. The new screens call upstream's

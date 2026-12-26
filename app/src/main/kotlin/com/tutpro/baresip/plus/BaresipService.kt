@@ -3343,6 +3343,7 @@ class BaresipService: Service() {
 
     @SuppressLint("WakelockTimeout", "Wakelock")
     private fun proximitySensing(enable: Boolean) {
+        if (com.tutpro.baresip.plus.custom.Proximity.handles(enable, proximityWakeLock)) return  // baresip+ M3
         if (enable) {
             if (!proximityWakeLock.isHeld) {
                 Log.d(TAG, "Acquiring proximity wake lock")

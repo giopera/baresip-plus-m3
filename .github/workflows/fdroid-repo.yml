@@ -95,14 +95,30 @@ jobs:
                 | sed -n 's/^.*SHA256: //p' | head -n1 | tr -d ':')"
           repo_url="$(sed -n 's/^repo_url: *//p' fdroid/config.yml)"
           url="$repo_url?fingerprint=$fp"
+          app_url="fdroidrepos://${url#https://}"   # opens the F-Droid app directly
+          home="${repo_url%/repo}/"
           mkdir -p site
           mv fdroid/repo site/repo
+          python -I ci/make-icons.py site/icon.png --preview site/og.png
           python -I -c 'import sys, qrcode; qrcode.make(sys.argv[1], box_size=8, border=2).save(sys.argv[2])' "$url" site/qr.png
           echo "$LATEST_TAG" > site/latest.txt
           cat > site/index.html <<EOF
           <!doctype html><html lang="en"><meta charset="utf-8">
           <meta name="viewport" content="width=device-width,initial-scale=1">
           <title>baresip+ M3 F-Droid repository</title>
+          <meta name="description" content="Repository F-Droid di baresip+ M3, app Android per chiamate audio e video via SIP: versioni non ufficiali in stile Material 3.">
+          <link rel="canonical" href="$home">
+          <meta property="og:type" content="website">
+          <meta property="og:site_name" content="giope.re">
+          <meta property="og:url" content="$home">
+          <meta property="og:title" content="baresip+ M3: repository F-Droid">
+          <meta property="og:description" content="App Android per chiamate audio e video via SIP, in stile Material 3. Versioni non ufficiali da installare con F-Droid.">
+          <meta property="og:image" content="${home}og.png">
+          <meta property="og:image:width" content="1200">
+          <meta property="og:image:height" content="630">
+          <meta property="og:image:alt" content="baresip+ M3">
+          <meta name="twitter:card" content="summary_large_image">
+          <link rel="icon" href="icon.png" type="image/png">
           <script>
           // Theme picked with the button, shared by all the *.giope.re sites. Without the cookie the system theme applies.
           { const t = /(?:^|; )giope_theme=(light|dark)/.exec(document.cookie); if (t) document.documentElement.dataset.theme = t[1]; }
@@ -111,16 +127,21 @@ jobs:
           :root{color-scheme:light dark;--bg:light-dark(#fff,#1a1b1e);--ink:light-dark(#000,#e6e6e9);--link:light-dark(#0000ee,#9db8ff);--line:light-dark(#ccc,#45474d)}
           :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
           body{font:16px/1.5 system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem;background:var(--bg);color:var(--ink)}a{color:var(--link)}code{word-break:break-all}h1{padding-right:3rem}
+          .add{display:inline-block;padding:12px 20px;border-radius:24px;background:light-dark(#006c4c,#a8f2ce);color:light-dark(#fff,#00382a);font-weight:600;text-decoration:none}
+          a:focus-visible,button:focus-visible{outline:3px solid var(--link);outline-offset:3px}
           #theme { position: absolute; top: 16px; right: 16px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--bg); color: var(--ink); cursor: pointer }
           #theme[hidden] { display: none }
           #theme svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
           </style>
           <button id="theme" type="button" hidden></button>
-          <h1>baresip+ M3: F-Droid repository</h1>
+          <p><a href="https://giope.re/">← giope.re</a></p>
+          <h1>baresip+ M3: F&#8209;Droid repository</h1>
           <p>Unofficial builds of baresip+ with a Material 3 theme. Newest release: <b>$LATEST_TAG</b>.</p>
-          <p><a href="$url"><img src="qr.png" alt="QR code for the repository URL" width="240"></a></p>
-          <p>Add this repository in F-Droid, Droid-ify or Neo Store (scan the QR code or open the link on your phone):<br>
-          <code>$url</code></p>
+          <p><a class="add" href="$app_url">Add to F-Droid</a></p>
+          <p>The button opens the F-Droid app on your Android phone. In Droid-ify or Neo Store, add this address by hand:<br>
+          <a href="$url"><code>$url</code></a></p>
+          <p>On a computer? Scan this code with your phone:</p>
+          <p><img src="qr.png" alt="QR code for the repository URL" width="240"></p>
           <p>Source code and instructions: <a href="$SOURCE_URL">${SOURCE_URL#https://}</a></p>
           <script>
           {

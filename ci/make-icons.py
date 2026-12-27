@@ -4,13 +4,15 @@
 Composites upstream's icons/icon+.color.png onto the M3 launcher background colour
 (app/src/custom/res/values/custom_overrides.xml, ic_launcher_background).
 
-Usage: ci/make-icons.py <out.png> [<out2.png> ...]   (requires Pillow)
+Usage: ci/make-icons.py <out.png> [<out2.png> ...] [--preview <og.png>]   (requires Pillow)
+
+--preview also writes the 1200x630 image that chats and forums show for a shared link.
 """
 import re
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 SIZE = 512
@@ -38,11 +40,32 @@ def render():
     return canvas
 
 
+def render_preview(icon):
+    canvas = Image.new("RGB", (1200, 630), "#E6F1F8")
+    small = icon.resize((300, 300), Image.LANCZOS)
+    canvas.paste(small, (450, 95), small)
+    ImageDraw.Draw(canvas).text((600, 490), "baresip+ M3", fill="#12222E", anchor="mm",
+                                font=ImageFont.load_default(size=76))
+    return canvas
+
+
 def main():
-    if len(sys.argv) < 2:
+    outs = sys.argv[1:]
+    preview = None
+    if "--preview" in outs:
+        i = outs.index("--preview")
+        if i + 1 >= len(outs):
+            sys.exit(__doc__)
+        preview = outs[i + 1]
+        del outs[i:i + 2]
+    if not outs:
         sys.exit(__doc__)
     icon = render()
-    for out in sys.argv[1:]:
+    if preview:
+        Path(preview).parent.mkdir(parents=True, exist_ok=True)
+        render_preview(icon).save(preview, optimize=True)
+        print("wrote", preview)
+    for out in outs:
         Path(out).parent.mkdir(parents=True, exist_ok=True)
         icon.save(out, optimize=True)
         print("wrote", out)

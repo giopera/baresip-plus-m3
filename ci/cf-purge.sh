@@ -21,7 +21,7 @@ SITE="${BASE%/repo}"
 
 # Files with fixed names that change on every deploy (APKs and diffs have unique names).
 CHECK=(repo/entry.jar repo/index-v2.json repo/index-v1.jar repo/index-v1.json repo/index.jar)
-PURGE=("$SITE/" "$SITE/index.html" "$SITE/latest.txt" "$SITE/qr.png" "$BASE/" "$BASE/index.html"
+PURGE=("$SITE/" "$SITE/index.html" "$SITE/latest.txt" "$SITE/qr.png" "$SITE/icon.png" "$SITE/og.png" "$BASE/" "$BASE/index.html"
        "$BASE/entry.jar" "$BASE/entry.json" "$BASE/index-v2.json" "$BASE/index-v1.jar"
        "$BASE/index-v1.json" "$BASE/index.jar" "$BASE/index.xml")
 

@@ -19,6 +19,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -77,6 +78,18 @@ import java.util.Locale
 
 /** Behind buttons and text, so that they can be read over any picture. */
 private val Scrim = Color.Black.copy(alpha = 0.6f)
+
+/** The video mode to answer [call] with; Call.answer() asks. VIDMODE_OFF, as upstream has it for an
+ *  answer without video, makes baresip drop the video part, and then video can't be added during the
+ *  call. So keep it, switched off: nothing is sent or received until
+ *  videoClick() switches it on. */
+internal fun answerMode(call: Call, video: Boolean): Int {
+    if (!video) {
+        call.setMediaDirection(Api.SDP_SENDRECV, Api.SDP_INACTIVE)
+        call.disableVideoStream(true)
+    }
+    return Api.VIDMODE_ON
+}
 
 @Composable
 internal fun PhoneVideo(ctx: Context, viewModel: ViewModel, onCloseVideo: () -> Unit) {
@@ -142,7 +155,8 @@ internal fun PhoneVideo(ctx: Context, viewModel: ViewModel, onCloseVideo: () -> 
         )
 
         AnimatedVisibility(showControls, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.fillMaxSize()) {
-            Box(modifier = Modifier.fillMaxSize().callInsets().padding(16.dp)) {
+            BoxWithConstraints(modifier = Modifier.fillMaxSize().callInsets().padding(16.dp)) {
+                val wide = maxWidth > maxHeight
                 Row(
                     modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -158,7 +172,8 @@ internal fun PhoneVideo(ctx: Context, viewModel: ViewModel, onCloseVideo: () -> 
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
-                                    if (c.showCallTimer.value) CallTimer(c, Color.White)
+                                    // Not showCallTimer: upstream leaves it off when a call starts with video.
+                                    if (c.status.value == "connected") CallTimer(c, Color.White)
                                 }
                             }
                         }
@@ -177,7 +192,9 @@ internal fun PhoneVideo(ctx: Context, viewModel: ViewModel, onCloseVideo: () -> 
                 }
 
                 Row(
-                    modifier = Modifier.align(Alignment.BottomCenter).widthIn(max = 480.dp).fillMaxWidth(),
+                    // In landscape on the left, clear of one's own picture at the bottom right.
+                    modifier = Modifier.align(if (wide) Alignment.BottomStart else Alignment.BottomCenter)
+                        .widthIn(max = if (wide) 400.dp else 480.dp).fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {

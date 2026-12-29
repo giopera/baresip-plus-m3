@@ -5,7 +5,7 @@ package com.tutpro.baresip.plus.custom
 
 import android.annotation.SuppressLint
 import android.os.Handler
-import android.os.Looper
+import android.os.HandlerThread
 import android.os.PowerManager
 import android.util.Log
 import com.tutpro.baresip.plus.BaresipService
@@ -15,7 +15,9 @@ internal object Proximity {
 
     private const val CHECK_MS = 1000L
 
-    private val handler = Handler(Looper.getMainLooper())
+    // Not the main thread: asking for video waits for baresip's lock, which baresip can hold for
+    // long while it draws video. Everything here runs on this thread.
+    private val handler = Handler(HandlerThread("proximity").apply { start() }.looper)
     private var wakeLock: PowerManager.WakeLock? = null  // set while sensing is wanted
 
     // Speaker and video change in many places of the service and the UI. Looking once a second
@@ -55,7 +57,11 @@ internal object Proximity {
     @SuppressLint("WakelockTimeout", "Wakelock")
     private fun hold(lock: PowerManager.WakeLock, on: Boolean) {
         if (on == lock.isHeld) return
-        if (on) lock.acquire() else lock.release()
+        try {
+            if (on) lock.acquire() else lock.release()
+        } catch (_: RuntimeException) {  // the ending service released it at the same moment
+            return
+        }
         Log.d(TAG, "Proximity sensing ${if (on) "on" else "off"}")
     }
 }

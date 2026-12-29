@@ -42,11 +42,12 @@ call into it.
 |---|---|---|
 | `app/build.gradle.kts` | +2 | `apply(from = "custom.gradle")` at the end |
 | `app/src/main/kotlin/com/tutpro/baresip/plus/Theme.kt` | +2 −1 | Import of the `custom` package. The `MaterialTheme(...)` call uses `customColorScheme(...)`, `CustomTypography` and `CustomShapes` |
-| `app/src/main/kotlin/com/tutpro/baresip/plus/MainScreen.kt` | +14 −8 | A 5-line hook at the top of `DefaultLayout`'s `Scaffold` that draws `custom/PhoneHome` instead. `PhoneVideo` is called instead of `VideoLayout`. Seven declarations go from `private` to `internal` (`checkLockedAndToast`, `spinToAor`, `callClick`, `answer`, `reject`, `transfer`, `showCall`) so the new screens reuse upstream's call logic. Each changed line ends in `// baresip+ M3` |
+| `app/src/main/kotlin/com/tutpro/baresip/plus/MainScreen.kt` | +15 −8 | A 5-line hook at the top of `DefaultLayout`'s `Scaffold` that draws `custom/PhoneHome` instead. `PhoneVideo` is called instead of `VideoLayout`. Seven declarations go from `private` to `internal` (`checkLockedAndToast`, `spinToAor`, `callClick`, `answer`, `reject`, `transfer`, `showCall`) so the new screens reuse upstream's call logic. `videoClick()` switches the video part of a call back on (see "Adding video"). Each changed line ends in `// baresip+ M3` |
 | `app/src/main/kotlin/com/tutpro/baresip/plus/MainActivity.kt` | +9 −7 | The `NavHost` calls our `custom...ScreenRoute` instead of upstream's for the conversation, call history, call details, accounts, codecs, blocked and blocking screens, and `customContactScreenRoute` next to `contactScreenRoute`; one import |
 | `app/src/main/kotlin/com/tutpro/baresip/plus/ContactsScreen.kt` | +4 −1 | `ContactsScreen` takes an optional menu and hands it upstream's contact mode, import and export instead of drawing its screen, for the Contacts tab's menu |
 | `app/src/main/kotlin/com/tutpro/baresip/plus/ContactScreen.kt` | +7 −7 | `contact/<name>/edit` opens upstream's editor directly and goes back when done, for the contact info screen's edit button; and the swaps of the next row |
 | `SettingsScreen.kt`, `AccountScreen.kt`, `AudioScreen.kt`, `AboutScreen.kt` (same folder) | +4 −4 each (About +3 −3) | `Text`, `TopAppBar` and `Switch` are imported from `custom/look` instead of `material3`, and the back button gets a translated name. See "Restyling a screen". `SettingsScreen.kt` also has one more line, which calls `LanguageSetting()` |
+| `app/src/main/kotlin/com/tutpro/baresip/plus/Call.kt` | +1 −1 | `answer()` asks `answerMode()` in `custom/PhoneVideo.kt` for the video mode |
 | `app/src/main/kotlin/com/tutpro/baresip/plus/BaresipService.kt` | +1 | First line of `proximitySensing()` hands over to `custom/Proximity.kt` |
 | `.gitignore` | +9 | `prebuilt-jni/`, F-Droid build output, keystores, `__pycache__/` |
 
@@ -167,7 +168,10 @@ The main screen is redrawn as a phone app with Material 3 components:
   several. The view follows new messages unless you have scrolled up. `sendMessage()` repeats
   the send steps of upstream's `NewMessage` (`ChatScreen.kt`), which are inside a button
   handler and can't be called: **when upstream changes those, change them here too**. One
-  difference: a missing telephony provider is reported before the message is stored.
+  difference: a missing telephony provider is reported before the message is stored. A message
+  shows ✓ only when the other side has answered. Upstream isn't told when there is no answer at
+  all (`send_resp_handler` in `baresip.c` drops that case), so `messageState()` in `PhoneChats.kt`
+  counts a message as failed after 40 seconds without one.
 - **Wide and low windows**: from 600dp wide (tablets, phones in landscape) the tabs move to a
   `NavigationRail` at the side and lists stop at 840dp. In a low window (`isShort()`) the keypad
   and the call screens use two panes, so that the call and hang-up buttons always fit.
@@ -192,12 +196,18 @@ The main screen is redrawn as a phone app with Material 3 components:
   switch camera, stop video and hang up, and snapshot, security and call info on top. Tap the
   picture to hide or show the buttons. The call info asks for video statistics only while
   there is video: upstream's `call_stats()` returns uninitialised memory otherwise and crashes
-  the app.
+  the app. In landscape the buttons are at the left, because baresip draws your own picture at
+  the bottom right of the video.
+  - **Adding video** to a call answered without it: upstream answers such calls with
+    `VIDMODE_OFF`, which makes baresip drop the video part for the rest of the call. So
+    `answerMode()` keeps that part but switches it off: the other side sees it as inactive and
+    the camera stays closed until you tap Video or accept the other side's request.
 
 **Proximity sensing** (`Proximity.kt`) turns the screen off at the ear during calls, as
 upstream's does, but pauses on speakerphone and during video. It looks at the speaker and video
 state once a second during a call, so the patch needs a single line in `BaresipService.kt`
-instead of a hook wherever those change. Remove that line to get upstream's behaviour back.
+instead of a hook wherever those change. It does so on its own thread, because the question
+about video waits for baresip, which can be busy drawing. Remove that line to get upstream's behaviour back.
 
 Upstream's `MainScreen` still runs around it: lifecycle, permissions, the service-event
 dialogs are unchanged. The new screens call upstream's
@@ -238,7 +248,8 @@ For the big forms, where a copy would miss upstream's changes, `custom/look/Look
 them from there keeps all of its code, and new settings appear by themselves. They map what
 upstream hard-codes to the theme: 18 sp labels to `bodyLarge` with a 48dp touch target, bold
 18 sp labels (rows that open another screen) to a row with an arrow, tinted bars to a plain
-one. `Switch` takes its name for screen readers from the text composed just before it.
+one. `Switch` takes its name for screen readers from the text composed just before it,
+and a ringtone's name after its label gets at most half of the row.
 Upstream's dialogs are painted in `surfaceVariant`, which `customColorScheme()` sets to the
 colour Material 3 dialogs have.
 

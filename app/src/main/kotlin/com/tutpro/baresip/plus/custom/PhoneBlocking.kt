@@ -104,6 +104,17 @@ private fun blockedOf(aor: String, request: String): List<Blocked> =
         BaresipService.blocked.filter { it.aor == aor && it.request == request }.asReversed()
     }
 
+/** Deletes the blocked calls or the blocked messages, of everyone or of [peerUri]. Upstream's
+ *  `clear()` and `remove()` always delete both kinds. */
+private fun deleteBlocked(aor: String, request: String, peerUri: String? = null) {
+    synchronized(BaresipService.blocked) {
+        BaresipService.blocked.removeAll {
+            it.aor == aor && it.request == request && (peerUri == null || it.peerUri == peerUri)
+        }
+    }
+    Blocked.save()
+}
+
 private fun ruleFor(aor: String, peerUri: String): BlockRule? =
     BaresipService.blockRules.find {
         (it.aor == aor || it.aor == "") && it.pattern.equals(peerUri, ignoreCase = true)
@@ -126,7 +137,7 @@ private fun BlockedScreen(navController: NavController, account: Account, reques
         topBar = {
             BackBar(navController, title, account.text()) {
                 if (blocked.isNotEmpty())
-                    IconButton(onClick = { confirm = deleteAll to { Blocked.clear(account.aor) } }) {
+                    IconButton(onClick = { confirm = deleteAll to { deleteBlocked(account.aor, request) } }) {
                         Icon(Icons.Outlined.DeleteSweep, stringResource(R.string.delete))
                     }
             }
@@ -200,7 +211,7 @@ private fun BlockedItem(
                 }
             MenuItem(Icons.Outlined.Delete, stringResource(R.string.delete)) {
                 menuOpen = false
-                onDelete(question) { Blocked.remove(account.aor, peerUri) }
+                onDelete(question) { deleteBlocked(account.aor, entry.request, peerUri) }
             }
         }
     }

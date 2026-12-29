@@ -310,7 +310,11 @@ private fun Recording(ctx: Context, call: CallRow.Details, playing: Boolean, onP
                 tint = MaterialTheme.colorScheme.primary
             )
         }
-        LinearProgressIndicator(progress = { progress }, modifier = Modifier.weight(1f).padding(horizontal = 8.dp))
+        LinearProgressIndicator(
+            progress = { progress },
+            modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+            drawStopIndicator = {}  // a dot at the end looks like a position when nothing plays
+        )
         IconButton(onClick = {
             call.recording.firstOrNull { it.isNotEmpty() }?.let { saver.launch(File(it).name) }
         }) {

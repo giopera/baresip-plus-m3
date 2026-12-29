@@ -1,0 +1,175 @@
+// baresip+ M3: the look of the big form screens that stay upstream's (settings, account, audio,
+// contact editor, about). Those files import Text, Switch and TopAppBar from here instead
+// of from material3: one import line each, and not a line of their code. The signatures are
+// material3's; what upstream hard-codes (18 sp labels, bold titles, coloured bars) is mapped to
+// the theme's type scale and colours.
+package com.tutpro.baresip.plus.custom.look
+
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SwitchColors
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.TopAppBarColors
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import com.tutpro.baresip.plus.R
+import androidx.compose.material3.Icon as M3Icon
+import androidx.compose.material3.Switch as M3Switch
+import androidx.compose.material3.Text as M3Text
+import androidx.compose.material3.TopAppBar as M3TopAppBar
+
+/** The text composed last. Upstream's rows are a label followed by a switch, in that order and
+ *  without a link between them; [Switch] takes its name for screen readers from here, once, so
+ *  that it never gets the name of another row. */
+private var lastLabel = ""
+
+/** Upstream's size of a form label. In bold it is a row that opens another screen. */
+private val LABEL = 18.sp
+
+/** True for the title of a [TopAppBar], which stays on one line. */
+private val LocalInTitle = staticCompositionLocalOf { false }
+
+/** Plain Material 3 bar. [colors] is what upstream passes (a tinted bar) and is not used. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TopAppBar(
+    title: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    navigationIcon: @Composable () -> Unit = {},
+    actions: @Composable RowScope.() -> Unit = {},
+    windowInsets: WindowInsets = TopAppBarDefaults.windowInsets,
+    @Suppress("UNUSED_PARAMETER") colors: TopAppBarColors? = null,
+    scrollBehavior: TopAppBarScrollBehavior? = null
+) = M3TopAppBar(
+    title = { CompositionLocalProvider(LocalInTitle provides true, content = title) },
+    modifier = modifier,
+    navigationIcon = navigationIcon,
+    actions = actions,
+    windowInsets = windowInsets,
+    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
+    scrollBehavior = scrollBehavior
+)
+
+@Composable
+fun Switch(
+    checked: Boolean,
+    onCheckedChange: ((Boolean) -> Unit)?,
+    modifier: Modifier = Modifier,
+    thumbContent: (@Composable () -> Unit)? = null,
+    enabled: Boolean = true,
+    colors: SwitchColors = SwitchDefaults.colors(),
+    interactionSource: MutableInteractionSource? = null
+) {
+    val label = remember { lastLabel.also { lastLabel = "" } }
+    M3Switch(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        modifier = modifier.semantics { if (label.isNotEmpty()) contentDescription = label },
+        thumbContent = thumbContent,
+        enabled = enabled,
+        colors = colors,
+        interactionSource = interactionSource
+    )
+}
+
+@Composable
+fun Text(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    fontSize: TextUnit = TextUnit.Unspecified,
+    fontStyle: FontStyle? = null,
+    fontWeight: FontWeight? = null,
+    fontFamily: FontFamily? = null,
+    letterSpacing: TextUnit = TextUnit.Unspecified,
+    textDecoration: TextDecoration? = null,
+    textAlign: TextAlign? = null,
+    lineHeight: TextUnit = TextUnit.Unspecified,
+    overflow: TextOverflow = TextOverflow.Clip,
+    softWrap: Boolean = true,
+    maxLines: Int = Int.MAX_VALUE,
+    minLines: Int = 1,
+    onTextLayout: ((TextLayoutResult) -> Unit)? = null,
+    style: TextStyle = LocalTextStyle.current
+) {
+    if (fontSize == LABEL && fontWeight == FontWeight.Bold) {
+        Row(modifier = modifier.heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
+            M3Text(text, modifier = Modifier.weight(1f), color = color, style = MaterialTheme.typography.bodyLarge)
+            if (text != stringResource(R.string.ringtone))  // its value follows
+                M3Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null,
+                    modifier = Modifier.padding(end = 8.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        return
+    }
+    val label = fontSize == LABEL
+    lastLabel = text
+    // Sizes without a weight of their own come from the type scale; other bold texts are
+    // titles and field labels, which already have the right style from their component.
+    val themed = when (fontSize) {
+        LABEL -> MaterialTheme.typography.bodyLarge
+        24.sp -> MaterialTheme.typography.headlineSmall
+        else -> style
+    }
+    val own = themed === style
+    M3Text(
+        text = text,
+        modifier = if (label) modifier.heightIn(min = 48.dp).wrapContentHeight() else modifier,
+        color = color,
+        fontSize = if (own) fontSize else TextUnit.Unspecified,
+        fontStyle = fontStyle,
+        fontWeight = if (fontWeight == FontWeight.Bold && fontSize == TextUnit.Unspecified) null else fontWeight,
+        fontFamily = fontFamily,
+        letterSpacing = letterSpacing,
+        textDecoration = textDecoration,
+        textAlign = textAlign,
+        lineHeight = lineHeight,
+        overflow = if (LocalInTitle.current) TextOverflow.Ellipsis else overflow,
+        softWrap = softWrap,
+        maxLines = if (LocalInTitle.current) 1 else maxLines,
+        minLines = minLines,
+        onTextLayout = onTextLayout,
+        style = themed
+    )
+}
+
+@Composable
+fun Text(
+    text: AnnotatedString,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    // Relative, as formatted text (About) mixes headings and body text.
+    style: TextStyle = MaterialTheme.typography.bodyLarge.copy(lineHeight = 1.4.em)
+) = M3Text(text = text, modifier = modifier, color = color, style = style)

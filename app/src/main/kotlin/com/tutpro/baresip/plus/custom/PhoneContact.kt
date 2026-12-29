@@ -276,7 +276,7 @@ private fun QuickActions(
 }
 
 @Composable
-private fun ActionButton(icon: ImageVector, label: String, onClick: () -> Unit) {
+internal fun ActionButton(icon: ImageVector, label: String, onClick: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         FilledTonalIconButton(onClick = onClick, modifier = Modifier.size(56.dp)) { Icon(icon, label) }
         Spacer(Modifier.height(6.dp))

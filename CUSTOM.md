@@ -42,10 +42,11 @@ call into it.
 |---|---|---|
 | `app/build.gradle.kts` | +2 | `apply(from = "custom.gradle")` at the end |
 | `app/src/main/kotlin/com/tutpro/baresip/plus/Theme.kt` | +2 −1 | Import of the `custom` package. The `MaterialTheme(...)` call uses `customColorScheme(...)`, `CustomTypography` and `CustomShapes` |
-| `app/src/main/kotlin/com/tutpro/baresip/plus/MainScreen.kt` | +14 −8 | A 5-line hook at the top of `DefaultLayout`'s `Scaffold` that draws `custom/PhoneHome` instead. Eight declarations go from `private` to `internal` (`checkLockedAndToast`, `spinToAor`, `callClick`, `answer`, `reject`, `transfer`, `showCall`, `CallCard`) so the new screens reuse upstream's call logic. Each changed line ends in `// baresip+ M3` |
-| `app/src/main/kotlin/com/tutpro/baresip/plus/MainActivity.kt` | +6 −2 | The `NavHost` calls `customChatScreenRoute` and `customCallsScreenRoute` instead of upstream's, and `customContactScreenRoute` next to `contactScreenRoute`; three imports |
+| `app/src/main/kotlin/com/tutpro/baresip/plus/MainScreen.kt` | +14 −8 | A 5-line hook at the top of `DefaultLayout`'s `Scaffold` that draws `custom/PhoneHome` instead. `PhoneVideo` is called instead of `VideoLayout`. Seven declarations go from `private` to `internal` (`checkLockedAndToast`, `spinToAor`, `callClick`, `answer`, `reject`, `transfer`, `showCall`) so the new screens reuse upstream's call logic. Each changed line ends in `// baresip+ M3` |
+| `app/src/main/kotlin/com/tutpro/baresip/plus/MainActivity.kt` | +9 −7 | The `NavHost` calls our `custom...ScreenRoute` instead of upstream's for the conversation, call history, call details, accounts, codecs, blocked and blocking screens, and `customContactScreenRoute` next to `contactScreenRoute`; one import |
 | `app/src/main/kotlin/com/tutpro/baresip/plus/ContactsScreen.kt` | +4 −1 | `ContactsScreen` takes an optional menu and hands it upstream's contact mode, import and export instead of drawing its screen, for the Contacts tab's menu |
-| `app/src/main/kotlin/com/tutpro/baresip/plus/ContactScreen.kt` | +3 −3 | `contact/<name>/edit` opens upstream's editor directly and goes back when done, for the contact info screen's edit button |
+| `app/src/main/kotlin/com/tutpro/baresip/plus/ContactScreen.kt` | +7 −7 | `contact/<name>/edit` opens upstream's editor directly and goes back when done, for the contact info screen's edit button; and the swaps of the next row |
+| `SettingsScreen.kt`, `AccountScreen.kt`, `AudioScreen.kt`, `AboutScreen.kt` (same folder) | +4 −4 each (About +3 −3) | `Text`, `TopAppBar` and `Switch` are imported from `custom/look` instead of `material3`, and the back button gets a translated name. See "Restyling a screen" |
 | `app/src/main/kotlin/com/tutpro/baresip/plus/BaresipService.kt` | +1 | First line of `proximitySensing()` hands over to `custom/Proximity.kt` |
 | `.gitignore` | +9 | `prebuilt-jni/`, F-Droid build output, keystores, `__pycache__/` |
 
@@ -126,7 +127,21 @@ The main screen is redrawn as a phone app with Material 3 components:
   `?query=`: calls under day headings with time and duration, filters (all, missed, incoming,
   outgoing, recorded when there are any) and search by name or address. The menu turns the
   history on or off, opens blocked calls and deletes it all (with the blocked calls, as
-  upstream). Upstream's `call_details` screen still shows a row's calls and plays recordings.
+  upstream).
+- **Call details** (`PhoneCallDetails.kt`), route `call_details`: the peer with call, video,
+  message and contact buttons, then each call of the row with its result, time and duration, a
+  delete button and, when it was recorded, a player and a save button. `recordingFile()`
+  repeats how upstream's `Duration()` (`CallDetailsScreen.kt`) merges the two halves of a
+  recording: **when upstream changes that, change it here too**.
+- **Accounts** (`PhoneAccountsScreen.kt`), route `accounts`: status dot, name and delete
+  button. The add button opens a sheet with upstream's own `NewAccount()`, so the checks and
+  the defaults of a new account stay upstream's. `deleteAccount()` repeats the steps of
+  upstream's delete button.
+- **Codecs** (`PhoneCodecs.kt`), route `codecs/{aor}/{media}`: a checkbox for each codec, and
+  upstream's draggable list for the order (also as screen reader actions).
+- **Blocked** and **Blocking** (`PhoneBlocking.kt`), routes `blocked/{request}/{aor}` and
+  `blocking/{aor}`: tap a blocked call for add contact, unblock and delete; the two blocking
+  switches show their help text, and rules are added in a dialog.
 - **Contact info** (`PhoneContact.kt`), route `contact/{name}/old`, which Navigation prefers to
   upstream's `contact/{uri_or_name}/{kind}`: call, video, message and email buttons, every
   address (tap to call, long press to copy), the last calls with the selected account, a star
@@ -146,11 +161,25 @@ The main screen is redrawn as a phone app with Material 3 components:
 - **Account list** (`PhoneAccounts.kt`): every account with its status dot, the selected one
   checked. The dots are upstream's icons, which the service sets: green registered, yellow
   registering, red failed, white not registering (colour-blind set when that option is on).
-- **Calls** (`PhoneCall.kt`): full-screen incoming (decline, answer, video), outgoing and
-  in-call screens with mute, keypad (DTMF), speaker, hold/resume, transfer (blind or
-  attended), video, call info and the ZRTP lock. Calls on hold show as cards to switch to.
-  With the only call on hold, the keypad slot becomes "Add call", which opens the
-  dialer full screen (`PhoneDialer`). **Conference calls** keep upstream's own call cards.
+- **Calls** (`PhoneCall.kt`): full-screen incoming (decline, answer, video; who diverted the
+  call), outgoing and in-call screens. In a call: mute, keypad (DTMF), audio output,
+  hold/resume, video, add call, transfer (blind or attended, with contact suggestions),
+  message and contact, plus call info, the ZRTP lock and a "Recording" note. Recording itself
+  can't be switched during a call: upstream loads that module before the call starts.
+  - **Add call** puts the call on hold and opens the dialer (`PhoneDialer`); closing the
+    dialer without calling resumes it. Calls on hold show as cards to switch to.
+  - **Audio output** (`AudioOutput.kt`): with two outputs (phone and speaker, or headset and
+    speaker) the button switches between them; with more (Bluetooth) it opens a list. It uses
+    the same three ways to route the sound as upstream's `ensureCommunicationMode()` and
+    keeps upstream's `speakerPhone` flag right.
+  - **Conference calls** show everyone in a list, each with a hang-up button, with mute, audio
+    output, add person and end call below. Ending it hangs up one call every 700 ms, because
+    upstream's `ConnectionService` drops a hang-up that follows another within 500 ms.
+- **Video calls** (`PhoneVideo.kt`): upstream's `VideoView` full screen with mute, audio output,
+  switch camera, stop video and hang up, and snapshot, security and call info on top. Tap the
+  picture to hide or show the buttons. The call info asks for video statistics only while
+  there is video: upstream's `call_stats()` returns uninitialised memory otherwise and crashes
+  the app.
 
 **Proximity sensing** (`Proximity.kt`) turns the screen off at the ear during calls, as
 upstream's does, but pauses on speakerphone and during video. It looks at the speaker and video
@@ -158,7 +187,7 @@ state once a second during a call, so the patch needs a single line in `BaresipS
 instead of a hook wherever those change. Remove that line to get upstream's behaviour back.
 
 Upstream's `MainScreen` still runs around it: lifecycle, permissions, the service-event
-dialogs and the full-screen video layout are unchanged. The new screens call upstream's
+dialogs are unchanged. The new screens call upstream's
 functions (`callClick`, `answer`, `showCall`, ...) and read its `ViewModel`, so call
 handling stays upstream's. The cost: changes to how upstream *draws* the main screen don't
 show up here, and if upstream renames one of those functions the build fails. The
@@ -167,8 +196,10 @@ pipeline then opens the `automation-failure` issue. Fix it in `custom/Phone*.kt`
 
 ### Replacing other screens
 
-Done for the conversation, call history and contact info (`custom...ScreenRoute` in `PhoneChat.kt`,
-`PhoneHistory.kt`, `PhoneContact.kt`); the others are upstream's.
+Done for the conversation, call history, call details, contact info, accounts, codecs, blocked and
+blocking screens. The big forms (settings, account, audio, contact editor) and About are upstream's,
+restyled as described below. A replaced screen no longer picks up what upstream changes in its
+own version, so this is for small screens that upstream rarely touches.
 
 Every upstream screen registers itself through an extension like
 `fun NavGraphBuilder.aboutScreenRoute(navController)` (e.g. `AboutScreen.kt`). They are all
@@ -186,6 +217,21 @@ startDestination = "main")`). To replace a screen without touching its upstream 
 
 The main screen is the exception: it has no separate route file, so it is hooked inside
 `DefaultLayout` instead (see above).
+
+### Restyling a screen
+
+For the big forms, where a copy would miss upstream's changes, `custom/look/Look.kt` has
+`Text`, `TopAppBar` and `Switch` with the signatures of `material3`'s. A screen that imports
+them from there keeps all of its code, and new settings appear by themselves. They map what
+upstream hard-codes to the theme: 18 sp labels to `bodyLarge` with a 48dp touch target, bold
+18 sp labels (rows that open another screen) to a row with an arrow, tinted bars to a plain
+one. `Switch` takes its name for screen readers from the text composed just before it.
+Upstream's dialogs are painted in `surfaceVariant`, which `customColorScheme()` sets to the
+colour Material 3 dialogs have.
+
+Swap only these three imports. `Icon` sits next to import lines that upstream has changed, and
+swapping it conflicted in 24 of the 32 releases from v83.0.1 to v85.1.8. With the current
+patches, all 32 apply without a conflict.
 
 ## Never change the package or namespace
 

@@ -74,7 +74,7 @@ internal fun neighbourAccount(aor: String, step: Int): Account? {
 }
 
 /** The address under a nickname; nothing when the account has no nickname. */
-private fun Account.secondaryText(): String? =
+internal fun Account.secondaryText(): String? =
     if (nickName != "") luri.removePrefix("sip:") else null
 
 /** Drop-down list of accounts, each with its status dot; the selected one is checked. */

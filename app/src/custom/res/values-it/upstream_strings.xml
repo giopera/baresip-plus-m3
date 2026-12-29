@@ -1,0 +1,569 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- baresip+ M3: Italian for upstream's own texts, as upstream has none. These win over an Italian
+     translation that upstream may add later. Not translated: about_text, which baresip+ does
+     not use. ExtraTranslation is ignored so that a text upstream removes can't fail the release. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="ExtraTranslation">
+    <!-- About -->
+    <string name="about_title">Informazioni su baresip</string>
+    <string name="about_title_plus">Informazioni su baresip+</string>
+    <string name="about_text_plus">
+        <![CDATA[
+        <h1>App per chiamate e messaggi SIP e su rete mobile basata sulla libreria <a href="https://github.com/baresip/baresip">baresip</a></h1>
+        <br>
+        <p>Juha Heinanen &lt;jh@tutpro.com&gt;</p>
+        <p>Versione %1$s</p>
+        <br>
+        <h2>Suggerimenti per l\'uso</h2>
+        <ul>
+            <li>Controlla che i valori predefiniti nelle Impostazioni di baresip+ vadano bene per te
+                (tocca i titoli delle voci per la guida).</li>
+            <li>Se il dispositivo ha una SIM e vuoi usare baresip per le chiamate su rete mobile, attiva
+                l\'impostazione App telefono predefinita. Verrà creato l\'account Mobile per queste chiamate.</li>
+            <li>Poi crea uno o più account SIP in Account (anche qui tocca i titoli delle voci per la guida).</li>
+            <li>Lo stato di registrazione di un account è indicato da un punto colorato: verde (registrazione
+                riuscita), giallo (registrazione in corso), rosso (registrazione non riuscita), bianco
+                (registrazione non attivata).</li>
+            <li>Toccando il punto di stato si apre direttamente la configurazione dell\'account.</li>
+            <li>Tenendo premute le icone della barra di baresip vengono mostrate informazioni sulle icone.</li>
+            <li>Scorrendo verso il basso si ripete la registrazione dell\'account mostrato.</li>
+            <li>Tenendo premuto l\'account mostrato se ne attiva o disattiva la registrazione.</li>
+            <li>Scorrendo a sinistra o a destra si passa da un account all\'altro.</li>
+            <li>Quando il campo del destinatario è vuoto, toccando l\'icona di chiamata si riseleziona l\'ultimo
+                interlocutore.</li>
+            <li>Tenendo premuta una chiamata o un messaggio si può aggiungere l\'interlocutore ai contatti.</li>
+            <li>Tenendo premuto si possono anche eliminare chiamate, chat, messaggi e contatti.</li>
+            <li>Toccando l\'icona di un contatto si può impostare un\'immagine; tenendola premuta la si rimuove.</li>
+            <li>Tenendo premuto un codec audio o video lo si attiva o disattiva.</li>
+            <li>Per maggiori informazioni consulta il <a href="https://github.com/juha-h/baresip-studio/wiki">Wiki</a>.</li>
+        </ul>
+        <h2>Problemi noti</h2>
+        <ul>
+            <li>L\'anteprima della propria immagine non viene mostrata correttamente quando il flusso video è di
+                solo invio.</li>
+        </ul>
+        <h2>Informativa sulla privacy</h2>
+        <p>L\'informativa sulla privacy è disponibile
+            <a href="https://raw.githubusercontent.com/juha-h/baresip-studio/video/PrivacyPolicy.txt">qui</a>.</p>
+        <br>
+        <h2>Codice sorgente</h2>
+        <p>Il codice sorgente è disponibile su <a href="https://github.com/juha-h/baresip-studio">GitHub</a>,
+            dove si possono anche segnalare i problemi.</p>
+        <br>
+        <h2>Traduzioni</h2>
+        <p>Le traduzioni sono gestite nel progetto baresip su
+            <a href="https://hosted.weblate.org/projects/baresip/">Weblate</a>.</p>
+        <br>
+        <h2>Licenze</h2>
+        <ul>
+            <li><b>BSD-3-Clause</b> tranne quanto segue:</li>
+            <li><b>Apache 2.0</b> codec AMR, MMS e sicurezza TLS</li>
+            <li><b>AGPLv4</b> crittografia multimediale ZRTP</li>
+            <li><b>GNU LGPL 2.1</b> codec Codec2</li>
+            <li><b>Libera</b> codec G.722</li>
+            <li><b>GNU GPLv3</b> codec G.729</li>
+            <li><b>GNU GPLv2</b> codec H.264 e H.265</li>
+            <li><b>AOMedia</b> codec AV1</li>
+        </ul>
+        ]]>
+    </string>
+    <!-- Account -->
+    <string name="account">Account</string>
+    <string name="tel_uri_calls">TEL URI per le chiamate</string>
+    <string name="tel_uri_messages">TEL URI per i messaggi</string>
+    <string name="not_available">Non disponibile</string>
+    <string name="account_nickname_help">Nickname facoltativo che identifica questo account nell\'app baresip.</string>
+    <string name="nickname">Nickname</string>
+    <string name="sim_manager">Gestione SIM</string>
+    <string name="invalid_account_nickname">Nickname dell\'account non valido: \'%1$s\'</string>
+    <string name="non_unique_account_nickname">Il nickname \'%1$s\' esiste già</string>
+    <string name="display_name">Nome visualizzato</string>
+    <string name="display_name_help">Nome facoltativo usato nel From URI delle richieste in uscita.</string>
+    <string name="invalid_display_name">Nome visualizzato non valido: \'%1$s\'</string>
+    <string name="authentication_username">Nome utente di autenticazione</string>
+    <string name="authentication_username_help">Nome utente di autenticazione, se le richieste SIP devono essere
+        autenticate. Il valore predefinito è il nome utente dell\'account.</string>
+    <string name="invalid_authentication_username">Nome utente di autenticazione non valido: \'%1$s\'</string>
+    <string name="authentication_password">Password di autenticazione</string>
+    <string name="authentication_password_help">Password di autenticazione, al massimo 64 caratteri. Se è indicato
+        il nome utente di autenticazione ma non la password, questa viene chiesta all\'avvio di baresip.</string>
+    <string name="invalid_authentication_password">Password di autenticazione non valida: \'%1$s\'</string>
+    <string name="outbound_proxies">Proxy in uscita</string>
+    <string name="outbound_proxies_help">SIP URI di uno o due proxy da usare per inviare le richieste.
+        Se sono due, le richieste REGISTER vengono inviate a entrambi e le altre a quello che risponde.
+        Se non è indicato alcun proxy in uscita, le richieste vengono inviate in base alla ricerca dei record
+        DNS NAPTR/SRV/A dell\'host dell\'URI della richiesta. Il SIP URI ha la forma
+        sip:&lt;host&gt;[:&lt;porta&gt;][;transport=udp|tcp|tls|wss].
+        Se &lt;porta&gt; non è indicata ma il protocollo di trasporto sì, &lt;porta&gt; è 5060 (udp, tcp), 5061 (tls)
+        o 443 (wss). Se &lt;host&gt; è un indirizzo IPv6, va scritto tra parentesi quadre [].
+\nEsempi:
+\n • sip:example.com;transport=tls
+\n • sip:[2001:67c:223:777::10];transport=tcp
+\n • sip:192.168.43.50:4430;transport=wss
+    </string>
+    <string name="sip_uri_of_proxy_server">SIP URI del server proxy</string>
+    <string name="sip_uri_of_another_proxy_server">SIP URI di un altro server proxy</string>
+    <string name="invalid_proxy_server_uri">URI del server proxy non valido: \'%1$s\'</string>
+    <string name="register">Registrazione SIP</string>
+    <string name="register_help">Se selezionata, la registrazione è attiva e le richieste REGISTER vengono inviate
+        a ogni intervallo di registrazione.</string>
+    <string name="reg_int">Intervallo di registrazione</string>
+    <string name="reg_int_help">Indica ogni quanti secondi baresip invia le richieste REGISTER.
+        Sono validi i valori da 60 a 3600.</string>
+    <string name="invalid_reg_int">Intervallo di registrazione non valido: \'%1$s\'</string>
+    <string name="check_origin">Controlla origine</string>
+    <string name="check_origin_help">Se selezionata, le richieste in entrata sono accettate solo dagli indirizzi IP
+        a cui sono state inviate le richieste di registrazione.</string>
+    <string name="media_nat">Attraversamento NAT</string>
+    <string name="media_nat_help">Seleziona il protocollo di attraversamento NAT per audio e video, se serve.
+        Le scelte possibili sono STUN (Session Traversal Utilities for NAT, RFC 5389) e ICE (Interactive
+        Connectivity Establishment, RFC 5245).</string>
+    <string name="stun_server">Server STUN/TURN</string>
+    <string name="stun_server_help">URI di un server STUN/TURN nella forma schema:host[:porta][;transport=udp|tcp],
+        dove schema è \'stun\', \'stuns\', \'turn\' o \'turns\'. Il server STUN predefinito per i protocolli STUN e ICE è
+        \'stun:stun.l.google.com:19302\', il server STUN pubblico di Google. Non c\'è un server TURN predefinito.</string>
+    <string name="invalid_stun_server">URI del server STUN/TURN non valido: \'%1$s\'</string>
+    <string name="stun_username">Nome utente STUN/TURN</string>
+    <string name="stun_username_help">Nome utente, se richiesto dal server STUN/TURN</string>
+    <string name="invalid_stun_username">Nome utente non valido: \'%1$s\'</string>
+    <string name="stun_password">Password STUN/TURN</string>
+    <string name="stun_password_help">Password, se richiesta dal server STUN/TURN</string>
+    <string name="invalid_stun_password">Password non valida: \'%1$s\'</string>
+    <string name="media_encryption">Crittografia multimediale</string>
+    <string name="media_encryption_help">Seleziona il protocollo di crittografia per il trasporto di audio e video, se serve.
+\n • ZRTP (consigliato): dopo l\'inizio della chiamata si tenta di negoziare la crittografia end-to-end ZRTP.
+\n • DTLS-SRTPF: nelle chiamate in uscita viene offerto UDP/TLS/RTP/SAVPF; in quelle in arrivo vengono usati
+            RTP/SAVP, RTP/SAVPF, UDP/TLS/RTP/SAVP o UDP/TLS/RTP/SAVPF, se offerti.
+\n • SRTP-MANDF: RTP/SAVPF viene offerto nelle chiamate in uscita ed è obbligatorio in quelle in arrivo.
+\n • SRTP-MAND: RTP/SAVP viene offerto nelle chiamate in uscita ed è obbligatorio in quelle in arrivo.
+\n • SRTP: nelle chiamate in uscita viene offerto RTP/AVP; in quelle in arrivo vengono usati RTP/SAVP o
+            RTP/SAVPF, se offerti.
+    </string>
+    <string name="rtcp_mux">Multiplexing RTCP</string>
+    <string name="rtcp_mux_help">Se selezionata, i pacchetti RTP e RTCP condividono un\'unica porta (RFC 5761).</string>
+    <string name="rel_100">Risposte provvisorie affidabili</string>
+    <string name="rel_100_help">Se selezionata, viene indicato il supporto delle risposte provvisorie affidabili (RFC 3262).</string>
+    <string name="dtmf_mode">Modalità DTMF</string>
+    <string name="dtmf_mode_help">Seleziona come vengono inviati i toni DTMF 0–9, #, * e A-D.</string>
+    <string name="dtmf_inband">Eventi RTP in banda</string>
+    <string name="dtmf_info">Richieste SIP INFO</string>
+    <string name="dtmf_auto">RTP in banda o SIP INFO</string>
+    <string name="answer_mode">Modalità di risposta</string>
+    <string name="answer_mode_help">Seleziona come si risponde alle chiamate in arrivo.</string>
+    <string name="redirect_mode">Modalità di reindirizzamento</string>
+    <string name="redirect_mode_help">Seleziona se le richieste di reindirizzamento delle chiamate vengono seguite
+        automaticamente o se viene chiesta conferma.</string>
+    <string name="manual">Manuale</string>
+    <string name="auto">Automatica</string>
+    <string name="block_unknown">Blocca sconosciuti</string>
+    <string name="block_unknown_help">Blocca chiamate e messaggi di chi non è nei contatti.</string>
+    <string name="block_hidden">Blocca numeri nascosti</string>
+    <string name="block_hidden_help">Blocca chiamate e messaggi di chi nasconde la propria identità.</string>
+    <string name="voicemail_uri">URI della segreteria</string>
+    <string name="voicemain_uri_help">SIP URI per ascoltare i messaggi in segreteria. Se è vuoto, non vengono richiesti
+        gli avvisi di nuovi messaggi (Message Waiting Indications).</string>
+    <string name="voicemain_tel_uri_help">TEL URI per ascoltare i messaggi in segreteria.</string>
+    <string name="country_code">Prefisso internazionale</string>
+    <string name="country_code_help">Prefisso internazionale E.164 di questo account. Se la parte utente dell\'URI
+        dell\'interlocutore di una chiamata o di un messaggio contiene un numero di telefono che non inizia con \'+\' e
+        il contatto non viene trovato, la ricerca viene ripetuta anteponendo questo prefisso al numero. Se il numero
+        inizia con un solo \'0\', lo zero viene prima tolto.</string>
+    <string name="invalid_country_code">Prefisso internazionale non valido: \'%1$s\'</string>
+    <string name="telephony_provider">Operatore telefonico</string>
+    <string name="telephony_provider_help">Parte host del SIP URI usata per chiamare numeri di telefono.
+        Il valore predefinito è il dominio dell\'account. Se è vuoto, questo account non può chiamare numeri di telefono.</string>
+    <string name="numeric_keypad">Tastierino numerico</string>
+    <string name="numeric_keypad_help">Se selezionata, viene mostrato il tastierino numerico quando si tocca il campo
+        \"Chiamata a …\".</string>
+    <string name="conference_calls">Chiamate in conferenza</string>
+    <string name="conference_calls_help">Se selezionata, l\'icona della chiamata in conferenza è mostrata nella schermata principale.</string>
+    <string name="invalid_sip_uri_hostpart">Parte host del SIP URI non valida: \'%1$s\'</string>
+    <string name="default_account">Account predefinito</string>
+    <string name="default_account_help">Se selezionata, questo account è quello scelto all\'avvio di baresip.</string>
+    <string name="custom_parameters">Parametri personalizzati</string>
+    <string name="custom_parameters_help">Elenco di parametri personalizzati dell\'account, separati da punto e virgola</string>
+    <!-- Accounts -->
+    <string name="accounts">Account</string>
+    <string name="new_account">SIP URI del nuovo account</string>
+    <string name="accounts_help">SIP URI del nuovo account nella forma &lt;utente&gt;@&lt;dominio&gt;[:&lt;porta&gt;][;transport=udp|tcp|tls|wss].
+        Se &lt;porta&gt; è indicata ma il protocollo di trasporto no, il protocollo è udp.
+        Se &lt;porta&gt; non è indicata ma il protocollo di trasporto sì, &lt;porta&gt; è 5060 (udp, tcp), 5061 (tls)
+        o 443 (wss). Se non è indicato nessuno dei due e non c\'è un proxy in uscita, il server di registrazione
+        dell\'account viene determinato solo dalle informazioni DNS del dominio.
+        \nEsempio: utente@example.com
+    </string>
+    <string name="invalid_aor">utente@dominio[:porta][;transport=udp|tcp|tls|wss] non valido: \'%1$s\'</string>
+    <string name="account_exists">L\'account \'%1$s\' esiste già.</string>
+    <string name="account_allocation_failure">Impossibile creare il nuovo account.</string>
+    <string name="encrypt_password">Password per cifrare</string>
+    <string name="decrypt_password">Password per decifrare</string>
+    <string name="delete_account">Vuoi eliminare l\'account \'%1$s\'?</string>
+    <!-- Service -->
+    <string name="is_calling">ti sta chiamando</string>
+    <string name="missed_call_from">Chiamata persa da</string>
+    <string name="missed_calls">Chiamate perse</string>
+    <string name="missed_calls_count" tools:ignore="PluralsCandidate">%1$d chiamate perse</string>
+    <string name="transfer_request_to">Richiesta di trasferire la chiamata a</string>
+    <string name="call_auto_rejected">Chiamata da \`%1$s\` rifiutata automaticamente</string>
+    <string name="call_blocked">Chiamata bloccata da \`%1$s\` rifiutata automaticamente</string>
+    <string name="hidden_call_blocked">Chiamata da numero nascosto rifiutata automaticamente</string>
+    <string name="message_blocked">Messaggio bloccato da \`%1$s\` rifiutato automaticamente</string>
+    <string name="hidden_message_blocked">Messaggio da mittente nascosto rifiutato automaticamente</string>
+    <!-- Blocking -->
+    <string name="blocking">Blocco</string>
+    <string name="blocking_rules">Regole di blocco</string>
+    <string name="new_blocking_rule">Nuova regola di blocco</string>
+    <string name="blocking_rule_help">Una regola di blocco può essere un testo semplice o un\'espressione regolare.
+        La chiamata o il messaggio viene bloccato se l\'URI dell\'interlocutore contiene il testo o corrisponde
+        all\'espressione regolare.</string>
+    <string name="blocking_delete_alert">Vuoi eliminare la regola di blocco \'%1$s\'?</string>
+    <!-- Blocked. The two ..._history texts only appear inside the two ..._delete_alert texts. -->
+    <string name="blocked">Bloccato</string>
+    <string name="blocked_calls">Chiamate bloccate</string>
+    <string name="blocked_messages">Messaggi bloccati</string>
+    <string name="blocked_history_delete_alert">Vuoi eliminare l\'elenco %1$s dell\'account \'%2$s\'?</string>
+    <string name="blocked_peer_delete_alert">Vuoi eliminare \'%1$s\' dall\'elenco %2$s?</string>
+    <string name="blocked_calls_history">delle chiamate bloccate</string>
+    <string name="blocked_messages_history">dei messaggi bloccati</string>
+    <string name="blocked_contact_question">Vuoi aggiungere \'%1$s\' ai contatti?</string>
+    <string name="blocked_action_question">Vuoi aggiungere \'%1$s\' ai contatti o sbloccarlo?</string>
+    <string name="blocked_unblock_question">Vuoi sbloccare \'%1$s\'?</string>
+    <!-- Calls. calls_calls and calls_call only appear inside the calls_..._question texts. -->
+    <string name="call_history">Registro chiamate</string>
+    <string name="call_details">Dettagli chiamata</string>
+    <string name="calls_calls">le chiamate</string>
+    <string name="calls_call">la chiamata</string>
+    <string name="peer">Interlocutore</string>
+    <string name="direction">Direzione</string>
+    <string name="time">Ora</string>
+    <string name="calls_duration">Durata</string>
+    <string name="calls_add_delete_question">Vuoi aggiungere \'%1$s\' ai contatti, bloccarlo o eliminare %2$s dal registro?</string>
+    <string name="calls_block_delete_question">Vuoi bloccare \'%1$s\' o eliminare %2$s dal registro?</string>
+    <string name="calls_delete_question">Vuoi eliminare %2$s dal registro?</string>
+    <string name="disable_history">Disattiva</string>
+    <string name="enable_history">Attiva</string>
+    <string name="delete_history_alert">Vuoi eliminare il registro chiamate dell\'account \'%1$s\'?</string>
+    <string name="call_answered">Chiamata con risposta</string>
+    <string name="call_answered_elsewhere">Risposta da un altro dispositivo</string>
+    <string name="call_missed">Chiamata persa</string>
+    <string name="call_rejected">Chiamata rifiutata</string>
+    <!-- Call details -->
+    <string name="playing_recording">Riproduzione in corso …</string>
+    <string name="save_recording">Salva registrazione</string>
+    <string name="save_recording_question">Vuoi salvare questa registrazione?</string>
+    <string name="recording_saved">Registrazione salvata</string>
+    <string name="delete_call_alert">Vuoi eliminare questa chiamata dal registro?</string>
+    <!-- Chat -->
+    <string name="new_message">Nuovo messaggio</string>
+    <string name="short_message_question">Vuoi eliminare questo messaggio?</string>
+    <string name="add_contact">Aggiungi contatto</string>
+    <string name="sending_failed">Invio del messaggio non riuscito</string>
+    <string name="message_failed">Non riuscito</string>
+    <!-- Chats -->
+    <string name="chats">Cronologia chat</string>
+    <string name="today">Oggi</string>
+    <string name="you">Tu</string>
+    <string name="new_chat_peer">Destinatario della nuova chat</string>
+    <string name="long_chat_question">Vuoi aggiungere \'%1$s\' ai contatti, bloccarlo o eliminare questa chat?</string>
+    <string name="long_chat_block_delete_question">Vuoi bloccare \'%1$s\' o eliminare questa chat?</string>
+    <string name="short_chat_question">Vuoi eliminare la chat con \'%1$s\'?</string>
+    <string name="delete_chats_alert">Vuoi eliminare la cronologia chat dell\'account \'%1$s\'?</string>
+    <!-- Codecs -->
+    <string name="audio_codecs">Codec audio</string>
+    <string name="video_codecs">Codec video</string>
+    <!-- Settings -->
+    <string name="configuration">Impostazioni</string>
+    <string name="start_automatically">Avvio automatico</string>
+    <string name="start_automatically_help">Se selezionata, baresip si avvia automaticamente dopo l\'accensione del
+        dispositivo o l\'installazione di una nuova versione. L\'avvio attende che il dispositivo venga sbloccato.</string>
+    <string name="appear_on_top_permission">L\'avvio automatico richiede l\'autorizzazione Mostra sopra altre app.</string>
+    <string name="battery_optimizations">Ottimizzazione della batteria</string>
+    <string name="battery_optimizations_help">Disattiva l\'ottimizzazione della batteria per ridurre la probabilità che
+        Android limiti l\'accesso di baresip alla rete o metta baresip in standby.</string>
+    <string name="default_phone_app">App telefono predefinita</string>
+    <string name="dialer_role_not_available">Il ruolo di app telefono predefinita non è disponibile</string>
+    <string name="default_phone_app_help">Se selezionata, baresip è l\'app telefono predefinita.</string>
+    <string name="default_messaging_app">App di messaggistica predefinita</string>
+    <string name="default_messaging_app_help">Se selezionata, baresip è l\'app predefinita per SMS e MMS.</string>
+    <string name="max_mms_images_size">Dimensione massima immagini MMS</string>
+    <string name="max_mms_images_size_help">Dimensione totale massima delle immagini compresse di un MMS</string>
+    <string name="messaging_role_not_available">Il ruolo di app di messaggistica predefinita non è disponibile</string>
+    <string name="enable_default_messaging">Attiva App di messaggistica predefinita nelle Impostazioni</string>
+    <string name="enable_default_phone">Attiva App telefono predefinita nelle Impostazioni</string>
+    <string name="listen_address">Indirizzo di ascolto</string>
+    <string name="listen_address_help">Indirizzo IP e porta, nella forma \'indirizzo:porta\', su cui baresip attende le
+        richieste SIP in entrata. Un indirizzo IPv6 va scritto tra parentesi quadre []. Con l\'indirizzo IPv4 0.0.0.0 o
+        IPv6 [::] baresip ascolta su tutti gli indirizzi disponibili. Se è vuoto (valore predefinito), baresip ascolta
+        su una porta qualsiasi di tutti gli indirizzi disponibili.</string>
+    <string name="invalid_listen_address">Indirizzo di ascolto non valido</string>
+    <string name="address_family">Famiglia di indirizzi</string>
+    <string name="address_family_help">Sceglie quali indirizzi IP usa baresip. Se scegli IPv4 o IPv6, baresip usa solo
+        indirizzi di quel tipo. Se non scegli nessuno dei due, usa sia IPv4 sia IPv6.</string>
+    <string name="transport_protocols">Protocolli di trasporto</string>
+    <string name="transport_protocols_help">Elenco, separato da virgole, dei protocolli di trasporto per richieste e
+        risposte SIP. Se è vuoto, vale \'udp,tcp,tls,ws,wss\', cioè tutti i protocolli supportati. Indica solo quelli
+        che ti servono. L\'uso di UDP è sconsigliato, anche per motivi di sicurezza.</string>
+    <string name="invalid_transport_protocols">Elenco dei protocolli di trasporto non valido</string>
+    <string name="dns_servers">Server DNS</string>
+    <string name="dns_servers_help">Elenco, separato da virgole, degli indirizzi dei server DNS. Se è vuoto, gli indirizzi
+        vengono ottenuti dal sistema. Ogni indirizzo ha la forma \'ip:porta\' o \'ip\'. Se la porta manca, è 53. Se ip è un
+        indirizzo IPv6 ed è indicata anche la porta, ip va scritto tra parentesi quadre []. Per esempio,
+        \'8.8.8.8:53,[2001:4860:4860::8888]:53\' indica gli indirizzi IPv4 e IPv6 dei server DNS pubblici di Google.</string>
+    <string name="invalid_dns_servers">Server DNS non validi</string>
+    <string name="failed_to_set_dns_servers">Impossibile impostare i server DNS</string>
+    <string name="tls_certificate_file">File del certificato TLS</string>
+    <string name="tls_certificate_file_help">Se selezionata, è stato o verrà caricato un file con il certificato TLS e la
+        chiave privata di questa istanza di baresip. In Android 9 viene caricato il file \'cert.pem\' dalla cartella
+        Download. Per sicurezza, elimina il file dopo il caricamento.</string>
+    <string name="verify_server">Verifica certificati dei server</string>
+    <string name="verify_server_help">Se selezionata, baresip verifica i certificati TLS degli User Agent SIP e dei server
+        proxy SIP quando viene usato il trasporto TLS.</string>
+    <string name="tls_ca_file">File CA TLS</string>
+    <string name="tls_ca_file_help">Se selezionata, è stato o verrà caricato un file con i certificati TLS delle autorità di
+        certificazione non incluse in Android. In Android 9 viene caricato il file \'ca_certs.crt\' dalla cartella
+        Download.</string>
+    <string name="no_read_permission">Manca l\'autorizzazione a leggere la memoria esterna</string>
+    <string name="unique_contact_uri">Contact URI univoco</string>
+    <string name="unique_contact_uri_help">Se selezionata, il Contact URI è sicuramente univoco. È necessario se più account
+        hanno la stessa parte utente del SIP URI, e protegge anche meglio gli account dagli attacchi. Disattivala se il
+        tuo operatore richiede che la parte utente del Contact URI sia uguale a quella del SIP URI.</string>
+    <string name="audio_settings">Impostazioni audio</string>
+    <string name="speaker_phone">Vivavoce</string>
+    <string name="speaker_phone_help">Se selezionata, il vivavoce si attiva automaticamente all\'inizio della chiamata.</string>
+    <string name="audio_modules_title">Moduli audio</string>
+    <string name="audio_modules_help">Gli account possono usare i codec audio dei moduli selezionati.</string>
+    <string name="failed_to_load_module">Impossibile caricare il modulo.</string>
+    <string name="microphone_gain">Guadagno del microfono</string>
+    <string name="microphone_gain_help">Moltiplica il volume del microfono per questo numero decimale. Il valore minimo è 1.0
+        (predefinito), che disattiva il guadagno. Valori più alti possono peggiorare la qualità dell\'audio.</string>
+    <string name="invalid_microphone_gain">Valore del guadagno del microfono non valido</string>
+    <string name="opus_bit_rate">Bit rate di Opus</string>
+    <string name="opus_bit_rate_help">Bit rate medio massimo del flusso audio Opus. Sono validi i valori da 6000 a 510000.
+        Il valore predefinito è 28000.</string>
+    <string name="opus_packet_loss">Perdita di pacchetti Opus prevista</string>
+    <string name="opus_packet_loss_help">Percentuale prevista di pacchetti persi nel flusso audio Opus, da 0 a 100. Il valore
+        predefinito è 1. Il valore 0 disattiva anche la correzione degli errori di Opus (FEC).</string>
+    <string name="invalid_opus_bitrate">Bit rate di Opus non valido</string>
+    <string name="invalid_opus_packet_loss">Percentuale di perdita di pacchetti Opus non valida</string>
+    <string name="audio_delay">Ritardo audio</string>
+    <string name="audio_delay_help">Tempo (in millisecondi) di attesa dell\'audio della persona chiamata all\'inizio della
+        chiamata. Aumentalo se non senti le sue prime parole.</string>
+    <string name="invalid_audio_delay">Ritardo audio non valido: \'%1$s\'. Sono validi i valori da 100 a 3000.</string>
+    <string name="default_call_volume">Volume di chiamata predefinito</string>
+    <string name="default_call_volume_help">Se impostato, volume predefinito dell\'audio delle chiamate, da 1 a 10.</string>
+    <string name="tone_country">Paese dei toni</string>
+    <string name="tone_country_help">Paese dei toni di chiamata, di avviso e di occupato</string>
+    <string name="ilbc_mode">Modalità iLBC</string>
+    <string name="ilbc_mode_help">Seleziona la durata predefinita dei frame iLBC. 30 ms offre una qualità migliore a basso
+        bit rate, 20 ms una latenza minore.</string>
+    <string name="dark_theme">Tema scuro</string>
+    <string name="dark_theme_help">Usa sempre il tema scuro</string>
+    <string name="dynamic_colors">Colori dinamici</string>
+    <string name="dynamic_colors_help">Usa i colori dinamici, se attivi nelle Impostazioni di Android</string>
+    <string name="colorblind">Daltonismo</string>
+    <string name="colorblind_help">Usa icone dello stato di registrazione adatte a chi è daltonico</string>
+    <string name="proximity_sensing">Sensore di prossimità</string>
+    <string name="proximity_sensing_help">Se selezionata, il sensore di prossimità è attivo durante le chiamate.</string>
+    <string name="video_size">Dimensione dei fotogrammi video</string>
+    <string name="video_size_help">Dimensione dei fotogrammi video inviati (larghezza x altezza)</string>
+    <string name="video_fps">Fotogrammi video al secondo</string>
+    <string name="video_fps_help">Frequenza dei fotogrammi proposta durante la negoziazione SDP. Sono validi i valori da 10
+        a 30.</string>
+    <string name="invalid_fps">Fotogrammi al secondo non validi: \'%1$d\'</string>
+    <string name="ringtone">Suoneria</string>
+    <string name="select_ringtone">Seleziona suoneria</string>
+    <string name="user_agent">User Agent</string>
+    <string name="user_agent_help">Valore personalizzato del campo User-Agent nelle richieste e risposte SIP</string>
+    <string name="invalid_user_agent">Valore del campo User-Agent non valido</string>
+    <string name="contacts_help">Sceglie se usare i contatti di baresip, quelli di Android o entrambi. Se usi entrambi e un
+        contatto con lo stesso nome esiste in tutti e due, viene scelto quello di baresip.</string>
+    <string name="both">Entrambi</string>
+    <string name="debug">Debug</string>
+    <string name="debug_help">Se selezionata, invia a Logcat i messaggi di log di livello debug e info.</string>
+    <string name="sip_trace">Traccia SIP</string>
+    <string name="sip_trace_help">Se selezionata insieme a Debug, i messaggi di Logcat includono anche la traccia delle
+        richieste e risposte SIP. Viene disattivata automaticamente all\'avvio di baresip.</string>
+    <string name="reset_config">Ripristina impostazioni predefinite</string>
+    <string name="reset_config_help">Se selezionata, le impostazioni tornano ai valori predefiniti.</string>
+    <string name="reset_config_alert">Vuoi davvero riportare le impostazioni ai valori predefiniti?</string>
+    <string name="reset">Ripristina</string>
+    <string name="read_cert_error">Impossibile leggere il file \'cert.pem\'.</string>
+    <string name="read_ca_certs_error">Impossibile leggere il file \'ca_certs.crt\'.</string>
+    <string name="config_restart">Per applicare le nuove impostazioni bisogna riavviare baresip. Riavviare ora?</string>
+    <string name="consent_request">Richiesta di consenso</string>
+    <string name="contacts_consent">Se scegli i contatti di Android, puoi usarli per chiamate e messaggi al posto dei SIP
+        URI e tel URI. L\'app baresip non memorizza i contatti di Android e non li condivide con nessuno. Per rendere
+        disponibili i contatti di Android in baresip, Google richiede che tu ne accetti l\'uso descritto qui e
+        nell\'<a href="https://raw.githubusercontent.com/juha-h/baresip-studio/master/PrivacyPolicy.txt">Informativa sulla privacy</a>
+        dell\'app.</string>
+    <!-- Contact -->
+    <string name="new_contact">Nuovo contatto</string>
+    <string name="contact_name">Nome</string>
+    <string name="label">Etichetta</string>
+    <string name="email">Email</string>
+    <string name="sip_or_tel_uri">SIP URI o tel URI</string>
+    <string name="user_domain_or_number">utente@dominio o numero di telefono</string>
+    <string name="favorite">Preferito</string>
+    <string name="favorite_help">Se selezionata, il contatto compare con gli altri preferiti in cima all\'elenco dei contatti.</string>
+    <string name="invalid_contact">Nome del contatto non valido: \'%1$s\'</string>
+    <string name="contact_already_exists">Il contatto \'%1$s\' esiste già.</string>
+    <string name="contact_no_sip_or_tel_uri">Il contatto \'%1$s\' non ha un SIP URI o TEL URI</string>
+    <string name="contact_no_tel_uri">Il contatto \'%1$s\' non ha un TEL URI</string>
+    <string name="android_contact_help">Se selezionata, questo contatto viene aggiunto ai contatti di Android.</string>
+    <string name="avatar_image">Immagine del profilo</string>
+    <!-- Contacts -->
+    <string name="contacts">Contatti</string>
+    <string name="contact_mode">Contatti da usare</string>
+    <string name="call_action">Azione di chiamata</string>
+    <string name="call">Chiama</string>
+    <string name="show_call">Mostra</string>
+    <string name="contact_action_question">Vuoi chiamare \'%1$s\' o inviare un messaggio?</string>
+    <string name="contact_email_action_question">Vuoi chiamare \'%1$s\', inviare un messaggio o un\'email?</string>
+    <string name="send_message">Invia messaggio</string>
+    <string name="send_email">Invia email</string>
+    <string name="contact_delete_question">Vuoi eliminare il contatto \'%1$s\'?</string>
+    <string name="contacts_delete_question">Vuoi eliminare tutti i contatti?</string>
+    <string name="search">Cerca</string>
+    <string name="import_contacts">Importa</string>
+    <string name="export_contacts">Esporta</string>
+    <string name="contact_import_success">Contatti importati</string>
+    <string name="contact_import_failure">Impossibile importare i contatti</string>
+    <string name="contact_export_success">Contatti esportati</string>
+    <string name="contact_export_failure">Impossibile esportare i contatti</string>
+    <!-- Generic -->
+    <string name="alert">Attenzione</string>
+    <string name="info">Info</string>
+    <string name="notice">Avviso</string>
+    <string name="cancel">Annulla</string>
+    <string name="stop">Interrompi</string>
+    <string name="reply">Rispondi</string>
+    <string name="save">Salva</string>
+    <string name="ok">OK</string>
+    <string name="yes">Sì</string>
+    <string name="no">No</string>
+    <string name="accept">Accetta</string>
+    <string name="deny">Rifiuta</string>
+    <string name="add">Aggiungi</string>
+    <string name="delete">Elimina</string>
+    <string name="block">Blocca</string>
+    <string name="unblock">Sblocca</string>
+    <string name="edit">Modifica</string>
+    <string name="copy_uri">Copia URI</string>
+    <string name="copied_to_clipboard">Copiato negli appunti</string>
+    <string name="status">Stato</string>
+    <string name="error">Errore</string>
+    <string name="confirmation">Conferma</string>
+    <string name="anonymous">Anonimo</string>
+    <string name="unknown">Sconosciuto</string>
+    <string name="invalid_sip_or_tel_uri">SIP URI o tel URI non valido: \'%1$s\'</string>
+    <string name="permission_denied">Autorizzazione negata</string>
+    <string name="unlock_to_access_full_app">Sblocca il dispositivo</string>
+    <!-- Main -->
+    <string name="backup">Backup</string>
+    <string name="restore">Ripristina</string>
+    <string name="about">Informazioni</string>
+    <string name="restart">Riavvia</string>
+    <string name="quit">Esci</string>
+    <string name="outgoing_call_to_dots">Chiamata a …</string>
+    <string name="incoming_call_from_dots">Chiamata da …</string>
+    <string name="diverted_by_dots">Deviata da …</string>
+    <string name="diverted_by">deviata da</string>
+    <string name="no_telephony_provider">L\'account \'%1$s\' non ha un operatore telefonico</string>
+    <string name="no_telephone_number">Le chiamate su rete mobile si possono fare solo a numeri di telefono</string>
+    <string name="video_call">Videochiamata</string>
+    <string name="video_request">Richiesta video</string>
+    <string name="allow_video">Accetti di inviare e ricevere video con \'%1$s\'?</string>
+    <string name="allow_video_send">Accetti di inviare video a \'%1$s\'?</string>
+    <string name="allow_video_recv">Accetti di ricevere video da \'%1$s\'?</string>
+    <string name="call_is_ringing">La chiamata sta squillando</string>
+    <string name="call_is_on_hold">La chiamata è in attesa</string>
+    <string name="call_is_connected">La chiamata è connessa</string>
+    <string name="rec_in_call">La registrazione si può attivare o disattivare solo quando non c\'è una chiamata connessa</string>
+    <string name="call_transfer">Trasferimento di chiamata</string>
+    <string name="blind">Diretto</string>
+    <string name="attended">Assistito</string>
+    <string name="transfer_destination">Destinazione del trasferimento</string>
+    <string name="choose_destination_uri">Scegli l\'URI di destinazione</string>
+    <string name="transfer">Trasferisci</string>
+    <string name="transfer_failed">Trasferimento non riuscito</string>
+    <string name="replaces_not_supported">L\'interlocutore non supporta la funzione REPLACES</string>
+    <string name="dtmf">DTMF</string>
+    <string name="call_info">Info chiamata</string>
+    <string name="call_info_not_available">Nessuna informazione disponibile</string>
+    <string name="duration">Durata: %1$d (s)</string>
+    <string name="codecs">Codec</string>
+    <string name="rate">Velocità attuale: %1$s (Kbit/s)</string>
+    <string name="average_rate">Velocità media: %1$s (Kbit/s)</string>
+    <string name="packets">Pacchetti</string>
+    <string name="lost">Persi</string>
+    <string name="jitter">Jitter: %1$s (ms)</string>
+    <string name="voicemail_messages">Messaggi in segreteria</string>
+    <string name="you_have">Hai</string>
+    <string name="one_new_message">un nuovo messaggio</string>
+    <string name="new_messages">nuovi messaggi</string>
+    <string name="one_old_message">un vecchio messaggio</string>
+    <string name="old_messages">vecchi messaggi</string>
+    <string name="and">e</string>
+    <string name="no_messages">Non hai messaggi</string>
+    <string name="listen">Ascolta</string>
+    <string name="call_already_active">Hai già una chiamata attiva.</string>
+    <string name="start_failed">Impossibile avviare baresip. La causa può essere un valore non valido nelle Impostazioni.
+        Controlla Indirizzo di ascolto, File del certificato TLS e File CA TLS, poi riavvia baresip.</string>
+    <string name="registering_failed">Registrazione di \`%1$s\` non riuscita.</string>
+    <string name="verify">Richiesta di verifica</string>
+    <string name="verify_sas">Vuoi verificare il SAS &lt;%1$s&gt;?</string>
+    <string name="transfer_request">Richiesta di trasferimento</string>
+    <string name="transfer_request_query">Accetti di trasferire questa chiamata a \'%1$s\'?</string>
+    <string name="call_request">Richiesta di chiamata</string>
+    <string name="call_request_query">Accetti la richiesta di chiamare \'%1$s\'?</string>
+    <string name="redirect_notice">Reindirizzamento automatico a \'%1$s\'</string>
+    <string name="redirect_request">Richiesta di reindirizzamento</string>
+    <string name="redirect_request_query">Accetti il reindirizzamento della chiamata a \'%1$s\'?</string>
+    <string name="call_failed">Chiamata non riuscita</string>
+    <string name="call_closed">Chiamata terminata</string>
+    <string name="call_not_secure">Questa chiamata NON è sicura!</string>
+    <string name="peer_not_verified">Questa chiamata è SICURA, ma l\'interlocutore NON è verificato!</string>
+    <string name="call_is_secure">Questa chiamata è SICURA e l\'interlocutore è VERIFICATO!
+        Vuoi annullare la verifica dell\'interlocutore?</string>
+    <string name="unverify">Annulla verifica</string>
+    <string name="backed_up">Backup dei dati dell\'applicazione (registrazioni escluse) salvato nel file \'%1$s\'.
+        In Android 9 il file si trova nella cartella Download.</string>
+    <string name="backup_failed">Impossibile salvare il backup dei dati dell\'applicazione nel file \'%1$s\'. Controlla
+        App → baresip → Autorizzazioni → Archiviazione.</string>
+    <string name="restart_request">Richiesta di riavvio</string>
+    <string name="restored">Dati dell\'applicazione ripristinati. Bisogna riavviare baresip. Riavviare ora?</string>
+    <string name="restore_failed">Impossibile ripristinare i dati dell\'applicazione. Controlla che la password sia corretta e
+        che il file di backup provenga da questa applicazione. In Android 9 controlla anche
+        App → baresip → Autorizzazioni → Archiviazione e che il file \'%1$s\' esista nella cartella Download.</string>
+    <string name="restore_unzip_failed">Impossibile ripristinare i dati dell\'applicazione. Android 14 e successivi non
+        permettono di ripristinare i dati salvati prima di %1$s versione %2$s.</string>
+    <string name="no_notifications">Non puoi usare questa applicazione senza l\'autorizzazione \"Notifiche\".</string>
+    <string name="airplane_mode">La modalità aereo è ATTIVA. DISATTIVALA per usare l\'account mobile.</string>
+    <string name="mobile_service_not_available">Il servizio mobile non è disponibile.</string>
+    <string name="no_calls">baresip richiede l\'autorizzazione \"Microfono\" per le chiamate vocali.</string>
+    <string name="no_video_calls">Concedi l\'autorizzazione \"Fotocamera\" per fare o ricevere videochiamate.</string>
+    <string name="no_backup">Non puoi creare un backup senza l\'autorizzazione \"Archiviazione\".</string>
+    <string name="no_restore">Non puoi ripristinare un backup senza l\'autorizzazione \"Archiviazione\".</string>
+    <string name="no_android_contacts">Non puoi accedere ai contatti di Android senza l\'autorizzazione \"Contatti\".</string>
+    <string name="no_cameras">Nessuna videocamera supportata!</string>
+    <string name="no_network">Nessuna connessione di rete!</string>
+    <string name="no_aec">Cancellazione dell\'eco hardware non disponibile!</string>
+    <string name="audio_focus_denied">Focus audio negato!</string>
+    <string name="ussd_failed">Richiesta USSD non riuscita</string>
+    <string name="ussd_service_unavailable">Servizio USSD non disponibile</string>
+    <string name="ussd_unknown_error">Errore USSD sconosciuto</string>
+    <string name="permissions_rationale">Perché servono le autorizzazioni</string>
+    <string name="audio_permissions">baresip richiede l\'autorizzazione \"Microfono\" per le chiamate vocali, \"Dispositivi
+        nelle vicinanze\" per rilevare microfoni e altoparlanti Bluetooth e accedere alla rete locale, \"Notifiche\" per
+        inviare notifiche e, in Android 9, \"Archiviazione\" per backup e ripristino.</string>
+    <string name="audio_and_video_permissions">baresip+ richiede l\'autorizzazione \"Microfono\" per le chiamate vocali,
+        \"Fotocamera\" per le videochiamate, \"Dispositivi nelle vicinanze\" per rilevare microfoni e altoparlanti Bluetooth e
+        accedere alla rete locale, \"Notifiche\" per inviare notifiche e, in Android 9, \"Archiviazione\" per backup e
+        ripristino.</string>
+    <string name="call_recording_title">Registrazione chiamate</string>
+    <string name="call_recording_tip">Se attiva, le nuove chiamate in arrivo e in uscita vengono registrate. Le registrazioni
+        si possono ascoltare nella pagina Dettagli chiamata.</string>
+    <string name="microphone_title">Microfono</string>
+    <string name="microphone_tip">Se attivato durante la chiamata, il microfono viene silenziato.</string>
+    <string name="speakerphone_title">Vivavoce</string>
+    <string name="speakerphone_tip">Se attivo, l\'audio viene riprodotto dall\'altoparlante del dispositivo.</string>
+</resources>

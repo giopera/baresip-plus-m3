@@ -23,7 +23,7 @@
     <string name="m3_use_keypad">Mostra tastierino</string>
     <string name="m3_conference_call">Chiamata in conferenza</string>
     <string name="m3_mute">Muto</string>
-    <string name="m3_speaker">Altoparlante</string>
+    <string name="m3_speaker">Vivavoce</string>
     <string name="m3_hold">Attesa</string>
     <string name="m3_resume">Riprendi</string>
     <string name="m3_transfer">Trasferisci</string>
@@ -42,8 +42,6 @@
     <string name="m3_tap_to_swap">In attesa · tocca per passare</string>
     <string name="m3_secure">Sicurezza chiamata</string>
     <string name="m3_add_call">Aggiungi chiamata</string>
-    <!-- upstream has no Italian; this one upstream label shows on the home screen -->
-    <string name="contacts">Contatti</string>
     <string name="m3_search_contacts">Cerca contatti</string>
     <string name="m3_no_contacts">Nessun contatto</string>
     <string name="m3_no_contacts_hint">I contatti che aggiungi compaiono qui</string>

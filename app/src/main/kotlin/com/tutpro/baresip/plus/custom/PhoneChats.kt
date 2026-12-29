@@ -42,6 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,10 +64,31 @@ import com.tutpro.baresip.plus.BlockRule
 import com.tutpro.baresip.plus.Contact
 import com.tutpro.baresip.plus.MESSAGE_DOWN
 import com.tutpro.baresip.plus.MESSAGE_UP_FAIL
+import com.tutpro.baresip.plus.MESSAGE_UP_WAIT
 import com.tutpro.baresip.plus.Message
 import com.tutpro.baresip.plus.R
+import com.tutpro.baresip.plus.UserAgent
 import com.tutpro.baresip.plus.Utils
 import com.tutpro.baresip.plus.checkLockedAndToast
+import kotlinx.coroutines.delay
+
+/** SIP gives up on a message after 32 seconds without an answer. */
+private const val ANSWER_TIMEOUT = 40_000L
+
+/** The direction of [message], with a SIP message nobody answered as failed. Upstream only hears
+ *  about answers (BaresipService.messageResponse()): without one a message would wait forever. */
+@Composable
+internal fun messageState(message: Message): Int {
+    if (message.direction != MESSAGE_UP_WAIT || UserAgent.ofAor(message.aor)?.account?.isMobile == true)
+        return message.direction
+    fun left() = message.timeStamp + ANSWER_TIMEOUT - System.currentTimeMillis()
+    var timedOut by remember(message.timeStamp) { mutableStateOf(left() <= 0) }
+    LaunchedEffect(message.timeStamp) {
+        delay(left())
+        timedOut = true
+    }
+    return if (timedOut) MESSAGE_UP_FAIL else MESSAGE_UP_WAIT
+}
 
 /** One chat: its newest message, and whether any of its messages is unread. */
 private class ChatRow(val last: Message, val unread: Boolean)
@@ -187,7 +209,7 @@ private fun ChatListItem(
     val message = chat.last
     val peerUri = message.peerUri
     var menuOpen by remember { mutableStateOf(false) }
-    val failed = message.direction == MESSAGE_UP_FAIL
+    val failed = messageState(message) == MESSAGE_UP_FAIL
     val weight = if (chat.unread) FontWeight.Bold else null
 
     Box {

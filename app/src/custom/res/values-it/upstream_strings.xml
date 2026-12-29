@@ -71,87 +71,58 @@
     <string name="tel_uri_calls">TEL URI per le chiamate</string>
     <string name="tel_uri_messages">TEL URI per i messaggi</string>
     <string name="not_available">Non disponibile</string>
-    <string name="account_nickname_help">Nickname facoltativo che identifica questo account nell\'app baresip.</string>
+    <string name="account_nickname_help">Un nome breve per questo account, per esempio Casa o Lavoro, mostrato nell\'app al posto dell\'indirizzo. Lo vedi solo tu. Ogni account deve averne uno diverso.</string>
     <string name="nickname">Nickname</string>
     <string name="sim_manager">Gestione SIM</string>
     <string name="invalid_account_nickname">Nickname dell\'account non valido: \'%1$s\'</string>
     <string name="non_unique_account_nickname">Il nickname \'%1$s\' esiste già</string>
     <string name="display_name">Nome visualizzato</string>
-    <string name="display_name_help">Nome facoltativo usato nel From URI delle richieste in uscita.</string>
+    <string name="display_name_help">Il tuo nome come lo vede chi chiami o a cui scrivi, accanto al tuo indirizzo. Facoltativo. Alcuni operatori lo sostituiscono con il proprio.</string>
     <string name="invalid_display_name">Nome visualizzato non valido: \'%1$s\'</string>
     <string name="authentication_username">Nome utente di autenticazione</string>
-    <string name="authentication_username_help">Nome utente di autenticazione, se le richieste SIP devono essere
-        autenticate. Il valore predefinito è il nome utente dell\'account.</string>
+    <string name="authentication_username_help">Il nome utente per accedere al tuo operatore. Compilalo solo se è diverso da quello del tuo indirizzo SIP, che altrimenti viene usato.</string>
     <string name="invalid_authentication_username">Nome utente di autenticazione non valido: \'%1$s\'</string>
     <string name="authentication_password">Password di autenticazione</string>
-    <string name="authentication_password_help">Password di autenticazione, al massimo 64 caratteri. Se è indicato
-        il nome utente di autenticazione ma non la password, questa viene chiesta all\'avvio di baresip.</string>
+    <string name="authentication_password_help">La password SIP del tuo operatore, al massimo 64 caratteri. Può essere diversa da quella del suo sito web.\nSe compili Nome utente di autenticazione ma lasci vuoto questo campo, baresip chiede la password a ogni avvio.</string>
     <string name="invalid_authentication_password">Password di autenticazione non valida: \'%1$s\'</string>
     <string name="outbound_proxies">Proxy in uscita</string>
-    <string name="outbound_proxies_help">SIP URI di uno o due proxy da usare per inviare le richieste.
-        Se sono due, le richieste REGISTER vengono inviate a entrambi e le altre a quello che risponde.
-        Se non è indicato alcun proxy in uscita, le richieste vengono inviate in base alla ricerca dei record
-        DNS NAPTR/SRV/A dell\'host dell\'URI della richiesta. Il SIP URI ha la forma
-        sip:&lt;host&gt;[:&lt;porta&gt;][;transport=udp|tcp|tls|wss].
-        Se &lt;porta&gt; non è indicata ma il protocollo di trasporto sì, &lt;porta&gt; è 5060 (udp, tcp), 5061 (tls)
-        o 443 (wss). Se &lt;host&gt; è un indirizzo IPv6, va scritto tra parentesi quadre [].
-\nEsempi:
-\n • sip:example.com;transport=tls
-\n • sip:[2001:67c:223:777::10];transport=tcp
-\n • sip:192.168.43.50:4430;transport=wss
-    </string>
+    <string name="outbound_proxies_help">Server attraverso cui passano tutte le richieste di questo account. Compilali solo se l\'operatore ti ha indicato un proxy; altrimenti baresip trova il server con i record DNS del dominio.\nSe sono due, baresip si registra su entrambi e invia chiamate e messaggi attraverso quello che risponde.\n\nForma: sip:host[:porta][;transport=udp|tcp|tls|wss]. Un indirizzo IPv6 va tra parentesi quadre. Senza porta si usa 5060 (udp, tcp), 5061 (tls) o 443 (wss).\n\nEsempi:\n • sip:example.com;transport=tls\n • sip:[2001:67c:223:777::10];transport=tcp\n • sip:192.168.43.50:4430;transport=wss</string>
     <string name="sip_uri_of_proxy_server">SIP URI del server proxy</string>
     <string name="sip_uri_of_another_proxy_server">SIP URI di un altro server proxy</string>
     <string name="invalid_proxy_server_uri">URI del server proxy non valido: \'%1$s\'</string>
     <string name="register">Registrazione SIP</string>
-    <string name="register_help">Se selezionata, la registrazione è attiva e le richieste REGISTER vengono inviate
-        a ogni intervallo di registrazione.</string>
+    <string name="register_help">Se attiva, baresip comunica all\'operatore dove raggiungere questo telefono. Serve per ricevere chiamate e messaggi con questo account. Disattivala per non riceverne più; puoi comunque provare a chiamare.</string>
     <string name="reg_int">Intervallo di registrazione</string>
-    <string name="reg_int_help">Indica ogni quanti secondi baresip invia le richieste REGISTER.
-        Sono validi i valori da 60 a 3600.</string>
+    <string name="reg_int_help">Ogni quanti secondi baresip rinnova la registrazione, da 60 a 3600. Il valore predefinito è 900 (15 minuti). Diminuiscilo se dopo un po\' non ricevi più chiamate; consuma più batteria.</string>
     <string name="invalid_reg_int">Intervallo di registrazione non valido: \'%1$s\'</string>
     <string name="check_origin">Controlla origine</string>
-    <string name="check_origin_help">Se selezionata, le richieste in entrata sono accettate solo dagli indirizzi IP
-        a cui sono state inviate le richieste di registrazione.</string>
+    <string name="check_origin_help">Se attivo, baresip accetta chiamate e messaggi per questo account solo dai server su cui è registrato. Così ferma gli estranei che cercano su internet telefoni da far squillare. Consigliato.\nDisattivalo se altri devono raggiungerti direttamente, senza operatore, o se l\'operatore invia le chiamate da altri server.</string>
     <string name="media_nat">Attraversamento NAT</string>
-    <string name="media_nat_help">Seleziona il protocollo di attraversamento NAT per audio e video, se serve.
-        Le scelte possibili sono STUN (Session Traversal Utilities for NAT, RFC 5389) e ICE (Interactive
-        Connectivity Establishment, RFC 5245).</string>
+    <string name="media_nat_help">Aiuta audio e video ad attraversare router e firewall. Provalo se le chiamate si collegano ma uno dei due non sente nulla. Con -- è disattivato, e la maggior parte degli operatori non ne ha bisogno.\n\n • STUN: scopre il tuo indirizzo pubblico con l\'aiuto di un server.\n • TURN: fa passare audio e video da un server, e funziona anche nelle reti più restrittive. Serve un server TURN tuo o dell\'operatore.\n • ICE: prova più strade e sceglie una che funziona. Deve supportarlo anche l\'altra parte.</string>
     <string name="stun_server">Server STUN/TURN</string>
-    <string name="stun_server_help">URI di un server STUN/TURN nella forma schema:host[:porta][;transport=udp|tcp],
-        dove schema è \'stun\', \'stuns\', \'turn\' o \'turns\'. Il server STUN predefinito per i protocolli STUN e ICE è
-        \'stun:stun.l.google.com:19302\', il server STUN pubblico di Google. Non c\'è un server TURN predefinito.</string>
+    <string name="stun_server_help">Il server usato da Attraversamento NAT. Se lo lasci vuoto con STUN o ICE, si usa quello pubblico di Google: stun:stun.l.google.com:19302. Per TURN non c\'è un valore predefinito e devi indicarne uno.\n\nForma: schema:host[:porta][?transport=udp|tcp], dove schema è stun, stuns, turn o turns.</string>
     <string name="invalid_stun_server">URI del server STUN/TURN non valido: \'%1$s\'</string>
     <string name="stun_username">Nome utente STUN/TURN</string>
-    <string name="stun_username_help">Nome utente, se richiesto dal server STUN/TURN</string>
+    <string name="stun_username_help">Nome utente per il server indicato sopra, se lo richiede. I server TURN di solito lo richiedono, i server STUN pubblici no.</string>
     <string name="invalid_stun_username">Nome utente non valido: \'%1$s\'</string>
     <string name="stun_password">Password STUN/TURN</string>
-    <string name="stun_password_help">Password, se richiesta dal server STUN/TURN</string>
+    <string name="stun_password_help">Password abbinata al nome utente STUN/TURN, se il server la richiede.</string>
     <string name="invalid_stun_password">Password non valida: \'%1$s\'</string>
     <string name="media_encryption">Crittografia multimediale</string>
-    <string name="media_encryption_help">Seleziona il protocollo di crittografia per il trasporto di audio e video, se serve.
-\n • ZRTP (consigliato): dopo l\'inizio della chiamata si tenta di negoziare la crittografia end-to-end ZRTP.
-\n • DTLS-SRTPF: nelle chiamate in uscita viene offerto UDP/TLS/RTP/SAVPF; in quelle in arrivo vengono usati
-            RTP/SAVP, RTP/SAVPF, UDP/TLS/RTP/SAVP o UDP/TLS/RTP/SAVPF, se offerti.
-\n • SRTP-MANDF: RTP/SAVPF viene offerto nelle chiamate in uscita ed è obbligatorio in quelle in arrivo.
-\n • SRTP-MAND: RTP/SAVP viene offerto nelle chiamate in uscita ed è obbligatorio in quelle in arrivo.
-\n • SRTP: nelle chiamate in uscita viene offerto RTP/AVP; in quelle in arrivo vengono usati RTP/SAVP o
-            RTP/SAVPF, se offerti.
-    </string>
+    <string name="media_encryption_help">Come vengono cifrati l\'audio e il video delle chiamate. Con -- non lo sono.\n\n • ZRTP (consigliato): cifra da telefono a telefono, così nemmeno l\'operatore può ascoltare. Viene negoziato a chiamata iniziata; se l\'altra parte non lo supporta, la chiamata prosegue senza crittografia. Se baresip ti chiede di verificare un codice (SAS), leggetevelo a vicenda: se è uguale, nessuno sta ascoltando.\n • DTLS-SRTPF: quando chiami, propone la crittografia (UDP/TLS/RTP/SAVPF). Quando ti chiamano, usa il tipo proposto.\n • SRTP-MAND: richiede la crittografia (RTP/SAVP). Le chiamate con chi non la supporta non riescono.\n • SRTP: quando chiami, non propone la crittografia (RTP/AVP). Quando ti chiamano, la usa se viene proposta.\n\nCon SRTP e SRTP-MAND le chiavi viaggiano nei messaggi SIP: per proteggerle usa il protocollo di trasporto tls o wss.</string>
     <string name="rtcp_mux">Multiplexing RTCP</string>
-    <string name="rtcp_mux_help">Se selezionata, i pacchetti RTP e RTCP condividono un\'unica porta (RFC 5761).</string>
+    <string name="rtcp_mux_help">Se attivo, l\'audio o il video e i relativi dati di controllo usano una sola porta di rete invece di due (RFC 5761), il che può aiutare con router e firewall. Lascialo disattivato, a meno che l\'operatore non lo richieda.</string>
     <string name="rel_100">Risposte provvisorie affidabili</string>
-    <string name="rel_100_help">Se selezionata, viene indicato il supporto delle risposte provvisorie affidabili (RFC 3262).</string>
+    <string name="rel_100_help">Se attivo, baresip può confermare i messaggi che arrivano prima della risposta, per esempio \"sta squillando\" (100rel, RFC 3262). Alcuni operatori lo richiedono, per esempio per gli annunci prima della risposta. Altrimenti lascialo disattivato.</string>
     <string name="dtmf_mode">Modalità DTMF</string>
-    <string name="dtmf_mode_help">Seleziona come vengono inviati i toni DTMF 0–9, #, * e A-D.</string>
+    <string name="dtmf_mode_help">Come vengono inviati i tasti che premi durante una chiamata, per esempio a un menu telefonico (\"premi 1 per…\"). Se il menu non reagisce, prova un\'altra scelta.\n\n • Eventi RTP in banda: insieme all\'audio. È il modo più comune.\n • Richieste SIP INFO: in messaggi SIP separati.\n • RTP in banda o SIP INFO: insieme all\'audio se l\'altra parte lo supporta, altrimenti in messaggi SIP.</string>
     <string name="dtmf_inband">Eventi RTP in banda</string>
     <string name="dtmf_info">Richieste SIP INFO</string>
     <string name="dtmf_auto">RTP in banda o SIP INFO</string>
     <string name="answer_mode">Modalità di risposta</string>
-    <string name="answer_mode_help">Seleziona come si risponde alle chiamate in arrivo.</string>
+    <string name="answer_mode_help">Manuale: il telefono squilla e decidi tu.\nAutomatica: baresip risponde da solo dopo circa 2 secondi a ogni chiamata in arrivo su questo account. Chi chiama può quindi sentirti: usala con attenzione, per esempio per un citofono.</string>
     <string name="redirect_mode">Modalità di reindirizzamento</string>
-    <string name="redirect_mode_help">Seleziona se le richieste di reindirizzamento delle chiamate vengono seguite
-        automaticamente o se viene chiesta conferma.</string>
+    <string name="redirect_mode_help">Che cosa succede quando chi chiami ha deviato le chiamate e il server chiede al tuo telefono di chiamare un altro indirizzo.\n\nManuale: baresip ti chiede prima conferma.\nAutomatica: baresip chiama subito il nuovo indirizzo. Potrebbe essere un numero più costoso.</string>
     <string name="manual">Manuale</string>
     <string name="auto">Automatica</string>
     <string name="block_unknown">Blocca sconosciuti</string>
@@ -159,38 +130,26 @@
     <string name="block_hidden">Blocca numeri nascosti</string>
     <string name="block_hidden_help">Blocca chiamate e messaggi di chi nasconde la propria identità.</string>
     <string name="voicemail_uri">URI della segreteria</string>
-    <string name="voicemain_uri_help">SIP URI per ascoltare i messaggi in segreteria. Se è vuoto, non vengono richiesti
-        gli avvisi di nuovi messaggi (Message Waiting Indications).</string>
-    <string name="voicemain_tel_uri_help">TEL URI per ascoltare i messaggi in segreteria.</string>
+    <string name="voicemain_uri_help">L\'indirizzo o il numero da chiamare per ascoltare la segreteria, come indicato dall\'operatore. Compilalo per avere il pulsante Segreteria nella barra della schermata principale, con il numero di nuovi messaggi se l\'operatore lo comunica. Lascialo vuoto se non hai una segreteria.</string>
+    <string name="voicemain_tel_uri_help">Il numero da chiamare per ascoltare la segreteria. Compilalo per avere il pulsante Segreteria nella barra della schermata principale.</string>
     <string name="country_code">Prefisso internazionale</string>
-    <string name="country_code_help">Prefisso internazionale E.164 di questo account. Se la parte utente dell\'URI
-        dell\'interlocutore di una chiamata o di un messaggio contiene un numero di telefono che non inizia con \'+\' e
-        il contatto non viene trovato, la ricerca viene ripetuta anteponendo questo prefisso al numero. Se il numero
-        inizia con un solo \'0\', lo zero viene prima tolto.</string>
+    <string name="country_code_help">Il prefisso del tuo paese con il segno più, per esempio +39. Serve a trovare il contatto quando una chiamata o un messaggio arriva da un numero senza prefisso: 3331234567 viene cercato anche come +393331234567.\nUno 0 all\'inizio del numero viene prima tolto. I numeri fissi italiani però lo conservano, quindi i contatti salvati come +39 0… potrebbero non essere riconosciuti.</string>
     <string name="invalid_country_code">Prefisso internazionale non valido: \'%1$s\'</string>
     <string name="telephony_provider">Operatore telefonico</string>
-    <string name="telephony_provider_help">Parte host del SIP URI usata per chiamare numeri di telefono.
-        Il valore predefinito è il dominio dell\'account. Se è vuoto, questo account non può chiamare numeri di telefono.</string>
+    <string name="telephony_provider_help">Il dominio con cui questo account chiama i normali numeri di telefono. Il valore predefinito è il dominio dell\'account. Cambialo solo se il tuo operatore ne usa un altro. Se lo lasci vuoto, questo account può chiamare solo indirizzi SIP.</string>
     <string name="numeric_keypad">Tastierino numerico</string>
-    <string name="numeric_keypad_help">Se selezionata, viene mostrato il tastierino numerico quando si tocca il campo
-        \"Chiamata a …\".</string>
+    <string name="numeric_keypad_help">Non ha effetto in baresip+ M3: la scheda Tastierino mostra sempre i tasti numerici, e un pulsante lì passa alla tastiera completa.</string>
     <string name="conference_calls">Chiamate in conferenza</string>
-    <string name="conference_calls_help">Se selezionata, l\'icona della chiamata in conferenza è mostrata nella schermata principale.</string>
+    <string name="conference_calls_help">Se attivo, la scheda Tastierino ha un pulsante che avvia una conferenza: chiami una persona e poi ne aggiungi altre alla stessa chiamata.</string>
     <string name="invalid_sip_uri_hostpart">Parte host del SIP URI non valida: \'%1$s\'</string>
     <string name="default_account">Account predefinito</string>
-    <string name="default_account_help">Se selezionata, questo account è quello scelto all\'avvio di baresip.</string>
+    <string name="default_account_help">Se attivo, questo è l\'account selezionato all\'avvio di baresip. Puoi sempre passare a un altro. Se lo attivi qui, sostituisce il precedente account predefinito.</string>
     <string name="custom_parameters">Parametri personalizzati</string>
-    <string name="custom_parameters_help">Elenco di parametri personalizzati dell\'account, separati da punto e virgola</string>
+    <string name="custom_parameters_help">Per esperti: altri parametri dell\'account di baresip che non hanno un\'impostazione propria, scritti come nome=valore e separati da punto e virgola. Vengono usati dal successivo avvio di baresip. Un valore sbagliato può impedire all\'account di funzionare: lascialo vuoto se non sai che ti serve.</string>
     <!-- Accounts -->
     <string name="accounts">Account</string>
     <string name="new_account">SIP URI del nuovo account</string>
-    <string name="accounts_help">SIP URI del nuovo account nella forma &lt;utente&gt;@&lt;dominio&gt;[:&lt;porta&gt;][;transport=udp|tcp|tls|wss].
-        Se &lt;porta&gt; è indicata ma il protocollo di trasporto no, il protocollo è udp.
-        Se &lt;porta&gt; non è indicata ma il protocollo di trasporto sì, &lt;porta&gt; è 5060 (udp, tcp), 5061 (tls)
-        o 443 (wss). Se non è indicato nessuno dei due e non c\'è un proxy in uscita, il server di registrazione
-        dell\'account viene determinato solo dalle informazioni DNS del dominio.
-        \nEsempio: utente@example.com
-    </string>
+    <string name="accounts_help">L\'indirizzo SIP che ti ha dato il tuo operatore, per esempio utente@example.com.\n\nSe l\'operatore lo richiede, aggiungi una porta e un protocollo di trasporto (udp, tcp, tls o wss): utente@example.com:5061;transport=tls\nSe indichi solo la porta, si usa udp. Se non indichi nessuno dei due, baresip trova il server con i record DNS del dominio.</string>
     <string name="invalid_aor">utente@dominio[:porta][;transport=udp|tcp|tls|wss] non valido: \'%1$s\'</string>
     <string name="account_exists">L\'account \'%1$s\' esiste già.</string>
     <string name="account_allocation_failure">Impossibile creare il nuovo account.</string>
@@ -273,117 +232,92 @@
     <!-- Settings -->
     <string name="configuration">Impostazioni</string>
     <string name="start_automatically">Avvio automatico</string>
-    <string name="start_automatically_help">Se selezionata, baresip si avvia automaticamente dopo l\'accensione del
-        dispositivo o l\'installazione di una nuova versione. L\'avvio attende che il dispositivo venga sbloccato.</string>
+    <string name="start_automatically_help">Se attivo, baresip si avvia da solo dopo il riavvio del telefono o l\'aggiornamento dell\'app, così ricevi le chiamate senza doverla prima aprire. Si avvia dopo che hai sbloccato il telefono.\nAndroid richiede per questo l\'autorizzazione \"Mostra sopra altre app\".</string>
     <string name="appear_on_top_permission">L\'avvio automatico richiede l\'autorizzazione Mostra sopra altre app.</string>
     <string name="battery_optimizations">Ottimizzazione della batteria</string>
-    <string name="battery_optimizations_help">Disattiva l\'ottimizzazione della batteria per ridurre la probabilità che
-        Android limiti l\'accesso di baresip alla rete o metta baresip in standby.</string>
+    <string name="battery_optimizations_help">Se attiva, Android può sospendere baresip per risparmiare batteria: chiamate e messaggi possono allora arrivare in ritardo o non arrivare.\nDisattivala per riceverli in modo affidabile. baresip userà un po\' più di batteria.</string>
     <string name="default_phone_app">App telefono predefinita</string>
     <string name="dialer_role_not_available">Il ruolo di app telefono predefinita non è disponibile</string>
-    <string name="default_phone_app_help">Se selezionata, baresip è l\'app telefono predefinita.</string>
+    <string name="default_phone_app_help">Se attiva, baresip sostituisce l\'app Telefono del dispositivo: fa e riceve anche le normali chiamate della SIM. Se disattivata, di quelle si occupa l\'altra app. Le chiamate con gli account SIP funzionano in entrambi i casi.</string>
     <string name="default_messaging_app">App di messaggistica predefinita</string>
-    <string name="default_messaging_app_help">Se selezionata, baresip è l\'app predefinita per SMS e MMS.</string>
+    <string name="default_messaging_app_help">Se attiva, baresip sostituisce l\'app Messaggi del dispositivo: invia e riceve gli SMS e gli MMS della SIM. Se disattivata, di quelli si occupa l\'altra app. I messaggi con gli account SIP funzionano in entrambi i casi.</string>
     <string name="max_mms_images_size">Dimensione massima immagini MMS</string>
-    <string name="max_mms_images_size_help">Dimensione totale massima delle immagini compresse di un MMS</string>
+    <string name="max_mms_images_size_help">Lo spazio massimo occupato da tutte le immagini di un MMS insieme. baresip le riduce per farle rientrare. Se è maggiore si vedono meglio, ma se l\'operatore mobile rifiuta i tuoi MMS scegli una dimensione minore.</string>
     <string name="messaging_role_not_available">Il ruolo di app di messaggistica predefinita non è disponibile</string>
     <string name="enable_default_messaging">Attiva App di messaggistica predefinita nelle Impostazioni</string>
     <string name="enable_default_phone">Attiva App telefono predefinita nelle Impostazioni</string>
     <string name="listen_address">Indirizzo di ascolto</string>
-    <string name="listen_address_help">Indirizzo IP e porta, nella forma \'indirizzo:porta\', su cui baresip attende le
-        richieste SIP in entrata. Un indirizzo IPv6 va scritto tra parentesi quadre []. Con l\'indirizzo IPv4 0.0.0.0 o
-        IPv6 [::] baresip ascolta su tutti gli indirizzi disponibili. Se è vuoto (valore predefinito), baresip ascolta
-        su una porta qualsiasi di tutti gli indirizzi disponibili.</string>
+    <string name="listen_address_help">Indirizzo e porta di questo telefono su cui baresip attende le chiamate, nella forma indirizzo:porta. Lascialo vuoto, a meno che la rete o l\'operatore non richiedano una porta fissa: baresip usa allora una porta libera qualsiasi su tutti gli indirizzi.\n\nEsempi:\n • 0.0.0.0:5060 (tutti gli indirizzi IPv4)\n • [::]:5060 (tutti gli indirizzi IPv6, sempre tra parentesi quadre)</string>
     <string name="invalid_listen_address">Indirizzo di ascolto non valido</string>
     <string name="address_family">Famiglia di indirizzi</string>
-    <string name="address_family_help">Sceglie quali indirizzi IP usa baresip. Se scegli IPv4 o IPv6, baresip usa solo
-        indirizzi di quel tipo. Se non scegli nessuno dei due, usa sia IPv4 sia IPv6.</string>
+    <string name="address_family_help">Il tipo di indirizzo internet usato da baresip. Se non scegli nulla usa sia IPv4 sia IPv6, che va bene per quasi tutte le reti. Scegline uno solo se con l\'altro le chiamate o la registrazione non funzionano.</string>
     <string name="transport_protocols">Protocolli di trasporto</string>
-    <string name="transport_protocols_help">Elenco, separato da virgole, dei protocolli di trasporto per richieste e
-        risposte SIP. Se è vuoto, vale \'udp,tcp,tls,ws,wss\', cioè tutti i protocolli supportati. Indica solo quelli
-        che ti servono. L\'uso di UDP è sconsigliato, anche per motivi di sicurezza.</string>
+    <string name="transport_protocols_help">I modi in cui baresip può collegarsi ai server SIP, in un elenco separato da virgole. Lascialo vuoto per permetterli tutti: udp,tcp,tls,ws,wss.\n\n • tls e wss cifrano la connessione con il server.\n • udp, tcp e ws non la cifrano. È meglio evitare udp, anche per motivi di sicurezza.\n\nRiguarda l\'avvio delle chiamate e i messaggi. L\'audio e il video si cifrano con Crittografia multimediale nell\'account.</string>
     <string name="invalid_transport_protocols">Elenco dei protocolli di trasporto non valido</string>
     <string name="dns_servers">Server DNS</string>
-    <string name="dns_servers_help">Elenco, separato da virgole, degli indirizzi dei server DNS. Se è vuoto, gli indirizzi
-        vengono ottenuti dal sistema. Ogni indirizzo ha la forma \'ip:porta\' o \'ip\'. Se la porta manca, è 53. Se ip è un
-        indirizzo IPv6 ed è indicata anche la porta, ip va scritto tra parentesi quadre []. Per esempio,
-        \'8.8.8.8:53,[2001:4860:4860::8888]:53\' indica gli indirizzi IPv4 e IPv6 dei server DNS pubblici di Google.</string>
+    <string name="dns_servers_help">Server a cui baresip chiede l\'indirizzo del tuo operatore, in un elenco separato da virgole. Lascialo vuoto per usare quelli della rete in uso.\n\nScrivi ciascuno come ip o ip:porta (se manca, la porta è 53). Con la porta, un indirizzo IPv6 va tra parentesi quadre.\nEsempio, i server pubblici di Google: 8.8.8.8:53,[2001:4860:4860::8888]:53</string>
     <string name="invalid_dns_servers">Server DNS non validi</string>
     <string name="failed_to_set_dns_servers">Impossibile impostare i server DNS</string>
     <string name="tls_certificate_file">File del certificato TLS</string>
-    <string name="tls_certificate_file_help">Se selezionata, è stato o verrà caricato un file con il certificato TLS e la
-        chiave privata di questa istanza di baresip. In Android 9 viene caricato il file \'cert.pem\' dalla cartella
-        Download. Per sicurezza, elimina il file dopo il caricamento.</string>
+    <string name="tls_certificate_file_help">Un certificato che identifica questo telefono nelle connessioni cifrate (TLS). Serve solo se te lo ha fornito il tuo operatore.\n\nAttivalo per caricare un file PEM che contiene il certificato e la sua chiave privata. Disattivalo per rimuoverlo da baresip. In Android 9 il file deve chiamarsi cert.pem e trovarsi nella cartella Download.\n\nDopo il caricamento elimina il file originale: chi ha la chiave privata può farsi passare per te.</string>
     <string name="verify_server">Verifica certificati dei server</string>
-    <string name="verify_server_help">Se selezionata, baresip verifica i certificati TLS degli User Agent SIP e dei server
-        proxy SIP quando viene usato il trasporto TLS.</string>
+    <string name="verify_server_help">Se attivo, nelle connessioni cifrate (TLS) baresip controlla che il server sia davvero quello che dice di essere e lo rifiuta se il certificato non è valido. Consigliato.\nSenza questo controllo la connessione resta cifrata, ma un impostore passerebbe inosservato. Se il tuo server usa un certificato proprio, carica la sua autorità con File CA TLS invece di disattivarlo.</string>
     <string name="tls_ca_file">File CA TLS</string>
-    <string name="tls_ca_file_help">Se selezionata, è stato o verrà caricato un file con i certificati TLS delle autorità di
-        certificazione non incluse in Android. In Android 9 viene caricato il file \'ca_certs.crt\' dalla cartella
-        Download.</string>
+    <string name="tls_ca_file_help">Altre autorità di certificazione di cui fidarsi, oltre a quelle di Android. Serve quando il certificato del server è stato emesso da un\'autorità privata, per esempio della tua azienda o tua.\n\nAttivalo per caricare un file con i loro certificati in formato PEM. Disattivalo per rimuoverli. In Android 9 il file deve chiamarsi ca_certs.crt e trovarsi nella cartella Download.</string>
     <string name="no_read_permission">Manca l\'autorizzazione a leggere la memoria esterna</string>
     <string name="unique_contact_uri">Contact URI univoco</string>
-    <string name="unique_contact_uri_help">Se selezionata, il Contact URI è sicuramente univoco. È necessario se più account
-        hanno la stessa parte utente del SIP URI, e protegge anche meglio gli account dagli attacchi. Disattivala se il
-        tuo operatore richiede che la parte utente del Contact URI sia uguale a quella del SIP URI.</string>
+    <string name="unique_contact_uri_help">Se attivo, baresip aggiunge caratteri casuali all\'indirizzo che comunica all\'operatore per raggiungere questo telefono. Così distingue gli account con lo stesso nome utente e rende più difficile agli estranei chiamarti direttamente.\nDisattivalo solo se il tuo operatore vuole lì il semplice nome utente.</string>
     <string name="audio_settings">Impostazioni audio</string>
     <string name="speaker_phone">Vivavoce</string>
-    <string name="speaker_phone_help">Se selezionata, il vivavoce si attiva automaticamente all\'inizio della chiamata.</string>
+    <string name="speaker_phone_help">Se attivo, ogni chiamata inizia con il vivavoce. Puoi comunque cambiare durante la chiamata.</string>
     <string name="audio_modules_title">Moduli audio</string>
-    <string name="audio_modules_help">Gli account possono usare i codec audio dei moduli selezionati.</string>
+    <string name="audio_modules_help">I codec trasformano il suono in dati per la chiamata; le due parti devono averne uno in comune. Quelli attivi qui possono essere usati dai tuoi account. Ogni account li sceglie, e ne decide l\'ordine, in Codec audio.\nSe ne disattivi uno, viene tolto anche dagli account. Se lo riattivi, sceglilo di nuovo lì.</string>
     <string name="failed_to_load_module">Impossibile caricare il modulo.</string>
     <string name="microphone_gain">Guadagno del microfono</string>
-    <string name="microphone_gain_help">Moltiplica il volume del microfono per questo numero decimale. Il valore minimo è 1.0
-        (predefinito), che disattiva il guadagno. Valori più alti possono peggiorare la qualità dell\'audio.</string>
+    <string name="microphone_gain_help">Fa sentire più forte la tua voce all\'altra persona. 1.0 (il valore predefinito) non cambia nulla, 2.0 la raddoppia. Aumentalo poco alla volta e solo se ti sentono troppo piano: i valori alti distorcono il suono e amplificano anche i rumori.</string>
     <string name="invalid_microphone_gain">Valore del guadagno del microfono non valido</string>
     <string name="opus_bit_rate">Bit rate di Opus</string>
-    <string name="opus_bit_rate_help">Bit rate medio massimo del flusso audio Opus. Sono validi i valori da 6000 a 510000.
-        Il valore predefinito è 28000.</string>
+    <string name="opus_bit_rate_help">La quantità massima di dati che il codec Opus usa in media per la tua voce, in bit al secondo: da 6000 a 510000. Il valore predefinito, 28000, va bene per il parlato. Abbassalo con connessioni molto lente; valori più alti servono soprattutto per la musica.</string>
     <string name="opus_packet_loss">Perdita di pacchetti Opus prevista</string>
-    <string name="opus_packet_loss_help">Percentuale prevista di pacchetti persi nel flusso audio Opus, da 0 a 100. Il valore
-        predefinito è 1. Il valore 0 disattiva anche la correzione degli errori di Opus (FEC).</string>
+    <string name="opus_packet_loss_help">Quanta parte del suono prevedi che si perda per strada, in percentuale (da 0 a 100, predefinito 1). Aumentala se chi ti ascolta sente dei vuoti: Opus invia allora dati in più per colmarli, con una qualità un po\' minore. 0 disattiva questa correzione (FEC).</string>
     <string name="invalid_opus_bitrate">Bit rate di Opus non valido</string>
     <string name="invalid_opus_packet_loss">Percentuale di perdita di pacchetti Opus non valida</string>
     <string name="audio_delay">Ritardo audio</string>
-    <string name="audio_delay_help">Tempo (in millisecondi) di attesa dell\'audio della persona chiamata all\'inizio della
-        chiamata. Aumentalo se non senti le sue prime parole.</string>
+    <string name="audio_delay_help">Quanto aspetta baresip, dopo che premi Chiama, perché il telefono prepari l\'audio prima di avviare la chiamata. In millisecondi, da 100 a 3000.\nAumentalo se perdi le prime parole di chi chiami. Diminuiscilo perché le chiamate partano prima.</string>
     <string name="invalid_audio_delay">Ritardo audio non valido: \'%1$s\'. Sono validi i valori da 100 a 3000.</string>
     <string name="default_call_volume">Volume di chiamata predefinito</string>
-    <string name="default_call_volume_help">Se impostato, volume predefinito dell\'audio delle chiamate, da 1 a 10.</string>
+    <string name="default_call_volume_help">Il volume con cui inizia ogni chiamata, da 1 (minimo) a 10 (massimo). Dopo la chiamata torna il volume di prima. Con -- le chiamate usano il volume che il telefono ha in quel momento.</string>
     <string name="tone_country">Paese dei toni</string>
-    <string name="tone_country_help">Paese dei toni di chiamata, di avviso e di occupato</string>
+    <string name="tone_country_help">Il paese di cui senti i toni quando l\'altro telefono squilla, quando è occupato e quando arriva un\'altra chiamata. Cambia solo il suono.</string>
     <string name="ilbc_mode">Modalità iLBC</string>
-    <string name="ilbc_mode_help">Seleziona la durata predefinita dei frame iLBC. 30 ms offre una qualità migliore a basso
-        bit rate, 20 ms una latenza minore.</string>
+    <string name="ilbc_mode_help">Quanto suono, in millisecondi, il codec iLBC mette in ogni pacchetto. 20 ha meno ritardo, 30 usa meno dati. Conta solo per le chiamate che usano iLBC.</string>
     <string name="dark_theme">Tema scuro</string>
-    <string name="dark_theme_help">Usa sempre il tema scuro</string>
+    <string name="dark_theme_help">Se attivo, baresip è sempre scuro. Se disattivato, segue il tema chiaro o scuro di Android.</string>
     <string name="dynamic_colors">Colori dinamici</string>
-    <string name="dynamic_colors_help">Usa i colori dinamici, se attivi nelle Impostazioni di Android</string>
+    <string name="dynamic_colors_help">Se attivi, baresip prende i colori da Android, che di solito li ricava dallo sfondo. Se disattivati, usa i propri colori.</string>
     <string name="colorblind">Daltonismo</string>
-    <string name="colorblind_help">Usa icone dello stato di registrazione adatte a chi è daltonico</string>
+    <string name="colorblind_help">Se attivo, lo stato degli account è mostrato con simboli che si distinguono anche senza vedere il rosso e il verde.</string>
     <string name="proximity_sensing">Sensore di prossimità</string>
-    <string name="proximity_sensing_help">Se selezionata, il sensore di prossimità è attivo durante le chiamate.</string>
+    <string name="proximity_sensing_help">Se attivo, lo schermo si spegne mentre tieni il telefono all\'orecchio, così la guancia non preme nulla. Con il vivavoce e nelle videochiamate lo schermo resta acceso.</string>
     <string name="video_size">Dimensione dei fotogrammi video</string>
-    <string name="video_size_help">Dimensione dei fotogrammi video inviati (larghezza x altezza)</string>
+    <string name="video_size_help">Dimensione in pixel del video che invii (larghezza x altezza). Se è maggiore l\'immagine è più nitida, ma usa più dati e batteria. Scegline una minore se l\'altra persona vede il tuo video a scatti. Non cambia il video che ricevi.</string>
     <string name="video_fps">Fotogrammi video al secondo</string>
-    <string name="video_fps_help">Frequenza dei fotogrammi proposta durante la negoziazione SDP. Sono validi i valori da 10
-        a 30.</string>
+    <string name="video_fps_help">Quante immagini al secondo ha il tuo video, da 10 a 30. Il valore predefinito è 15. Con un valore più alto il movimento è più fluido, ma usa più dati e batteria.</string>
     <string name="invalid_fps">Fotogrammi al secondo non validi: \'%1$d\'</string>
     <string name="ringtone">Suoneria</string>
     <string name="select_ringtone">Seleziona suoneria</string>
     <string name="user_agent">User Agent</string>
-    <string name="user_agent_help">Valore personalizzato del campo User-Agent nelle richieste e risposte SIP</string>
+    <string name="user_agent_help">Il nome dell\'app che baresip comunica ai server e a chi chiami. Lascialo vuoto per usare quello normale. Cambialo solo se il tuo operatore accetta soltanto certe app.</string>
     <string name="invalid_user_agent">Valore del campo User-Agent non valido</string>
     <string name="contacts_help">Sceglie se usare i contatti di baresip, quelli di Android o entrambi. Se usi entrambi e un
         contatto con lo stesso nome esiste in tutti e due, viene scelto quello di baresip.</string>
     <string name="both">Entrambi</string>
     <string name="debug">Debug</string>
-    <string name="debug_help">Se selezionata, invia a Logcat i messaggi di log di livello debug e info.</string>
+    <string name="debug_help">Scrive messaggi dettagliati nel log di Android (Logcat), per trovare la causa di un problema. Si leggono da un computer con adb o con un\'app per i log. Nell\'uso normale lascialo disattivato.</string>
     <string name="sip_trace">Traccia SIP</string>
-    <string name="sip_trace_help">Se selezionata insieme a Debug, i messaggi di Logcat includono anche la traccia delle
-        richieste e risposte SIP. Viene disattivata automaticamente all\'avvio di baresip.</string>
+    <string name="sip_trace_help">Registra nel log anche ogni messaggio SIP scambiato con i server. Si disattiva da sola al successivo avvio di baresip.\nIl log contiene allora gli indirizzi e i numeri che chiami e il testo dei messaggi: controllalo prima di condividerlo.</string>
     <string name="reset_config">Ripristina impostazioni predefinite</string>
-    <string name="reset_config_help">Se selezionata, le impostazioni tornano ai valori predefiniti.</string>
+    <string name="reset_config_help">Riporta queste impostazioni e quelle audio ai valori originali e riavvia baresip. Account, contatti, messaggi e cronologia delle chiamate restano. baresip ti chiede prima conferma.</string>
     <string name="reset_config_alert">Vuoi davvero riportare le impostazioni ai valori predefiniti?</string>
     <string name="reset">Ripristina</string>
     <string name="read_cert_error">Impossibile leggere il file \'cert.pem\'.</string>

@@ -95,4 +95,5 @@
     <string name="m3_move_down">Move down</string>
     <string name="m3_language">Language</string>
     <string name="m3_language_system">System default</string>
+    <string name="m3_help">Help</string>
 </resources>

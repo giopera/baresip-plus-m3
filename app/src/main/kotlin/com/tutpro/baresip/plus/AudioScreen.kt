@@ -39,6 +39,7 @@ import androidx.compose.material3.Scaffold
 import com.tutpro.baresip.plus.custom.look.Switch  // baresip+ M3
 import com.tutpro.baresip.plus.custom.look.Text  // baresip+ M3
 import com.tutpro.baresip.plus.custom.look.TopAppBar  // baresip+ M3
+import com.tutpro.baresip.plus.custom.look.clickable  // baresip+ M3
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect

@@ -94,4 +94,5 @@
     <string name="m3_move_down">Descendre</string>
     <string name="m3_language">Langue</string>
     <string name="m3_language_system">Langue du système</string>
+    <string name="m3_help">Aide</string>
 </resources>

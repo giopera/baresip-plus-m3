@@ -92,4 +92,6 @@
     <string name="m3_codecs_hint">Bare avmerkede kodeker brukes. Dra dem i ønsket rekkefølge.</string>
     <string name="m3_move_up">Flytt opp</string>
     <string name="m3_move_down">Flytt ned</string>
+    <string name="m3_language">Språk</string>
+    <string name="m3_language_system">Systemstandard</string>
 </resources>

@@ -92,4 +92,6 @@
     <string name="m3_codecs_hint">தேர்ந்தெடுத்த கோடெக்குகள் மட்டுமே பயன்படுத்தப்படும். விருப்ப வரிசையில் இழுத்து அமைக்கவும்.</string>
     <string name="m3_move_up">மேலே நகர்த்து</string>
     <string name="m3_move_down">கீழே நகர்த்து</string>
+    <string name="m3_language">மொழி</string>
+    <string name="m3_language_system">கணினி இயல்புநிலை</string>
 </resources>

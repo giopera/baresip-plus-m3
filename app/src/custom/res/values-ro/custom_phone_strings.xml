@@ -92,4 +92,6 @@
     <string name="m3_codecs_hint">Se folosesc doar codecurile bifate. Trageți-le în ordinea preferată.</string>
     <string name="m3_move_up">Mută în sus</string>
     <string name="m3_move_down">Mută în jos</string>
+    <string name="m3_language">Limbă</string>
+    <string name="m3_language_system">Limba sistemului</string>
 </resources>

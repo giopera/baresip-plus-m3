@@ -92,4 +92,6 @@
     <string name="m3_codecs_hint">仅使用勾选的编解码器。拖动可调整优先顺序。</string>
     <string name="m3_move_up">上移</string>
     <string name="m3_move_down">下移</string>
+    <string name="m3_language">语言</string>
+    <string name="m3_language_system">系统默认</string>
 </resources>

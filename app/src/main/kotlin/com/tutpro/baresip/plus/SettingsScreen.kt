@@ -1403,6 +1403,7 @@ private fun SettingsContent(
         }
         else
             BatteryOptimizations()
+        com.tutpro.baresip.plus.custom.LanguageSetting()  // baresip+ M3
         DarkTheme()
         if (VERSION.SDK_INT >= 31) DynamicColors()
         ColorBlind()

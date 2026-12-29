@@ -75,4 +75,21 @@
     <string name="m3_status_registering">正在注册</string>
     <string name="m3_status_failed">注册失败</string>
     <string name="m3_status_off">未注册</string>
+    <string name="m3_audio_output">音频输出</string>
+    <string name="m3_output_phone">手机</string>
+    <string name="m3_output_headset">耳机</string>
+    <string name="m3_output_bluetooth">蓝牙</string>
+    <string name="m3_contact">联系人</string>
+    <string name="m3_recording">正在录音</string>
+    <string name="m3_switch_camera">切换摄像头</string>
+    <string name="m3_snapshot">拍摄快照</string>
+    <string name="m3_stop_video">停止视频</string>
+    <string name="m3_add_participant">添加参与者</string>
+    <string name="m3_show_buttons">显示或隐藏按钮</string>
+    <string name="m3_nothing_blocked">没有屏蔽的内容</string>
+    <string name="m3_no_rules">没有屏蔽规则</string>
+    <string name="m3_play_recording">播放录音</string>
+    <string name="m3_codecs_hint">仅使用勾选的编解码器。拖动可调整优先顺序。</string>
+    <string name="m3_move_up">上移</string>
+    <string name="m3_move_down">下移</string>
 </resources>

@@ -75,4 +75,21 @@
     <string name="m3_status_registering">Registrerar</string>
     <string name="m3_status_failed">Registreringen misslyckades</string>
     <string name="m3_status_off">Inte registrerat</string>
+    <string name="m3_audio_output">Ljudutgång</string>
+    <string name="m3_output_phone">Telefon</string>
+    <string name="m3_output_headset">Headset</string>
+    <string name="m3_output_bluetooth">Bluetooth</string>
+    <string name="m3_contact">Kontakt</string>
+    <string name="m3_recording">Spelar in</string>
+    <string name="m3_switch_camera">Byt kamera</string>
+    <string name="m3_snapshot">Ta bild</string>
+    <string name="m3_stop_video">Stoppa video</string>
+    <string name="m3_add_participant">Lägg till person</string>
+    <string name="m3_show_buttons">Visa eller dölj knappar</string>
+    <string name="m3_nothing_blocked">Inget blockerat</string>
+    <string name="m3_no_rules">Inga blockeringsregler</string>
+    <string name="m3_play_recording">Spela upp inspelning</string>
+    <string name="m3_codecs_hint">Endast markerade kodekar används. Dra dem till önskad ordning.</string>
+    <string name="m3_move_up">Flytta upp</string>
+    <string name="m3_move_down">Flytta ned</string>
 </resources>

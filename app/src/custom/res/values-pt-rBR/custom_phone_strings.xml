@@ -75,4 +75,21 @@
     <string name="m3_status_registering">Registrando</string>
     <string name="m3_status_failed">Falha no registro</string>
     <string name="m3_status_off">Não registrada</string>
+    <string name="m3_audio_output">Saída de áudio</string>
+    <string name="m3_output_phone">Telefone</string>
+    <string name="m3_output_headset">Fone de ouvido</string>
+    <string name="m3_output_bluetooth">Bluetooth</string>
+    <string name="m3_contact">Contato</string>
+    <string name="m3_recording">Gravando</string>
+    <string name="m3_switch_camera">Trocar câmera</string>
+    <string name="m3_snapshot">Tirar foto</string>
+    <string name="m3_stop_video">Parar vídeo</string>
+    <string name="m3_add_participant">Adicionar pessoa</string>
+    <string name="m3_show_buttons">Mostrar ou ocultar botões</string>
+    <string name="m3_nothing_blocked">Nada bloqueado</string>
+    <string name="m3_no_rules">Nenhuma regra de bloqueio</string>
+    <string name="m3_play_recording">Reproduzir gravação</string>
+    <string name="m3_codecs_hint">Somente os codecs marcados são usados. Arraste-os na ordem de preferência.</string>
+    <string name="m3_move_up">Mover para cima</string>
+    <string name="m3_move_down">Mover para baixo</string>
 </resources>

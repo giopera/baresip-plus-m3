@@ -75,4 +75,21 @@
     <string name="m3_status_registering">Регистриране</string>
     <string name="m3_status_failed">Неуспешна регистрация</string>
     <string name="m3_status_off">Не е регистриран</string>
+    <string name="m3_audio_output">Аудио изход</string>
+    <string name="m3_output_phone">Телефон</string>
+    <string name="m3_output_headset">Слушалки</string>
+    <string name="m3_output_bluetooth">Bluetooth</string>
+    <string name="m3_contact">Контакт</string>
+    <string name="m3_recording">Записва се</string>
+    <string name="m3_switch_camera">Смяна на камерата</string>
+    <string name="m3_snapshot">Снимка на екрана</string>
+    <string name="m3_stop_video">Спиране на видеото</string>
+    <string name="m3_add_participant">Добавяне на участник</string>
+    <string name="m3_show_buttons">Показване или скриване на бутоните</string>
+    <string name="m3_nothing_blocked">Няма нищо блокирано</string>
+    <string name="m3_no_rules">Няма правила за блокиране</string>
+    <string name="m3_play_recording">Пускане на записа</string>
+    <string name="m3_codecs_hint">Използват се само отметнатите кодеци. Плъзнете ги в предпочитания ред.</string>
+    <string name="m3_move_up">Преместване нагоре</string>
+    <string name="m3_move_down">Преместване надолу</string>
 </resources>

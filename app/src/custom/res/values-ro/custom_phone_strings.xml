@@ -75,4 +75,21 @@
     <string name="m3_status_registering">Se înregistrează</string>
     <string name="m3_status_failed">Înregistrare eșuată</string>
     <string name="m3_status_off">Neînregistrat</string>
+    <string name="m3_audio_output">Ieșire audio</string>
+    <string name="m3_output_phone">Telefon</string>
+    <string name="m3_output_headset">Căști</string>
+    <string name="m3_output_bluetooth">Bluetooth</string>
+    <string name="m3_contact">Contact</string>
+    <string name="m3_recording">Se înregistrează</string>
+    <string name="m3_switch_camera">Schimbă camera</string>
+    <string name="m3_snapshot">Fă o captură</string>
+    <string name="m3_stop_video">Oprește video</string>
+    <string name="m3_add_participant">Adaugă persoană</string>
+    <string name="m3_show_buttons">Afișează sau ascunde butoanele</string>
+    <string name="m3_nothing_blocked">Nimic blocat</string>
+    <string name="m3_no_rules">Nicio regulă de blocare</string>
+    <string name="m3_play_recording">Redă înregistrarea</string>
+    <string name="m3_codecs_hint">Se folosesc doar codecurile bifate. Trageți-le în ordinea preferată.</string>
+    <string name="m3_move_up">Mută în sus</string>
+    <string name="m3_move_down">Mută în jos</string>
 </resources>

@@ -35,9 +35,7 @@ import androidx.lifecycle.Observer
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
-import com.tutpro.baresip.plus.custom.customCallsScreenRoute  // baresip+ M3
-import com.tutpro.baresip.plus.custom.customChatScreenRoute  // baresip+ M3
-import com.tutpro.baresip.plus.custom.customContactScreenRoute  // baresip+ M3
+import com.tutpro.baresip.plus.custom.*  // baresip+ M3
 import kotlin.system.exitProcess
 
 class MainActivity : ComponentActivity() {
@@ -281,17 +279,17 @@ class MainActivity : ComponentActivity() {
                         navController = navController,
                         onRestartApp = { restartApp() }
                     )
-                    accountsScreenRoute(navController)
+                    customAccountsScreenRoute(navController)  // baresip+ M3
                     audioScreenRoute(navController)
                     accountScreenRoute(navController)
-                    codecsScreenRoute(navController)
+                    customCodecsScreenRoute(navController)  // baresip+ M3
                     contactsScreenRoute(navController)
                     contactScreenRoute(navController, viewModel)
                     customContactScreenRoute(navController, viewModel)  // baresip+ M3
                     customCallsScreenRoute(navController, viewModel)  // baresip+ M3
-                    callDetailsScreenRoute(navController, viewModel)
-                    blockedScreenRoute(navController)
-                    blockingScreenRoute(navController)
+                    customCallDetailsScreenRoute(navController, viewModel)  // baresip+ M3
+                    customBlockedScreenRoute(navController)  // baresip+ M3
+                    customBlockingScreenRoute(navController)  // baresip+ M3
                     chatsScreenRoute(navController)
                     customChatScreenRoute(navController, viewModel)  // baresip+ M3
                 }

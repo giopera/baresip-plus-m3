@@ -28,9 +28,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.CallMade
-import androidx.compose.material.icons.automirrored.filled.CallMissed
-import androidx.compose.material.icons.automirrored.filled.CallReceived
 import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.outlined.Block
@@ -72,7 +69,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -105,7 +101,6 @@ import com.tutpro.baresip.plus.TAG
 import com.tutpro.baresip.plus.UserAgent
 import com.tutpro.baresip.plus.Utils
 import com.tutpro.baresip.plus.ViewModel
-import com.tutpro.baresip.plus.callTint
 import com.tutpro.baresip.plus.callUp
 import com.tutpro.baresip.plus.callsScreenRoute
 import com.tutpro.baresip.plus.checkLockedAndToast
@@ -141,7 +136,7 @@ private enum class CallFilter(val label: Int, val accepts: (CallRow.Details) -> 
     RECORDED(R.string.m3_recorded, { it.recorded() })
 }
 
-private fun CallRow.Details.recorded() = !recording.firstOrNull().isNullOrEmpty()
+internal fun CallRow.Details.recorded() = !recording.firstOrNull().isNullOrEmpty()
 
 /** Call history of one account, newest first, consecutive calls with the same peer merged as
  *  upstream's CallsScreen does. [perDay] starts a new row on another day. */
@@ -446,17 +441,7 @@ internal fun CallListItem(
             },
             supportingContent = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = when {
-                            missed -> Icons.AutoMirrored.Filled.CallMissed
-                            callUp(row.direction) -> Icons.AutoMirrored.Filled.CallMade
-                            else -> Icons.AutoMirrored.Filled.CallReceived
-                        },
-                        contentDescription = callKind(row.direction),
-                        // Upstream's yellow for missed calls is hard to see on a light background.
-                        tint = if (missed) MaterialTheme.colorScheme.error else colorResource(callTint(row.direction)),
-                        modifier = Modifier.size(16.dp)
-                    )
+                    CallArrow(row.direction, callKind(row.direction), Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(callTime(ctx, row, clock), maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false))

@@ -12,14 +12,15 @@ import androidx.compose.ui.unit.sp
 
 /**
  * Entry point used by upstream's AppTheme (Theme.kt). Dynamic colours, when the user
- * enables them, still win: upstream's dynamic scheme is passed through untouched.
+ * enables them, still win. Upstream paints dialogs and some buttons in surfaceVariant, which
+ * Material 3 has replaced with the surface containers: it gets the colour dialogs have now.
  */
 fun customColorScheme(upstream: ColorScheme, dynamicColors: Boolean, dark: Boolean): ColorScheme =
     when {
         dynamicColors -> upstream
         dark -> CustomDarkColors
         else -> CustomLightColors
-    }
+    }.let { it.copy(surfaceVariant = it.surfaceContainerHigh) }
 
 private val Body = FontFamily.Default
 

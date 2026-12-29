@@ -36,9 +36,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import com.tutpro.baresip.plus.custom.look.Switch  // baresip+ M3
+import com.tutpro.baresip.plus.custom.look.Text  // baresip+ M3
+import com.tutpro.baresip.plus.custom.look.TopAppBar  // baresip+ M3
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -116,7 +116,7 @@ private fun AudioScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = null,
+                            contentDescription = stringResource(R.string.m3_back),  // baresip+ M3
                         )
                     }
                 },

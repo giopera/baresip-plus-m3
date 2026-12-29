@@ -63,10 +63,14 @@ Fork-only files:
   screen (`Phone*.kt`, see below).
 - `app/src/custom/res/values*/custom_phone_strings.xml`: labels of the phone-style screens
   (`m3_*`), in English and the 17 languages upstream translates (bg, cs, de, es, fi, fr, in,
-  iw, ja-rJP, nb-rNO, pt, pt-rBR, ro, ru, sv, ta, zh-rCN), plus Italian. Upstream has no
-  Italian, so in Italian only these screens are translated. The screens reuse upstream
-  strings where one exists (Contacts, Accounts, About, ...); `values-it` also overrides
-  `contacts`. When you add a label, add it to every file, or that language shows English.
+  iw, ja-rJP, nb-rNO, pt, pt-rBR, ro, ru, sv, ta, zh-rCN), plus Italian. The screens reuse upstream
+  strings where one exists (Contacts, Accounts, About, ...). When you add a label, add it to every file, or that
+  language shows English.
+- `app/src/custom/res/values-it/upstream_strings.xml`: Italian for upstream's own texts, as
+  upstream has no Italian. It wins over an Italian translation upstream may add; delete the file
+  to use upstream's. Texts upstream adds later show in English until they are added here. Texts
+  it removes do no harm: `tools:ignore="ExtraTranslation"` keeps them from failing the release
+  build. If upstream changes the `%1$s` placeholders of a text, change them here too.
 - `upstream.version`: the upstream release `custom` is based on. CI updates it by folding
   the change into the commit that owns the file, so the stack doesn't grow with each release.
 

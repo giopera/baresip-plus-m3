@@ -12,7 +12,6 @@ import android.provider.ContactsContract
 import android.util.Log
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -63,6 +63,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -239,7 +240,7 @@ private fun QuickActions(
     var choose by remember { mutableStateOf<((String) -> Unit)?>(null) }
     fun act(action: (String) -> Unit) { if (uris.size == 1) action(uris[0].uri) else choose = action }
 
-    Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+    Row {
         if (account != null && uris.isNotEmpty()) {
             ActionButton(Icons.Outlined.Call, stringResource(R.string.call)) {
                 act { callPeer(ctx, viewModel, account, it, BaresipService.contactAction) }
@@ -277,10 +278,12 @@ private fun QuickActions(
 
 @Composable
 internal fun ActionButton(icon: ImageVector, label: String, onClick: () -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    // As wide for every button, so that four fit and a long label can take two lines.
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(80.dp)) {
         FilledTonalIconButton(onClick = onClick, modifier = Modifier.size(56.dp)) { Icon(icon, label) }
         Spacer(Modifier.height(6.dp))
-        Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+        // The button itself carries the name for screen readers.
+        FittingLabel(label, Modifier.clearAndSetSemantics {}, MaterialTheme.typography.labelMedium)
     }
 }
 

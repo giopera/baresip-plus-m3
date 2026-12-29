@@ -37,6 +37,7 @@ import com.tutpro.baresip.plus.BaresipService
 import com.tutpro.baresip.plus.BaresipService.Companion.uas
 import com.tutpro.baresip.plus.BaresipService.Companion.uasStatus
 import com.tutpro.baresip.plus.R
+import androidx.compose.ui.res.stringResource
 
 /** The account's registration dot. These are upstream's own icons, which the service sets
  *  from the registration state: green registered, yellow registering, red failed, white
@@ -44,9 +45,18 @@ import com.tutpro.baresip.plus.R
 @Composable
 internal fun StatusDot(aor: String, modifier: Modifier = Modifier, size: Dp = 14.dp) {
     val icon = uasStatus.value[aor] ?: R.drawable.circle_yellow
-    Icon(ImageVector.vectorResource(icon), contentDescription = null, tint = Color.Unspecified,
+    Icon(ImageVector.vectorResource(icon), contentDescription = statusText(icon), tint = Color.Unspecified,
         modifier = modifier.size(size))
 }
+
+/** What the dot's colour means, for screen readers. */
+@Composable
+private fun statusText(icon: Int): String = stringResource(when (icon) {
+    R.drawable.circle_green, R.drawable.circle_green_blind -> R.string.m3_status_registered
+    R.drawable.circle_yellow, R.drawable.circle_yellow_blind -> R.string.m3_status_registering
+    R.drawable.circle_red, R.drawable.circle_red_blind -> R.string.m3_status_failed
+    else -> R.string.m3_status_off
+})
 
 /** The accounts upstream's spinner offers: SIM accounts only while the SIM is ready. */
 internal fun selectableAccounts(): List<Account> =

@@ -71,4 +71,8 @@
     <string name="m3_recent_calls">最近の通話</string>
     <string name="m3_message">メッセージ</string>
     <string name="m3_delete_all_contacts">すべての連絡先を削除</string>
+    <string name="m3_status_registered">登録済み</string>
+    <string name="m3_status_registering">登録中</string>
+    <string name="m3_status_failed">登録に失敗しました</string>
+    <string name="m3_status_off">未登録</string>
 </resources>

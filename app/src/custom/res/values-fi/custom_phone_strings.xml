@@ -71,4 +71,8 @@
     <string name="m3_recent_calls">Viimeisimmät puhelut</string>
     <string name="m3_message">Viesti</string>
     <string name="m3_delete_all_contacts">Poista kaikki yhteystiedot</string>
+    <string name="m3_status_registered">Rekisteröity</string>
+    <string name="m3_status_registering">Rekisteröidään</string>
+    <string name="m3_status_failed">Rekisteröinti epäonnistui</string>
+    <string name="m3_status_off">Ei rekisteröity</string>
 </resources>

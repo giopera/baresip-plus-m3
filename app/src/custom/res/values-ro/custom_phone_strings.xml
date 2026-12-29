@@ -71,4 +71,8 @@
     <string name="m3_recent_calls">Apeluri recente</string>
     <string name="m3_message">Mesaj</string>
     <string name="m3_delete_all_contacts">Șterge toate contactele</string>
+    <string name="m3_status_registered">Înregistrat</string>
+    <string name="m3_status_registering">Se înregistrează</string>
+    <string name="m3_status_failed">Înregistrare eșuată</string>
+    <string name="m3_status_off">Neînregistrat</string>
 </resources>

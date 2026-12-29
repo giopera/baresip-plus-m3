@@ -134,6 +134,26 @@ import com.tutpro.baresip.plus.handleIntent
 import com.tutpro.baresip.plus.showCall
 import com.tutpro.baresip.plus.spinToAor
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.ScaffoldDefaults
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 
 @Composable
 fun PhoneHome(
@@ -284,64 +304,79 @@ private fun HomeScaffold(
         }
     }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.surface,
-        topBar = {
-            Crossfade(targetState = tab == HomeTab.CONTACTS, label = "topBar") { contacts ->
-                if (contacts)
-                    ContactsSearchBar(ctx, navController, contactQuery, onContactQuery)
-                else
-                    AccountBar(
-                        ctx, navController, viewModel, selectedAor, accountUpdate,
-                        inChats = tab == HomeTab.CHATS, onDeleteAllChats = { deleteAllChats = true },
-                        onBackupClick, onRestoreClick, onLogcatClick, onRestartClick, onQuitClick
-                    )
+    val rail = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } >= RAIL_MIN_WIDTH
+    Row(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+        if (rail) HomeNavigation(ctx, viewModel, account, unread, tab, ::showTab, rail = true)
+        Scaffold(
+            // The rail already keeps clear of the system bars and the camera at its side.
+            modifier = Modifier.weight(1f).then(
+                if (rail) with(WindowInsets.systemBars.union(WindowInsets.displayCutout)) {
+                    Modifier.consumeWindowInsets(only(WindowInsetsSides.Start)).windowInsetsPadding(only(WindowInsetsSides.End))
+                }
+                else Modifier
+            ),
+            contentWindowInsets = if (rail) ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Vertical)
+                else ScaffoldDefaults.contentWindowInsets,
+            containerColor = MaterialTheme.colorScheme.surface,
+            topBar = {
+                Crossfade(targetState = tab == HomeTab.CONTACTS, label = "topBar") { contacts ->
+                    if (contacts)
+                        ContactsSearchBar(ctx, navController, contactQuery, onContactQuery)
+                    else
+                        AccountBar(
+                            ctx, navController, viewModel, selectedAor, accountUpdate,
+                            inChats = tab == HomeTab.CHATS, onDeleteAllChats = { deleteAllChats = true },
+                            onBackupClick, onRestoreClick, onLogcatClick, onRestartClick, onQuitClick
+                        )
+                }
+            },
+            bottomBar = { if (!rail) HomeNavigation(ctx, viewModel, account, unread, tab, ::showTab, rail = false) },
+            floatingActionButton = {
+                if (tab == HomeTab.CONTACTS)
+                    FloatingActionButton(
+                        onClick = { if (!checkLockedAndToast(ctx)) navController.navigate("contact//new") },
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    ) {
+                        Icon(Icons.Outlined.PersonAddAlt, stringResource(R.string.add_contact))
+                    }
+                else if (tab == HomeTab.CHATS && account != null)
+                    FloatingActionButton(
+                        onClick = { if (!checkLockedAndToast(ctx)) newChat = true },
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    ) {
+                        Icon(Icons.Outlined.AddComment, stringResource(R.string.m3_new_chat))
+                    }
             }
-        },
-        bottomBar = { HomeNavigationBar(ctx, viewModel, account, unread, tab, ::showTab) },
-        floatingActionButton = {
-            if (tab == HomeTab.CONTACTS)
-                FloatingActionButton(
-                    onClick = { if (!checkLockedAndToast(ctx)) navController.navigate("contact//new") },
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                ) {
-                    Icon(Icons.Outlined.PersonAddAlt, stringResource(R.string.add_contact))
-                }
-            else if (tab == HomeTab.CHATS && account != null)
-                FloatingActionButton(
-                    onClick = { if (!checkLockedAndToast(ctx)) newChat = true },
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                ) {
-                    Icon(Icons.Outlined.AddComment, stringResource(R.string.m3_new_chat))
-                }
-        }
-    ) { padding ->
-        HorizontalPager(
-            state = pager,
-            userScrollEnabled = !locked,
-            verticalAlignment = Alignment.Top,
-            modifier = Modifier.fillMaxSize().padding(padding)
-                .pointerInput(Unit) {
-                    awaitEachGesture {
-                        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                        locked = keyguard.isKeyguardLocked
+        ) { padding ->
+            HorizontalPager(
+                state = pager,
+                userScrollEnabled = !locked,
+                verticalAlignment = Alignment.Top,
+                modifier = Modifier.fillMaxSize().padding(padding)
+                    .pointerInput(Unit) {
+                        awaitEachGesture {
+                            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                            locked = keyguard.isKeyguardLocked
+                        }
+                    }
+                    .graphicsLayer {
+                        // Recents is right of Keypad and left of the others: lean towards it.
+                        val towardsRecents = if (pager.currentPage > HomeTab.RECENTS.ordinal) 1f else -1f
+                        translationX = towardsRecents * backProgress * size.width / 5
+                        alpha = 1f - backProgress / 3
+                    }
+            ) { page ->
+                Box(modifier = Modifier.fillMaxSize().wrapContentWidth().widthIn(max = CONTENT_MAX_WIDTH)) {
+                    when (HomeTab.entries[page]) {
+                        HomeTab.KEYPAD -> DialerBody(ctx, viewModel, inTab = true, active = pager.settledPage == page)
+                        HomeTab.RECENTS -> RecentsTab(ctx, navController, viewModel, selectedAor, accountUpdate, calls)
+                        HomeTab.CONTACTS -> ContactsTab(ctx, navController, viewModel, contactQuery)
+                        HomeTab.CHATS -> ChatsTab(ctx, navController, account, refresh = messageUpdate to resumes,
+                            onNewChat = { if (!checkLockedAndToast(ctx)) newChat = true })
                     }
                 }
-                .graphicsLayer {
-                    // Recents is right of Keypad and left of the others: lean towards it.
-                    val towardsRecents = if (pager.currentPage > HomeTab.RECENTS.ordinal) 1f else -1f
-                    translationX = towardsRecents * backProgress * size.width / 5
-                    alpha = 1f - backProgress / 3
-                }
-        ) { page ->
-            when (HomeTab.entries[page]) {
-                HomeTab.KEYPAD -> DialerBody(ctx, viewModel, inTab = true, active = pager.settledPage == page)
-                HomeTab.RECENTS -> RecentsTab(ctx, navController, viewModel, selectedAor, accountUpdate, calls)
-                HomeTab.CONTACTS -> ContactsTab(ctx, navController, viewModel, contactQuery)
-                HomeTab.CHATS -> ChatsTab(ctx, navController, account, refresh = messageUpdate to resumes,
-                    onNewChat = { if (!checkLockedAndToast(ctx)) newChat = true })
             }
         }
     }
@@ -512,6 +547,7 @@ private fun AccountBar(
     val account = remember(selectedAor, accountUpdate) { Account.ofAor(selectedAor) }
     val density = LocalDensity.current
     var pillWidth by remember { mutableStateOf(0.dp) }
+    val accountLabel = stringResource(R.string.account)
 
     Row(
         modifier = Modifier.fillMaxWidth().windowInsetsPadding(TopAppBarDefaults.windowInsets)
@@ -556,9 +592,12 @@ private fun AccountBar(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (account != null)
-                        IconButton(onClick = {
-                            if (!checkLockedAndToast(ctx)) navController.navigate("account/$selectedAor/old")
-                        }) {
+                        IconButton(
+                            onClick = {
+                                if (!checkLockedAndToast(ctx)) navController.navigate("account/$selectedAor/old")
+                            },
+                            modifier = Modifier.semantics { contentDescription = accountLabel }
+                        ) {
                             StatusDot(selectedAor)
                         }
                     else Spacer(Modifier.width(16.dp))
@@ -656,66 +695,86 @@ private fun toggleRegistration(account: Account) {
     Account.saveAccounts()
 }
 
+/** One destination of the home screen's navigation bar or rail. */
+private class Destination(
+    val label: Int,
+    val icon: ImageVector,
+    val selectedIcon: ImageVector = icon,
+    val selected: Boolean = false,
+    val badge: (@Composable () -> Unit)? = null,
+    val onClick: () -> Unit
+)
+
+/** The tabs, in a bar at the bottom or, on wide windows, a [rail] at the side. */
 @Composable
-private fun HomeNavigationBar(
+private fun HomeNavigation(
     ctx: Context,
     viewModel: ViewModel,
     account: Account?,
     unread: Boolean,
     tab: HomeTab,
-    onTab: (HomeTab) -> Unit
+    onTab: (HomeTab) -> Unit,
+    rail: Boolean
 ) {
     var showVoicemail by remember { mutableStateOf(false) }
+    val dot: @Composable () -> Unit = { Badge() }
 
-    NavigationBar {
-        NavigationBarItem(
-            selected = tab == HomeTab.KEYPAD,
-            onClick = { if (!checkLockedAndToast(ctx)) onTab(HomeTab.KEYPAD) },
-            icon = { Icon(Icons.Filled.Dialpad, null) },
-            label = { Text(stringResource(R.string.m3_keypad)) }
-        )
-        NavigationBarItem(
-            selected = tab == HomeTab.RECENTS,
-            onClick = { onTab(HomeTab.RECENTS) },
-            icon = {
-                BadgedBox(badge = { if (account?.missedCalls == true) Badge() }) {
-                    Icon(if (tab == HomeTab.RECENTS) Icons.Filled.Schedule else Icons.Outlined.Schedule, null)
-                }
-            },
-            label = { Text(stringResource(R.string.m3_recents)) }
-        )
-        NavigationBarItem(
-            selected = tab == HomeTab.CONTACTS,
-            onClick = { if (!checkLockedAndToast(ctx)) onTab(HomeTab.CONTACTS) },
-            icon = { Icon(if (tab == HomeTab.CONTACTS) Icons.Filled.Person else Icons.Outlined.Person, null) },
-            label = { Text(stringResource(R.string.contacts)) }
-        )
-        NavigationBarItem(
-            selected = tab == HomeTab.CHATS,
-            onClick = { if (!checkLockedAndToast(ctx)) onTab(HomeTab.CHATS) },
-            icon = {
-                BadgedBox(badge = { if (unread) Badge() }) {
-                    Icon(if (tab == HomeTab.CHATS) Icons.AutoMirrored.Filled.Chat else Icons.AutoMirrored.Outlined.Chat, null)
-                }
-            },
-            label = { Text(stringResource(R.string.m3_chats)) }
-        )
-        if (account != null && account.vmUri.isNotEmpty())
-            NavigationBarItem(
-                selected = false,
-                onClick = {
-                    if (checkLockedAndToast(ctx)) return@NavigationBarItem
-                    if (account.isMobile) callVoicemail(ctx, viewModel, account)
-                    else showVoicemail = true
-                },
-                icon = {
-                    BadgedBox(badge = { if (account.vmNew > 0) Badge { Text("${account.vmNew}") } }) {
-                        Icon(Icons.Outlined.Voicemail, null)
-                    }
-                },
-                label = { Text(stringResource(R.string.m3_voicemail)) }
-            )
+    val destinations = buildList {
+        add(Destination(R.string.m3_keypad, Icons.Filled.Dialpad, selected = tab == HomeTab.KEYPAD) {
+            if (!checkLockedAndToast(ctx)) onTab(HomeTab.KEYPAD)
+        })
+        add(Destination(R.string.m3_recents, Icons.Outlined.Schedule, Icons.Filled.Schedule, tab == HomeTab.RECENTS,
+            badge = dot.takeIf { account?.missedCalls == true }) { onTab(HomeTab.RECENTS) })
+        add(Destination(R.string.contacts, Icons.Outlined.Person, Icons.Filled.Person, tab == HomeTab.CONTACTS) {
+            if (!checkLockedAndToast(ctx)) onTab(HomeTab.CONTACTS)
+        })
+        add(Destination(R.string.m3_chats, Icons.AutoMirrored.Outlined.Chat, Icons.AutoMirrored.Filled.Chat,
+            tab == HomeTab.CHATS, badge = dot.takeIf { unread }) {
+            if (!checkLockedAndToast(ctx)) onTab(HomeTab.CHATS)
+        })
+        if (account != null && account.vmUri.isNotEmpty()) {
+            val count: @Composable () -> Unit = { Badge { Text("${account.vmNew}") } }
+            add(Destination(R.string.m3_voicemail, Icons.Outlined.Voicemail,
+                badge = count.takeIf { account.vmNew > 0 }) {
+                if (checkLockedAndToast(ctx)) return@Destination
+                if (account.isMobile) callVoicemail(ctx, viewModel, account)
+                else showVoicemail = true
+            })
+        }
     }
+    val icon: @Composable (Destination) -> Unit = { d ->
+        BadgedBox(badge = { d.badge?.invoke() }) { Icon(if (d.selected) d.selectedIcon else d.icon, null) }
+    }
+
+    if (rail)
+        NavigationRail(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+            // Centred; scrolls if large text makes the items too tall for a phone in landscape.
+            Column(
+                modifier = Modifier.fillMaxHeight().verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                destinations.forEach { d ->
+                    NavigationRailItem(
+                        selected = d.selected,
+                        onClick = d.onClick,
+                        icon = { icon(d) },
+                        label = { FittingLabel(stringResource(d.label)) }
+                    )
+                }
+            }
+        }
+    else
+        NavigationBar {
+            destinations.forEach { d ->
+                NavigationBarItem(
+                    selected = d.selected,
+                    onClick = d.onClick,
+                    icon = { icon(d) },
+                    label = { FittingLabel(stringResource(d.label)) }
+                )
+            }
+        }
 
     if (showVoicemail && account != null)
         AlertDialog(

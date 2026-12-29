@@ -71,4 +71,8 @@
     <string name="m3_recent_calls">最近通话</string>
     <string name="m3_message">消息</string>
     <string name="m3_delete_all_contacts">删除所有联系人</string>
+    <string name="m3_status_registered">已注册</string>
+    <string name="m3_status_registering">正在注册</string>
+    <string name="m3_status_failed">注册失败</string>
+    <string name="m3_status_off">未注册</string>
 </resources>

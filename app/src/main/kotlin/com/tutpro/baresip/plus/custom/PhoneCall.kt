@@ -97,6 +97,17 @@ import com.tutpro.baresip.plus.reject
 import com.tutpro.baresip.plus.transfer
 import com.tutpro.baresip.plus.videoClick
 import kotlinx.coroutines.delay
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.ui.semantics.clearAndSetSemantics
 
 @Composable
 internal fun PhoneCallScreen(ctx: Context, navController: NavController, viewModel: ViewModel, aorCalls: List<Call>) {
@@ -211,17 +222,14 @@ private fun RoundAction(
             Box(contentAlignment = Alignment.Center) { Icon(icon, label, Modifier.size(size * 0.45f)) }
         }
         Spacer(Modifier.height(8.dp))
-        Text(label, style = MaterialTheme.typography.labelLarge)
+        FittingLabel(label, Modifier.widthIn(max = 96.dp).clearAndSetSemantics {}, MaterialTheme.typography.labelLarge)
     }
 }
 
 @Composable
 private fun IncomingCall(ctx: Context, call: Call) {
     val video = call.hasVideo()
-    Column(
-        modifier = Modifier.fillMaxSize().systemBarsPadding().padding(vertical = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
+    val heading: @Composable () -> Unit = {
         AccountLabel(call)
         Spacer(Modifier.height(8.dp))
         Text(
@@ -229,11 +237,10 @@ private fun IncomingCall(ctx: Context, call: Call) {
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.primary
         )
-        Spacer(Modifier.weight(1f))
-        PeerHeader(ctx, call, 136.dp) {}
-        Spacer(Modifier.weight(1.4f))
+    }
+    val actions: @Composable () -> Unit = {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp),
+            modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth().padding(horizontal = 32.dp),
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
             RoundAction(Icons.Filled.CallEnd, stringResource(R.string.m3_decline), HangupRed, { reject(call) })
@@ -242,6 +249,48 @@ private fun IncomingCall(ctx: Context, call: Call) {
                     { answer(ctx, call, true) })
             RoundAction(Icons.Filled.Call, stringResource(R.string.m3_answer), CallGreen, { answer(ctx, call, false) })
         }
+    }
+
+    BoxWithConstraints(modifier = Modifier.fillMaxSize().callInsets()) {
+        if (isShort(maxWidth, maxHeight))
+            Row(modifier = Modifier.fillMaxSize().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(
+                    modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    heading()
+                    Spacer(Modifier.height(16.dp))
+                    PeerHeader(ctx, call, 88.dp) {}
+                }
+                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) { actions() }
+            }
+        else
+            Column(
+                modifier = Modifier.fillMaxSize().padding(vertical = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                heading()
+                ScrollingCenter(Modifier.weight(1f)) { PeerHeader(ctx, call, 136.dp) {} }
+                actions()
+            }
+    }
+}
+
+/** Clear of the system bars and, in landscape, of the camera. */
+@Composable
+private fun Modifier.callInsets() = windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
+
+/** Centres its content in the space the buttons leave, and scrolls it when that is too little,
+ *  so that the buttons are never pushed off the screen. */
+@Composable
+private fun ScrollingCenter(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+            content = content
+        )
     }
 }
 
@@ -267,16 +316,15 @@ private fun CallControl(
             ),
             modifier = Modifier.size(width = 72.dp, height = 64.dp)
         ) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(28.dp))
+            Icon(icon, contentDescription = label, modifier = Modifier.size(28.dp))
         }
         Spacer(Modifier.height(6.dp))
-        Text(
+        // The button itself carries the name for screen readers.
+        FittingLabel(
             label,
+            modifier = Modifier.clearAndSetSemantics {},
             style = MaterialTheme.typography.labelLarge,
-            color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
-            textAlign = TextAlign.Center,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
+            color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
         )
     }
 }
@@ -294,10 +342,11 @@ private fun ActiveCall(ctx: Context, viewModel: ViewModel, call: Call, others: L
     var showSecurity by remember { mutableStateOf(false) }
     val isMobile = call.ua.account.isMobile
 
-    Column(
-        modifier = Modifier.fillMaxSize().systemBarsPadding().padding(top = 8.dp, bottom = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
+    // Back closes the keypad, not the app.
+    BackHandler(enabled = keypadOpen) { keypadOpen = false }
+
+    // The parts, laid out below: stacked, or side by side when the window is short (landscape).
+    val topBar: @Composable () -> Unit = {
         Row(
             modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -316,11 +365,9 @@ private fun ActiveCall(ctx: Context, viewModel: ViewModel, call: Call, others: L
                     Icon(Icons.Outlined.Info, stringResource(R.string.call_info))
                 }
         }
-
-        others.forEach { other -> HeldCallCard(ctx, other) }
-
-        Spacer(Modifier.weight(1f))
-        PeerHeader(ctx, call, if (keypadOpen) 72.dp else 120.dp) {
+    }
+    val peer: @Composable (Dp) -> Unit = { avatarSize ->
+        PeerHeader(ctx, call, avatarSize) {
             when {
                 status == "outgoing" || status == "transferring" -> StatusText(stringResource(R.string.m3_calling))
                 call.callOnHold.value -> StatusText(stringResource(R.string.m3_on_hold), MaterialTheme.colorScheme.error)
@@ -328,74 +375,72 @@ private fun ActiveCall(ctx: Context, viewModel: ViewModel, call: Call, others: L
                 call.showCallTimer.value -> CallTimer(call)
             }
         }
-        Spacer(Modifier.weight(1f))
-
-        if (keypadOpen) {
-            Text(
-                call.dtmfText.value.text,
-                style = MaterialTheme.typography.headlineSmall,
-                maxLines = 1,
-                overflow = TextOverflow.StartEllipsis,
-                modifier = Modifier.padding(horizontal = 24.dp)
-            )
-            Spacer(Modifier.height(12.dp))
-            Dialpad(onKey = { sendDtmf(call, it) }, keySize = 60.dp, modifier = Modifier.padding(horizontal = 32.dp))
-            TextButton(onClick = { keypadOpen = false }) { Text(stringResource(R.string.m3_hide_keypad)) }
-        }
-        else {
-            Column(
-                modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth().padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp)
-            ) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    CallControl(if (muted) Icons.Filled.MicOff else Icons.Filled.Mic, stringResource(R.string.m3_mute),
-                        checked = muted, enabled = connected, onClick = {
-                            if (Call.call("connected") == null) return@CallControl
-                            val mute = !BaresipService.isMicMuted
-                            BaresipService.setMicMute(mute)
-                            viewModel.updateMicIcon(if (mute) Icons.Filled.MicOff else Icons.Filled.Mic)
-                        })
-                    if (call.callOnHold.value && others.none { !it.callOnHold.value })
-                        CallControl(Icons.Outlined.AddIcCall, stringResource(R.string.m3_add_call),
-                            checked = false, onClick = onAddCall)
-                    else
-                        CallControl(Icons.Outlined.Dialpad, stringResource(R.string.m3_keypad),
-                            checked = false, enabled = connected && call.dtmfEnabled.value,
-                            onClick = { keypadOpen = true })
-                    CallControl(Icons.AutoMirrored.Outlined.VolumeUp, stringResource(R.string.m3_speaker),
-                        checked = speakerOn, onClick = { BaresipService.instance?.toggleSpeakerphone() })
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    CallControl(Icons.Outlined.Pause,
-                        stringResource(if (call.callOnHold.value) R.string.m3_resume else R.string.m3_hold),
-                        checked = call.callOnHold.value, enabled = connected, onClick = {
+    }
+    val digits: @Composable () -> Unit = {
+        Text(
+            call.dtmfText.value.text,
+            style = MaterialTheme.typography.headlineSmall,
+            maxLines = 1,
+            overflow = TextOverflow.StartEllipsis,
+            modifier = Modifier.padding(horizontal = 24.dp)
+        )
+    }
+    val hideKeypad: @Composable () -> Unit = {
+        TextButton(onClick = { keypadOpen = false }) { Text(stringResource(R.string.m3_hide_keypad)) }
+    }
+    val controls: @Composable () -> Unit = {
+        Column(
+            modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth().padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                CallControl(if (muted) Icons.Filled.MicOff else Icons.Filled.Mic, stringResource(R.string.m3_mute),
+                    checked = muted, enabled = connected, onClick = {
+                        if (Call.call("connected") == null) return@CallControl
+                        val mute = !BaresipService.isMicMuted
+                        BaresipService.setMicMute(mute)
+                        viewModel.updateMicIcon(if (mute) Icons.Filled.MicOff else Icons.Filled.Mic)
+                    })
+                if (call.callOnHold.value && others.none { !it.callOnHold.value })
+                    CallControl(Icons.Outlined.AddIcCall, stringResource(R.string.m3_add_call),
+                        checked = false, onClick = onAddCall)
+                else
+                    CallControl(Icons.Outlined.Dialpad, stringResource(R.string.m3_keypad),
+                        checked = false, enabled = connected && call.dtmfEnabled.value,
+                        onClick = { keypadOpen = true })
+                CallControl(Icons.AutoMirrored.Outlined.VolumeUp, stringResource(R.string.m3_speaker),
+                    checked = speakerOn, onClick = { BaresipService.instance?.toggleSpeakerphone() })
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                CallControl(Icons.Outlined.Pause,
+                    stringResource(if (call.callOnHold.value) R.string.m3_resume else R.string.m3_hold),
+                    checked = call.callOnHold.value, enabled = connected, onClick = {
+                        if (checkLockedAndToast(ctx)) return@CallControl
+                        if (call.callOnHold.value) call.resume() else call.hold()
+                    })
+                if (!isMobile)
+                    CallControl(Icons.AutoMirrored.Outlined.PhoneForwarded,
+                        stringResource(if (call.onHoldCall != null) R.string.m3_complete_transfer else R.string.m3_transfer),
+                        checked = call.callTransfer.value,
+                        enabled = connected && call.transferButtonEnabled.value,
+                        onClick = {
                             if (checkLockedAndToast(ctx)) return@CallControl
-                            if (call.callOnHold.value) call.resume() else call.hold()
+                            if (call.onHoldCall != null) completeAttendedTransfer(ctx, call)
+                            else showTransfer = true
                         })
-                    if (!isMobile)
-                        CallControl(Icons.AutoMirrored.Outlined.PhoneForwarded,
-                            stringResource(if (call.onHoldCall != null) R.string.m3_complete_transfer else R.string.m3_transfer),
-                            checked = call.callTransfer.value,
-                            enabled = connected && call.transferButtonEnabled.value,
-                            onClick = {
-                                if (checkLockedAndToast(ctx)) return@CallControl
-                                if (call.onHoldCall != null) completeAttendedTransfer(ctx, call)
-                                else showTransfer = true
-                            })
-                    if (call.videoIcon.value != Video.NONE)
-                        CallControl(Icons.Outlined.Videocam, stringResource(R.string.m3_video),
-                            checked = call.videoIcon.value == Video.PENDING,
-                            enabled = connected && !call.callOnHold.value && !call.held,
-                            onClick = {
-                                if (checkLockedAndToast(ctx)) return@CallControl
-                                call.videoIcon.value = Video.PENDING
-                                videoClick(ctx, call)
-                            })
-                }
+                if (call.videoIcon.value != Video.NONE)
+                    CallControl(Icons.Outlined.Videocam, stringResource(R.string.m3_video),
+                        checked = call.videoIcon.value == Video.PENDING,
+                        enabled = connected && !call.callOnHold.value && !call.held,
+                        onClick = {
+                            if (checkLockedAndToast(ctx)) return@CallControl
+                            call.videoIcon.value = Video.PENDING
+                            videoClick(ctx, call)
+                        })
             }
         }
-
-        Spacer(Modifier.height(28.dp))
+    }
+    val hangupButton: @Composable () -> Unit = {
         Surface(
             onClick = { hangup(call) },
             enabled = !call.terminated.value,
@@ -408,6 +453,54 @@ private fun ActiveCall(ctx: Context, viewModel: ViewModel, call: Call, others: L
                 Icon(Icons.Filled.CallEnd, stringResource(R.string.m3_end_call), Modifier.size(32.dp))
             }
         }
+    }
+
+    BoxWithConstraints(modifier = Modifier.fillMaxSize().callInsets()) {
+        if (isShort(maxWidth, maxHeight)) {
+            // The peer and the hang-up button stay in place at the left whatever is at the right.
+            val keySize = ((maxHeight - 40.dp) / 4).coerceIn(40.dp, 64.dp)
+            Row(modifier = Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                Column(
+                    modifier = Modifier.weight(1f).fillMaxHeight().padding(bottom = 12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    topBar()
+                    ScrollingCenter(Modifier.weight(1f)) {
+                        others.forEach { other -> HeldCallCard(ctx, other) }
+                        peer(64.dp)
+                        if (keypadOpen) digits()
+                    }
+                    if (keypadOpen) hideKeypad() else Spacer(Modifier.height(8.dp))
+                    hangupButton()
+                }
+                Column(
+                    modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    if (keypadOpen)
+                        Dialpad(onKey = { sendDtmf(call, it) }, keySize = keySize, modifier = Modifier.padding(horizontal = 24.dp))
+                    else controls()
+                }
+            }
+        }
+        else
+            Column(
+                modifier = Modifier.fillMaxSize().padding(top = 8.dp, bottom = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                topBar()
+                others.forEach { other -> HeldCallCard(ctx, other) }
+                ScrollingCenter(Modifier.weight(1f)) { peer(if (keypadOpen) 72.dp else 120.dp) }
+                if (keypadOpen) {
+                    digits()
+                    Spacer(Modifier.height(12.dp))
+                    Dialpad(onKey = { sendDtmf(call, it) }, keySize = 60.dp, modifier = Modifier.padding(horizontal = 32.dp))
+                    hideKeypad()
+                }
+                else controls()
+                Spacer(Modifier.height(28.dp))
+                hangupButton()
+            }
     }
 
     if (showTransfer) TransferDialog(ctx, viewModel, call, onDismiss = { showTransfer = false })

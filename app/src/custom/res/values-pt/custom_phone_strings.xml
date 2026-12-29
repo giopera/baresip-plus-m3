@@ -92,4 +92,6 @@
     <string name="m3_codecs_hint">Só são usados os codecs marcados. Arraste-os pela ordem de preferência.</string>
     <string name="m3_move_up">Mover para cima</string>
     <string name="m3_move_down">Mover para baixo</string>
+    <string name="m3_language">Idioma</string>
+    <string name="m3_language_system">Predefinição do sistema</string>
 </resources>

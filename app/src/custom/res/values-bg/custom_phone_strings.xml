@@ -92,4 +92,6 @@
     <string name="m3_codecs_hint">Използват се само отметнатите кодеци. Плъзнете ги в предпочитания ред.</string>
     <string name="m3_move_up">Преместване нагоре</string>
     <string name="m3_move_down">Преместване надолу</string>
+    <string name="m3_language">Език</string>
+    <string name="m3_language_system">Системен език</string>
 </resources>

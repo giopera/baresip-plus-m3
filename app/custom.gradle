@@ -44,6 +44,10 @@ android {
     sourceSets.debug.res.srcDir 'src/custom/res'
     sourceSets.release.res.srcDir 'src/custom/res'
 
+    // Merged on top of upstream's manifest (list of languages).
+    sourceSets.debug.manifest.srcFile 'src/custom/AndroidManifest.xml'
+    sourceSets.release.manifest.srcFile 'src/custom/AndroidManifest.xml'
+
     if (prebuiltNative) {
         externalNativeBuild.cmake.path = null
         sourceSets.main.jniLibs.srcDir rootProject.file('prebuilt-jni')

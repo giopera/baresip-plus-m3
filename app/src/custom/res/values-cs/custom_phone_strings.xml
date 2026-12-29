@@ -92,4 +92,6 @@
     <string name="m3_codecs_hint">Používají se jen zaškrtnuté kodeky. Přetáhněte je do požadovaného pořadí.</string>
     <string name="m3_move_up">Posunout nahoru</string>
     <string name="m3_move_down">Posunout dolů</string>
+    <string name="m3_language">Jazyk</string>
+    <string name="m3_language_system">Podle systému</string>
 </resources>

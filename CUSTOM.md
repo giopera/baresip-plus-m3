@@ -46,7 +46,7 @@ call into it.
 | `app/src/main/kotlin/com/tutpro/baresip/plus/MainActivity.kt` | +9 −7 | The `NavHost` calls our `custom...ScreenRoute` instead of upstream's for the conversation, call history, call details, accounts, codecs, blocked and blocking screens, and `customContactScreenRoute` next to `contactScreenRoute`; one import |
 | `app/src/main/kotlin/com/tutpro/baresip/plus/ContactsScreen.kt` | +4 −1 | `ContactsScreen` takes an optional menu and hands it upstream's contact mode, import and export instead of drawing its screen, for the Contacts tab's menu |
 | `app/src/main/kotlin/com/tutpro/baresip/plus/ContactScreen.kt` | +7 −7 | `contact/<name>/edit` opens upstream's editor directly and goes back when done, for the contact info screen's edit button; and the swaps of the next row |
-| `SettingsScreen.kt`, `AccountScreen.kt`, `AudioScreen.kt`, `AboutScreen.kt` (same folder) | +4 −4 each (About +3 −3) | `Text`, `TopAppBar` and `Switch` are imported from `custom/look` instead of `material3`, and the back button gets a translated name. See "Restyling a screen" |
+| `SettingsScreen.kt`, `AccountScreen.kt`, `AudioScreen.kt`, `AboutScreen.kt` (same folder) | +4 −4 each (About +3 −3) | `Text`, `TopAppBar` and `Switch` are imported from `custom/look` instead of `material3`, and the back button gets a translated name. See "Restyling a screen". `SettingsScreen.kt` also has one more line, which calls `LanguageSetting()` |
 | `app/src/main/kotlin/com/tutpro/baresip/plus/BaresipService.kt` | +1 | First line of `proximitySensing()` hands over to `custom/Proximity.kt` |
 | `.gitignore` | +9 | `prebuilt-jni/`, F-Droid build output, keystores, `__pycache__/` |
 
@@ -71,6 +71,13 @@ Fork-only files:
   to use upstream's. Texts upstream adds later show in English until they are added here. Texts
   it removes do no harm: `tools:ignore="ExtraTranslation"` keeps them from failing the release
   build. If upstream changes the `%1$s` placeholders of a text, change them here too.
+- `app/src/custom/AndroidManifest.xml` and `app/src/custom/res/xml/locales_config.xml`: the
+  languages to choose from. `custom.gradle` merges the manifest on top of upstream's, which
+  lists the app in Android's language settings (Android 13 or later). The Language row in the
+  app's settings (`custom/LanguageSetting.kt`) shows the same list and stores the choice in
+  Android, not in baresip's config. When you translate the app into another language, add it to
+  `locales_config.xml` too. The build warns that `localeConfig` "was tagged to replace other
+  declarations": that is for the day upstream declares its own.
 - `upstream.version`: the upstream release `custom` is based on. CI updates it by folding
   the change into the commit that owns the file, so the stack doesn't grow with each release.
 

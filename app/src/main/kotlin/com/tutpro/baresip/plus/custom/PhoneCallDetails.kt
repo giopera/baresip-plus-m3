@@ -12,7 +12,6 @@ import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -182,7 +181,7 @@ private fun Peer(ctx: Context, navController: NavController, viewModel: ViewMode
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (known) {
             Spacer(Modifier.height(20.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            Row {
                 ActionButton(Icons.Outlined.Call, stringResource(R.string.call)) {
                     callPeer(ctx, viewModel, account, peerUri)
                 }

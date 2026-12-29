@@ -75,4 +75,21 @@
     <string name="m3_status_registering">Registrerer</string>
     <string name="m3_status_failed">Registrering mislyktes</string>
     <string name="m3_status_off">Ikke registrert</string>
+    <string name="m3_audio_output">Lydutgang</string>
+    <string name="m3_output_phone">Telefon</string>
+    <string name="m3_output_headset">Hodesett</string>
+    <string name="m3_output_bluetooth">Bluetooth</string>
+    <string name="m3_contact">Kontakt</string>
+    <string name="m3_recording">Tar opp</string>
+    <string name="m3_switch_camera">Bytt kamera</string>
+    <string name="m3_snapshot">Ta bilde</string>
+    <string name="m3_stop_video">Stopp video</string>
+    <string name="m3_add_participant">Legg til person</string>
+    <string name="m3_show_buttons">Vis eller skjul knapper</string>
+    <string name="m3_nothing_blocked">Ingenting blokkert</string>
+    <string name="m3_no_rules">Ingen blokkeringsregler</string>
+    <string name="m3_play_recording">Spill av opptak</string>
+    <string name="m3_codecs_hint">Bare avmerkede kodeker brukes. Dra dem i ønsket rekkefølge.</string>
+    <string name="m3_move_up">Flytt opp</string>
+    <string name="m3_move_down">Flytt ned</string>
 </resources>

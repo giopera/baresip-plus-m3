@@ -174,7 +174,7 @@ internal fun SuggestionAddress(s: Suggestion) {
  *  so that it doesn't open the keyboard. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun DialerBody(ctx: Context, viewModel: ViewModel, inTab: Boolean, modifier: Modifier = Modifier, active: Boolean = true) {
+internal fun DialerBody(ctx: Context, viewModel: ViewModel, inTab: Boolean, modifier: Modifier = Modifier, active: Boolean = true, conference: Boolean = false) {
     val dialer = viewModel.dialerState
     val selectedAor by viewModel.selectedAor.collectAsState()
     val account = Account.ofAor(selectedAor)
@@ -190,11 +190,11 @@ internal fun DialerBody(ctx: Context, viewModel: ViewModel, inTab: Boolean, modi
         account?.resumeUri = value
     }
 
-    fun place(video: Boolean, conference: Boolean = false) {
+    fun place(video: Boolean, asConference: Boolean = conference) {
         if (!enabled || checkLockedAndToast(ctx)) return
         val wasEmpty = dialer.callUri.value.isBlank()
         // makeCall() reads showCallConferenceButton to tell a conference call from a plain one.
-        dialer.showCallConferenceButton.value = conference
+        dialer.showCallConferenceButton.value = asConference
         dialer.showSuggestions.value = false
         keyboard?.hide()
         callClick(ctx, viewModel, dialer, video)
@@ -254,7 +254,7 @@ internal fun DialerBody(ctx: Context, viewModel: ViewModel, inTab: Boolean, modi
             // "Add call" has it in its top bar).
             Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                 if (inTab && account != null && account.conferenceCalls && !account.isMobile)
-                    IconButton(onClick = { place(video = false, conference = true) }, enabled = enabled) {
+                    IconButton(onClick = { place(video = false, asConference = true) }, enabled = enabled) {
                         Icon(Icons.Filled.AddIcCall, stringResource(R.string.m3_conference_call),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -308,7 +308,7 @@ internal fun DialerBody(ctx: Context, viewModel: ViewModel, inTab: Boolean, modi
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) {
-                if (account != null && !account.isMobile)
+                if (!conference && account != null && !account.isMobile)
                     FilledTonalIconButton(onClick = { place(video = true) }, enabled = enabled,
                         modifier = Modifier.size(56.dp)) {
                         Icon(Icons.Outlined.Videocam, stringResource(R.string.video_call))
@@ -369,10 +369,11 @@ internal fun DialerBody(ctx: Context, viewModel: ViewModel, inTab: Boolean, modi
     }
 }
 
-/** Full-screen dialer for "Add call": the account is the one in the call, so no picker. */
+/** Full-screen dialer for "Add call": the account is the one in the call, so no picker. In a
+ *  [conference], whoever is called joins it. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun PhoneDialer(ctx: Context, viewModel: ViewModel, onClose: () -> Unit) {
+internal fun PhoneDialer(ctx: Context, viewModel: ViewModel, conference: Boolean = false, onClose: () -> Unit) {
     BackHandler(onBack = onClose)
     val selectedAor by viewModel.selectedAor.collectAsState()
     val account = Account.ofAor(selectedAor)
@@ -404,7 +405,7 @@ internal fun PhoneDialer(ctx: Context, viewModel: ViewModel, onClose: () -> Unit
                     }
                 },
                 actions = {
-                    if (account != null && account.conferenceCalls && !account.isMobile)
+                    if (!conference && account != null && account.conferenceCalls && !account.isMobile)
                         IconButton(
                             onClick = {
                                 if (checkLockedAndToast(ctx)) return@IconButton
@@ -420,6 +421,6 @@ internal fun PhoneDialer(ctx: Context, viewModel: ViewModel, onClose: () -> Unit
             )
         }
     ) { padding ->
-        DialerBody(ctx, viewModel, inTab = false, modifier = Modifier.padding(padding))
+        DialerBody(ctx, viewModel, inTab = false, modifier = Modifier.padding(padding), conference = conference)
     }
 }

@@ -75,4 +75,21 @@
     <string name="m3_status_registering">Enregistrement en cours</string>
     <string name="m3_status_failed">Échec de l’enregistrement</string>
     <string name="m3_status_off">Non enregistré</string>
+    <string name="m3_audio_output">Sortie audio</string>
+    <string name="m3_output_phone">Téléphone</string>
+    <string name="m3_output_headset">Casque</string>
+    <string name="m3_output_bluetooth">Bluetooth</string>
+    <string name="m3_contact">Contact</string>
+    <string name="m3_recording">Enregistrement</string>
+    <string name="m3_switch_camera">Changer de caméra</string>
+    <string name="m3_snapshot">Prendre une photo</string>
+    <string name="m3_stop_video">Arrêter la vidéo</string>
+    <string name="m3_add_participant">Ajouter une personne</string>
+    <string name="m3_show_buttons">Afficher ou masquer les boutons</string>
+    <string name="m3_nothing_blocked">Rien de bloqué</string>
+    <string name="m3_no_rules">Aucune règle de blocage</string>
+    <string name="m3_play_recording">Lire l\'enregistrement</string>
+    <string name="m3_codecs_hint">Seuls les codecs cochés sont utilisés. Faites-les glisser dans l\'ordre de préférence.</string>
+    <string name="m3_move_up">Monter</string>
+    <string name="m3_move_down">Descendre</string>
 </resources>

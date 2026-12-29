@@ -71,4 +71,8 @@
     <string name="m3_recent_calls">Nylige anrop</string>
     <string name="m3_message">Melding</string>
     <string name="m3_delete_all_contacts">Slett alle kontakter</string>
+    <string name="m3_status_registered">Registrert</string>
+    <string name="m3_status_registering">Registrerer</string>
+    <string name="m3_status_failed">Registrering mislyktes</string>
+    <string name="m3_status_off">Ikke registrert</string>
 </resources>

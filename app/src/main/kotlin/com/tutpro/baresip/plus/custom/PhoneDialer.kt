@@ -83,6 +83,10 @@ import com.tutpro.baresip.plus.ViewModel
 import com.tutpro.baresip.plus.callClick
 import com.tutpro.baresip.plus.spinToAor
 import com.tutpro.baresip.plus.checkLockedAndToast
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.unit.Dp
 
 /** A contact address to suggest; [match] is the part of the name that matched, if any. */
 internal data class Suggestion(val name: String, val uri: String, val label: String, val match: IntRange?)
@@ -198,12 +202,10 @@ internal fun DialerBody(ctx: Context, viewModel: ViewModel, inTab: Boolean, modi
             dialer.showCallConferenceButton.value = account != null && account.conferenceCalls && !account.isMobile
     }
 
-    Column(
-        modifier = modifier.fillMaxSize().imePadding(),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
+    // The parts, laid out below: stacked, or side by side when the window is short (landscape).
+    val matchList: @Composable (Modifier) -> Unit = { modifier ->
         // Contact matches fill the space above the number.
-        Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
+        Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
             LazyColumn(reverseLayout = true, modifier = Modifier.fillMaxWidth()) {
                 items(matches, key = { "${it.uri}:${it.label}" }) { s ->
                     ListItem(
@@ -223,82 +225,83 @@ internal fun DialerBody(ctx: Context, viewModel: ViewModel, inTab: Boolean, modi
                 }
             }
         }
-
-        if (keyboardMode) {
-            val focus = remember { FocusRequester() }
-            LaunchedEffect(active) { if (active) focus.requestFocus() }
-            OutlinedTextField(
-                value = number,
-                onValueChange = ::setNumber,
-                singleLine = true,
-                enabled = dialer.callUriEnabled.value,
-                label = { Text(stringResource(R.string.m3_enter_number)) },
-                textStyle = MaterialTheme.typography.headlineSmall,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Uri,
-                    autoCorrectEnabled = false,
-                    imeAction = ImeAction.Go
-                ),
-                keyboardActions = KeyboardActions(onGo = { place(video = false) }),
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).focusRequester(focus)
-            )
-        }
-        else {
-            Row(
-                modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(horizontal = 24.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // In the Keypad tab the conference call sits here (the dialer for
-                // "Add call" has it in its top bar).
-                Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                    if (inTab && account != null && account.conferenceCalls && !account.isMobile)
-                        IconButton(onClick = { place(video = false, conference = true) }, enabled = enabled) {
-                            Icon(Icons.Filled.AddIcCall, stringResource(R.string.m3_conference_call),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                }
-                Text(
-                    text = number.ifEmpty { stringResource(R.string.m3_enter_number) },
-                    style = if (number.isEmpty()) MaterialTheme.typography.bodyLarge
-                            else if (number.length > 13) MaterialTheme.typography.headlineMedium
-                            else MaterialTheme.typography.displaySmall,
-                    color = if (number.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant
-                            else MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.StartEllipsis,
-                    modifier = Modifier.weight(1f)
-                )
-                Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                    if (number.isNotEmpty())
-                        Box(
-                            modifier = Modifier
-                                .size(48.dp)
-                                .clip(CircleShape)
-                                .combinedClickable(
-                                    onClick = { setNumber(number.dropLast(1)) },
-                                    onLongClick = { setNumber("") }
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(Icons.AutoMirrored.Outlined.Backspace, stringResource(R.string.m3_backspace),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                }
-            }
-            Spacer(Modifier.height(16.dp))
-            Dialpad(
-                onKey = { if (dialer.callUriEnabled.value) setNumber(number + it) },
-                onLongKey = { key ->
-                    if (key == '0' && dialer.callUriEnabled.value) { setNumber("$number+"); true } else false
-                },
-                modifier = Modifier.padding(horizontal = 24.dp)
-            )
-        }
-
-        Spacer(Modifier.height(20.dp))
+    }
+    val addressField: @Composable () -> Unit = {
+        val focus = remember { FocusRequester() }
+        LaunchedEffect(active) { if (active) focus.requestFocus() }
+        OutlinedTextField(
+            value = number,
+            onValueChange = ::setNumber,
+            singleLine = true,
+            enabled = dialer.callUriEnabled.value,
+            label = { Text(stringResource(R.string.m3_enter_number)) },
+            textStyle = MaterialTheme.typography.headlineSmall,
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Uri,
+                autoCorrectEnabled = false,
+                imeAction = ImeAction.Go
+            ),
+            keyboardActions = KeyboardActions(onGo = { place(video = false) }),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp).focusRequester(focus)
+        )
+    }
+    val numberRow: @Composable () -> Unit = {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 40.dp)
+            modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth().heightIn(min = 72.dp).padding(horizontal = 24.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // In the Keypad tab the conference call sits here (the dialer for
+            // "Add call" has it in its top bar).
+            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                if (inTab && account != null && account.conferenceCalls && !account.isMobile)
+                    IconButton(onClick = { place(video = false, conference = true) }, enabled = enabled) {
+                        Icon(Icons.Filled.AddIcCall, stringResource(R.string.m3_conference_call),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+            }
+            Text(
+                text = number.ifEmpty { stringResource(R.string.m3_enter_number) },
+                style = if (number.isEmpty()) MaterialTheme.typography.bodyLarge
+                        else if (number.length > 13) MaterialTheme.typography.headlineMedium
+                        else MaterialTheme.typography.displaySmall,
+                color = if (number.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant
+                        else MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+                maxLines = if (number.isEmpty()) 2 else 1,
+                overflow = if (number.isEmpty()) TextOverflow.Ellipsis else TextOverflow.StartEllipsis,
+                modifier = Modifier.weight(1f)
+            )
+            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                if (number.isNotEmpty())
+                    Box(
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .combinedClickable(
+                                onClick = { setNumber(number.dropLast(1)) },
+                                onLongClick = { setNumber("") }
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.AutoMirrored.Outlined.Backspace, stringResource(R.string.m3_backspace),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+            }
+        }
+    }
+    val keypad: @Composable (Dp) -> Unit = { keySize ->
+        Dialpad(
+            onKey = { if (dialer.callUriEnabled.value) setNumber(number + it) },
+            onLongKey = { key ->
+                if (key == '0' && dialer.callUriEnabled.value) { setNumber("$number+"); true } else false
+            },
+            modifier = Modifier.padding(horizontal = 24.dp),
+            keySize = keySize
+        )
+    }
+    val callButtons: @Composable () -> Unit = {
+        Row(
+            modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth().padding(horizontal = 40.dp)
                 .then(if (inTab) Modifier else Modifier.navigationBarsPadding())
                 .padding(bottom = if (inTab) 16.dp else 24.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -326,6 +329,41 @@ internal fun DialerBody(ctx: Context, viewModel: ViewModel, inTab: Boolean, modi
             FilledTonalIconButton(onClick = { keyboardMode = !keyboardMode }, modifier = Modifier.size(56.dp)) {
                 if (keyboardMode) Icon(Icons.Filled.Dialpad, stringResource(R.string.m3_use_keypad))
                 else Icon(Icons.Outlined.Keyboard, stringResource(R.string.m3_use_keyboard))
+            }
+        }
+    }
+
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        // Measured without the keyboard, which must not switch the layout while typing.
+        if (isShort(maxWidth, maxHeight)) {
+            val keySize = ((maxHeight - 40.dp) / 4).coerceIn(40.dp, 72.dp)
+            Row(modifier = Modifier.fillMaxSize().imePadding(), verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    matchList(Modifier.weight(1f))
+                    if (keyboardMode) addressField() else numberRow()
+                    Spacer(Modifier.height(8.dp))
+                    callButtons()
+                }
+                if (!keyboardMode)
+                    Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) { keypad(keySize) }
+            }
+        }
+        else {
+            // Smaller keys on small phones, so that the call button always fits.
+            val keySize = ((maxHeight - 260.dp) / 4).coerceIn(48.dp, 72.dp)
+            Column(
+                modifier = Modifier.fillMaxSize().imePadding(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                matchList(Modifier.weight(1f))
+                if (keyboardMode) addressField()
+                else {
+                    numberRow()
+                    Spacer(Modifier.height(16.dp))
+                    keypad(keySize)
+                }
+                Spacer(Modifier.height(20.dp))
+                callButtons()
             }
         }
     }

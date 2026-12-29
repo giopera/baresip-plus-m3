@@ -71,4 +71,8 @@
     <string name="m3_recent_calls">சமீபத்திய அழைப்புகள்</string>
     <string name="m3_message">செய்தி</string>
     <string name="m3_delete_all_contacts">எல்லா தொடர்புகளையும் நீக்கு</string>
+    <string name="m3_status_registered">பதிவுசெய்யப்பட்டது</string>
+    <string name="m3_status_registering">பதிவுசெய்கிறது</string>
+    <string name="m3_status_failed">பதிவு தோல்வியடைந்தது</string>
+    <string name="m3_status_off">பதிவுசெய்யப்படவில்லை</string>
 </resources>

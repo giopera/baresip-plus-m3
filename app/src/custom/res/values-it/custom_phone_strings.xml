@@ -73,4 +73,8 @@
     <string name="m3_recent_calls">Chiamate recenti</string>
     <string name="m3_message">Messaggio</string>
     <string name="m3_delete_all_contacts">Elimina tutti i contatti</string>
+    <string name="m3_status_registered">Registrato</string>
+    <string name="m3_status_registering">Registrazione in corso</string>
+    <string name="m3_status_failed">Registrazione non riuscita</string>
+    <string name="m3_status_off">Non registrato</string>
 </resources>

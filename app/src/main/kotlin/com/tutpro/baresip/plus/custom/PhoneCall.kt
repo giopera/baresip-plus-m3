@@ -57,6 +57,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -95,7 +96,6 @@ import com.tutpro.baresip.plus.videoClick
 import kotlinx.coroutines.delay
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -112,6 +112,7 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.PersonAddAlt
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.viewModelScope
@@ -158,35 +159,77 @@ internal fun hangup(call: Call) {
     call.hangup(487, "Request Terminated")
 }
 
-/** Name, address and avatar of the peer. */
+/** Avatar, name and address of the peer with the [status] below, centred in the space the buttons
+ *  leave. When that is too little the avatar gets smaller, and then the rest scrolls, so that the
+ *  status stays in view and the buttons are never pushed off the screen. */
 @Composable
-private fun PeerHeader(ctx: Context, call: Call, avatarSize: Dp, status: @Composable () -> Unit) {
+private fun PeerHeader(
+    ctx: Context,
+    call: Call,
+    avatarSize: Dp,
+    modifier: Modifier,
+    above: @Composable () -> Unit = {},
+    status: @Composable () -> Unit = {}
+) {
     val name = remember(call.peerUri) { peerName(ctx, call.peerUri, call.ua.account) }
     val address = remember(call.peerUri, name) { peerAddress(ctx, call.peerUri, call.ua.account, name) }
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = 24.dp)) {
-        PeerAvatar(call.peerUri, avatarSize)
-        Spacer(Modifier.height(20.dp))
-        Text(
-            name,
-            style = MaterialTheme.typography.headlineMedium,
-            textAlign = TextAlign.Center,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
-        )
-        if (address.isNotEmpty()) {
-            Spacer(Modifier.height(4.dp))
+    val text: @Composable () -> Unit = {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = 24.dp)) {
+            Spacer(Modifier.height(20.dp))
             Text(
-                address,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                name,
+                style = MaterialTheme.typography.headlineMedium,
                 textAlign = TextAlign.Center,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
+            if (address.isNotEmpty()) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    address,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            status()
+            Spacer(Modifier.height(8.dp))
         }
-        Spacer(Modifier.height(8.dp))
-        status()
     }
+    BoxWithConstraints(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        val room = constraints.maxHeight
+        SubcomposeLayout(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) { limits ->
+            val loose = limits.copy(minWidth = 0, minHeight = 0)
+            fun measure(slot: String, content: @Composable () -> Unit) = subcompose(slot) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) { content() }
+            }.map { it.measure(loose) }
+            val top = measure("above", above)
+            val bottom = measure("text", text)
+            val size = (room - (top + bottom).sumOf { it.height }).toDp().coerceAtMost(avatarSize)
+            val avatar = if (size < 32.dp) emptyList() else measure("avatar") { PeerAvatar(call.peerUri, size) }
+            val parts = top + avatar + bottom
+            layout(limits.maxWidth, parts.sumOf { it.height }) {
+                var y = 0
+                parts.forEach { it.place((limits.maxWidth - it.width) / 2, y); y += it.height }
+            }
+        }
+    }
+}
+
+/** Whether the other side has put [call] on hold. Upstream keeps that in a plain variable, which
+ *  Compose can't watch: look twice a second instead of adding a hook where upstream sets it. */
+@Composable
+private fun heldByPeer(call: Call): Boolean {
+    val held by produceState(call.held, call) {
+        while (true) {
+            value = call.held
+            delay(500)
+        }
+    }
+    return held
 }
 
 @Composable
@@ -284,14 +327,10 @@ private fun IncomingCall(ctx: Context, call: Call) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize().callInsets()) {
         if (isShort(maxWidth, maxHeight))
             Row(modifier = Modifier.fillMaxSize().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(
-                    modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
+                PeerHeader(ctx, call, 88.dp, Modifier.weight(1f).fillMaxHeight(), above = {
                     heading()
                     Spacer(Modifier.height(16.dp))
-                    PeerHeader(ctx, call, 88.dp) {}
-                }
+                })
                 Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) { actions() }
             }
         else
@@ -300,7 +339,7 @@ private fun IncomingCall(ctx: Context, call: Call) {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 heading()
-                ScrollingCenter(Modifier.weight(1f)) { PeerHeader(ctx, call, 136.dp) {} }
+                PeerHeader(ctx, call, 136.dp, Modifier.weight(1f))
                 actions()
             }
     }
@@ -309,20 +348,6 @@ private fun IncomingCall(ctx: Context, call: Call) {
 /** Clear of the system bars and, in landscape, of the camera. */
 @Composable
 internal fun Modifier.callInsets() = windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
-
-/** Centres its content in the space the buttons leave, and scrolls it when that is too little,
- *  so that the buttons are never pushed off the screen. */
-@Composable
-private fun ScrollingCenter(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
-    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-            content = content
-        )
-    }
-}
 
 /** A toggle in the in-call grid: round tonal button, filled with primary when on. */
 @Composable
@@ -447,7 +472,7 @@ private fun ActiveCall(
     others: List<Call>,
     onAddCall: () -> Unit
 ) {
-    val status = call.status.value
+    val state = call.status.value
     val connected = call.showHangupButton.value
     val outputs by audioOutputs(ctx, call)
     var showOutputs by remember { mutableStateOf(false) }
@@ -456,6 +481,7 @@ private fun ActiveCall(
     var showInfo by remember { mutableStateOf(false) }
     var showSecurity by remember { mutableStateOf(false) }
     val isMobile = call.ua.account.isMobile
+    val held = heldByPeer(call)
 
     // Back closes the keypad, not the app.
     BackHandler(enabled = keypadOpen) { keypadOpen = false }
@@ -481,17 +507,6 @@ private fun ActiveCall(
                 }
         }
     }
-    val peer: @Composable (Dp) -> Unit = { avatarSize ->
-        PeerHeader(ctx, call, avatarSize) {
-            when {
-                status == "outgoing" || status == "transferring" -> StatusText(stringResource(R.string.m3_calling))
-                call.callOnHold.value -> StatusText(stringResource(R.string.m3_on_hold), MaterialTheme.colorScheme.error)
-                call.held -> StatusText(stringResource(R.string.m3_held_by_peer), MaterialTheme.colorScheme.error)
-                call.showCallTimer.value -> CallTimer(call)
-            }
-            if (connected && !isMobile) RecordingNote()
-        }
-    }
     val digits: @Composable () -> Unit = {
         Text(
             call.dtmfText.value.text,
@@ -500,6 +515,15 @@ private fun ActiveCall(
             overflow = TextOverflow.StartEllipsis,
             modifier = Modifier.padding(horizontal = 24.dp)
         )
+    }
+    val status: @Composable () -> Unit = {
+        when {
+            state == "outgoing" || state == "transferring" -> StatusText(stringResource(R.string.m3_calling))
+            call.callOnHold.value -> StatusText(stringResource(R.string.m3_on_hold), MaterialTheme.colorScheme.error)
+            held -> StatusText(stringResource(R.string.m3_held_by_peer), MaterialTheme.colorScheme.error)
+            call.showCallTimer.value -> CallTimer(call)
+        }
+        if (connected && !isMobile) RecordingNote()
     }
     val hideKeypad: @Composable () -> Unit = {
         TextButton(onClick = { keypadOpen = false }) { Text(stringResource(R.string.m3_hide_keypad)) }
@@ -520,7 +544,7 @@ private fun ActiveCall(
             if (!isMobile)
                 add(Control(Icons.Outlined.Videocam, stringResource(R.string.m3_video),
                     checked = call.videoIcon.value == Video.PENDING,
-                    enabled = connected && call.videoIcon.value != Video.NONE && !call.callOnHold.value && !call.held) {
+                    enabled = connected && call.videoIcon.value != Video.NONE && !call.callOnHold.value && !held) {
                     if (checkLockedAndToast(ctx)) return@Control
                     call.videoIcon.value = Video.PENDING
                     videoClick(ctx, call)
@@ -563,10 +587,10 @@ private fun ActiveCall(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     topBar()
-                    ScrollingCenter(Modifier.weight(1f)) {
-                        others.forEach { other -> HeldCallCard(ctx, other) }
-                        peer(64.dp)
-                        if (keypadOpen) digits()
+                    PeerHeader(ctx, call, 64.dp, Modifier.weight(1f),
+                        above = { if (!keypadOpen) others.forEach { other -> HeldCallCard(ctx, other) } }) {
+                        // No room for both.
+                        if (keypadOpen && call.dtmfText.value.text.isNotEmpty()) digits() else status()
                     }
                     if (keypadOpen) hideKeypad() else Spacer(Modifier.height(8.dp))
                     hangupButton()
@@ -588,7 +612,7 @@ private fun ActiveCall(
             ) {
                 topBar()
                 others.forEach { other -> HeldCallCard(ctx, other) }
-                ScrollingCenter(Modifier.weight(1f)) { peer(if (keypadOpen) 72.dp else 120.dp) }
+                PeerHeader(ctx, call, if (keypadOpen) 72.dp else 120.dp, Modifier.weight(1f), status = status)
                 if (keypadOpen) {
                     digits()
                     Spacer(Modifier.height(12.dp))
@@ -867,6 +891,7 @@ private fun ConferenceCall(ctx: Context, viewModel: ViewModel, calls: List<Call>
 @Composable
 private fun Participant(ctx: Context, call: Call) {
     val name = remember(call.peerUri) { peerName(ctx, call.peerUri, call.ua.account) }
+    val held = heldByPeer(call)
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         shape = MaterialTheme.shapes.extraLarge
@@ -877,7 +902,7 @@ private fun Participant(ctx: Context, call: Call) {
                 Text(name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 when {
                     call.status.value != "connected" -> StatusText(stringResource(R.string.m3_calling))
-                    call.held -> StatusText(stringResource(R.string.m3_held_by_peer), MaterialTheme.colorScheme.error)
+                    held -> StatusText(stringResource(R.string.m3_held_by_peer), MaterialTheme.colorScheme.error)
                     else -> CallTimer(call)
                 }
             }

@@ -183,6 +183,9 @@ The main screen is redrawn as a phone app with Material 3 components:
   hold/resume, video, add call, transfer (blind or attended, with contact suggestions),
   message and contact, plus call info, the ZRTP lock and a "Recording" note. Recording itself
   can't be switched during a call: upstream loads that module before the call starts.
+  When space is short (large text, landscape, a call on hold) the avatar shrinks so that the
+  timer stays in view. Whether the other side has put you on hold is looked up twice a second
+  (`heldByPeer()`), because upstream's `Call.held` is a plain variable that Compose can't watch.
   - **Add call** puts the call on hold and opens the dialer (`PhoneDialer`); closing the
     dialer without calling resumes it. Calls on hold show as cards to switch to.
   - **Audio output** (`AudioOutput.kt`): with two outputs (phone and speaker, or headset and

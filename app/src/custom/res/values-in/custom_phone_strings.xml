@@ -92,4 +92,6 @@
     <string name="m3_codecs_hint">Hanya codec yang dicentang yang digunakan. Seret sesuai urutan pilihan Anda.</string>
     <string name="m3_move_up">Pindahkan ke atas</string>
     <string name="m3_move_down">Pindahkan ke bawah</string>
+    <string name="m3_language">Bahasa</string>
+    <string name="m3_language_system">Default sistem</string>
 </resources>

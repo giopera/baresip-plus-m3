@@ -122,7 +122,7 @@ private fun MenuTitle(text: String) =
         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp))
 
 @Composable
-private fun Choice(text: String, selected: Boolean, onClick: () -> Unit) =
+internal fun Choice(text: String, selected: Boolean, onClick: () -> Unit) =
     DropdownMenuItem(
         text = { Text(text) },
         leadingIcon = { RadioButton(selected = selected, onClick = null) },

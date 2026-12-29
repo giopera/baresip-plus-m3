@@ -92,4 +92,6 @@
     <string name="m3_codecs_hint">רק מקודדים מסומנים נמצאים בשימוש. יש לגרור אותם לפי סדר ההעדפה.</string>
     <string name="m3_move_up">העברה למעלה</string>
     <string name="m3_move_down">העברה למטה</string>
+    <string name="m3_language">שפה</string>
+    <string name="m3_language_system">ברירת המחדל של המערכת</string>
 </resources>

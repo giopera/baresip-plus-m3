@@ -92,4 +92,6 @@
     <string name="m3_codecs_hint">Vain valittuja koodekkeja käytetään. Vedä ne haluamaasi järjestykseen.</string>
     <string name="m3_move_up">Siirrä ylös</string>
     <string name="m3_move_down">Siirrä alas</string>
+    <string name="m3_language">Kieli</string>
+    <string name="m3_language_system">Järjestelmän oletus</string>
 </resources>

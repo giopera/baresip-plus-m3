@@ -251,8 +251,8 @@ private fun sendMessage(ctx: Context, account: Account, peerUri: String, text: S
             }
         else if (!Utils.sendSms(ctx, aor, destination, text, time)) failed()
     }
+    // Sent only means handed over: the message waits until the other side answers, see messageState().
     else if (Api.message_send(ua.uap, sipUri, text, time.toString()) != 0) failed()
-    else Message.updateMessageStatus(aor, time, MESSAGE_UP)
     return null
 }
 
@@ -485,7 +485,8 @@ private fun MessageBubble(
     onDelete: () -> Unit
 ) {
     val received = message.direction == MESSAGE_DOWN
-    val failed = message.direction == MESSAGE_UP_FAIL
+    val state = messageState(message)
+    val failed = state == MESSAGE_UP_FAIL
     var menuOpen by remember { mutableStateOf(false) }
     var showTime by remember { mutableStateOf(false) }
     val side = if (received) Alignment.Start else Alignment.End
@@ -557,14 +558,14 @@ private fun MessageBubble(
             }
         }
         // The last message of a group carries the time; failed and waiting ones always do.
-        if (!joinsNewer || showTime || failed || message.direction == MESSAGE_UP_WAIT)
-            MessageStatus(ctx, message)
+        if (!joinsNewer || showTime || failed || state == MESSAGE_UP_WAIT)
+            MessageStatus(ctx, message, state)
     }
 }
 
 @Composable
-private fun MessageStatus(ctx: Context, message: Message) {
-    val failed = message.direction == MESSAGE_UP_FAIL
+private fun MessageStatus(ctx: Context, message: Message, state: Int) {
+    val failed = state == MESSAGE_UP_FAIL
     val color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
     Row(
         modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
@@ -584,7 +585,7 @@ private fun MessageStatus(ctx: Context, message: Message) {
         }
         Text(DateUtils.formatDateTime(ctx, message.timeStamp, DateUtils.FORMAT_SHOW_TIME),
             style = MaterialTheme.typography.labelSmall, color = color)
-        val status = when (message.direction) {
+        val status = when (state) {
             MESSAGE_UP -> Icons.Filled.Check to stringResource(R.string.m3_sent)
             MESSAGE_UP_WAIT -> Icons.Filled.Schedule to stringResource(R.string.m3_sending)
             MESSAGE_UP_FAIL -> Icons.Filled.ErrorOutline to stringResource(R.string.message_failed)

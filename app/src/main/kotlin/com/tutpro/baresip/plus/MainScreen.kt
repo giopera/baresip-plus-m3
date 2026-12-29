@@ -2909,6 +2909,7 @@ internal fun callClick(ctx: Context, viewModel: ViewModel, dialerState: ViewMode
 }
 
 fun videoClick(ctx: Context, call: Call) {
+    call.disableVideoStream(false)  // baresip+ M3: see answerMode()
     Handler(Looper.getMainLooper()).postDelayed({
         val dir = call.videoRequest
         if (dir != 0) {

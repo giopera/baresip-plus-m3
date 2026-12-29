@@ -9,6 +9,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -125,10 +126,15 @@ fun Text(
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
     style: TextStyle = LocalTextStyle.current
 ) {
+    // The ringtone's name can be long. It follows its label in the row and gets half of it, as
+    // otherwise it would leave the label no room.
+    val ringtone = stringResource(R.string.ringtone)
+    val isRingtoneName = remember { fontSize == LABEL && text != ringtone && lastLabel == ringtone }
     if (fontSize == LABEL && fontWeight == FontWeight.Bold) {
+        if (text == ringtone) lastLabel = text
         Row(modifier = modifier.heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
             M3Text(text, modifier = Modifier.weight(1f), color = color, style = MaterialTheme.typography.bodyLarge)
-            if (text != stringResource(R.string.ringtone))  // its value follows
+            if (text != ringtone)  // its value follows
                 M3Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null,
                     modifier = Modifier.padding(end = 8.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -146,7 +152,8 @@ fun Text(
     val own = themed === style
     M3Text(
         text = text,
-        modifier = if (label) modifier.heightIn(min = 48.dp).wrapContentHeight() else modifier,
+        modifier = (if (isRingtoneName) modifier.fillMaxWidth(0.5f) else modifier)
+            .then(if (label) Modifier.heightIn(min = 48.dp).wrapContentHeight() else Modifier),
         color = color,
         fontSize = if (own) fontSize else TextUnit.Unspecified,
         fontStyle = fontStyle,
@@ -154,7 +161,7 @@ fun Text(
         fontFamily = fontFamily,
         letterSpacing = letterSpacing,
         textDecoration = textDecoration,
-        textAlign = textAlign,
+        textAlign = if (isRingtoneName) TextAlign.End else textAlign,
         lineHeight = lineHeight,
         overflow = if (LocalInTitle.current) TextOverflow.Ellipsis else overflow,
         softWrap = softWrap,

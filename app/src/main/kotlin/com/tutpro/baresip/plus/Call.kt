@@ -217,7 +217,7 @@ open class Call(val callp: Long, val ua: UserAgent, val peerUri: String, val dir
     }
 
     open fun answer(video: Boolean = false) {
-        Api.ua_answer(ua.uap, callp, if (video) Api.VIDMODE_ON else Api.VIDMODE_OFF)
+        Api.ua_answer(ua.uap, callp, com.tutpro.baresip.plus.custom.answerMode(this, video))  // baresip+ M3
     }
 
     open fun reject() {

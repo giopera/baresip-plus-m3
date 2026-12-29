@@ -94,4 +94,5 @@
     <string name="m3_move_down">Posunout dolů</string>
     <string name="m3_language">Jazyk</string>
     <string name="m3_language_system">Podle systému</string>
+    <string name="m3_help">Nápověda</string>
 </resources>

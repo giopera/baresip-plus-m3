@@ -46,7 +46,7 @@ call into it.
 | `app/src/main/kotlin/com/tutpro/baresip/plus/MainActivity.kt` | +9 −7 | The `NavHost` calls our `custom...ScreenRoute` instead of upstream's for the conversation, call history, call details, accounts, codecs, blocked and blocking screens, and `customContactScreenRoute` next to `contactScreenRoute`; one import |
 | `app/src/main/kotlin/com/tutpro/baresip/plus/ContactsScreen.kt` | +4 −1 | `ContactsScreen` takes an optional menu and hands it upstream's contact mode, import and export instead of drawing its screen, for the Contacts tab's menu |
 | `app/src/main/kotlin/com/tutpro/baresip/plus/ContactScreen.kt` | +7 −7 | `contact/<name>/edit` opens upstream's editor directly and goes back when done, for the contact info screen's edit button; and the swaps of the next row |
-| `SettingsScreen.kt`, `AccountScreen.kt`, `AudioScreen.kt`, `AboutScreen.kt` (same folder) | +4 −4 each (About +3 −3) | `Text`, `TopAppBar` and `Switch` are imported from `custom/look` instead of `material3`, and the back button gets a translated name. See "Restyling a screen". `SettingsScreen.kt` also has one more line, which calls `LanguageSetting()` |
+| `SettingsScreen.kt`, `AccountScreen.kt`, `AudioScreen.kt`, `AboutScreen.kt` (same folder) | +5 −4 each (About +3 −3) | `Text`, `TopAppBar` and `Switch` are imported from `custom/look` instead of `material3`, `clickable` also from there (not in About), and the back button gets a translated name. See "Restyling a screen". `SettingsScreen.kt` also has one more line, which calls `LanguageSetting()` |
 | `app/src/main/kotlin/com/tutpro/baresip/plus/Call.kt` | +1 −1 | `answer()` asks `answerMode()` in `custom/PhoneVideo.kt` for the video mode |
 | `app/src/main/kotlin/com/tutpro/baresip/plus/BaresipService.kt` | +1 | First line of `proximitySensing()` hands over to `custom/Proximity.kt` |
 | `.gitignore` | +9 | `prebuilt-jni/`, F-Droid build output, keystores, `__pycache__/` |
@@ -72,6 +72,12 @@ Fork-only files:
   to use upstream's. Texts upstream adds later show in English until they are added here. Texts
   it removes do no harm: `tools:ignore="ExtraTranslation"` keeps them from failing the release
   build. If upstream changes the `%1$s` placeholders of a text, change them here too.
+- `app/src/custom/res/values/settings_help.xml`: clearer help texts for the settings, the audio
+  settings and the accounts, in English. The Italian ones are in `values-it/upstream_strings.xml`;
+  the other languages keep upstream's texts. They say what the code of 85.1.8 does, and they
+  win over upstream's, so a change upstream makes to a help text doesn't show. To see such
+  changes: `git diff v85.1.8 <new tag> -- app/src/main/res/values/strings.xml`. A text that
+  upstream removes does no harm, and one it adds shows as upstream wrote it.
 - `app/src/custom/AndroidManifest.xml` and `app/src/custom/res/xml/locales_config.xml`: the
   languages to choose from. `custom.gradle` merges the manifest on top of upstream's, which
   lists the app in Android's language settings (Android 13 or later). The Language row in the
@@ -253,10 +259,15 @@ upstream hard-codes to the theme: 18 sp labels to `bodyLarge` with a 48dp touch 
 18 sp labels (rows that open another screen) to a row with an arrow, tinted bars to a plain
 one. `Switch` takes its name for screen readers from the text composed just before it,
 and a ringtone's name after its label gets at most half of the row.
+Its `clickable` puts a help button beside the text fields that have a help text. Upstream opens
+the text with a tap on the field, but the field takes the tap for its cursor.
 Upstream's dialogs are painted in `surfaceVariant`, which `customColorScheme()` sets to the
 colour Material 3 dialogs have.
 
-Swap only these three imports. `Icon` sits next to import lines that upstream has changed, and
+Swap only these three imports, and add others in the same block, as `clickable` is: Kotlin
+prefers it over foundation's, whose import stays, because it needs no default arguments. Changing
+the import of `OutlinedTextField` conflicted in 17 of the 32 releases from v83.0.1 to v85.1.8.
+`Icon` sits next to import lines that upstream has changed, and
 swapping it conflicted in 24 of the 32 releases from v83.0.1 to v85.1.8. With the current
 patches, all 32 apply without a conflict.
 

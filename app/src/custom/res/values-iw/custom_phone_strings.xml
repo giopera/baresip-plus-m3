@@ -71,4 +71,8 @@
     <string name="m3_recent_calls">שיחות אחרונות</string>
     <string name="m3_message">הודעה</string>
     <string name="m3_delete_all_contacts">מחיקת כל אנשי הקשר</string>
+    <string name="m3_status_registered">רשום</string>
+    <string name="m3_status_registering">נרשם</string>
+    <string name="m3_status_failed">הרישום נכשל</string>
+    <string name="m3_status_off">לא רשום</string>
 </resources>

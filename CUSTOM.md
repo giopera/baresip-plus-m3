@@ -140,6 +140,9 @@ The main screen is redrawn as a phone app with Material 3 components:
   the send steps of upstream's `NewMessage` (`ChatScreen.kt`), which are inside a button
   handler and can't be called: **when upstream changes those, change them here too**. One
   difference: a missing telephony provider is reported before the message is stored.
+- **Wide and low windows**: from 600dp wide (tablets, phones in landscape) the tabs move to a
+  `NavigationRail` at the side and lists stop at 840dp. In a low window (`isShort()`) the keypad
+  and the call screens use two panes, so that the call and hang-up buttons always fit.
 - **Account list** (`PhoneAccounts.kt`): every account with its status dot, the selected one
   checked. The dots are upstream's icons, which the service sets: green registered, yellow
   registering, red failed, white not registering (colour-blind set when that option is on).

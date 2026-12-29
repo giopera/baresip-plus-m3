@@ -71,4 +71,8 @@
     <string name="m3_recent_calls">Panggilan terbaru</string>
     <string name="m3_message">Pesan</string>
     <string name="m3_delete_all_contacts">Hapus semua kontak</string>
+    <string name="m3_status_registered">Terdaftar</string>
+    <string name="m3_status_registering">Mendaftar</string>
+    <string name="m3_status_failed">Pendaftaran gagal</string>
+    <string name="m3_status_off">Tidak terdaftar</string>
 </resources>

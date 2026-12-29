@@ -75,6 +75,11 @@ import com.tutpro.baresip.plus.checkLockedAndToast
 import com.tutpro.baresip.plus.handleIntent
 import java.io.File
 import java.text.Collator
+import androidx.compose.foundation.background
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 
 /** The Contacts tab's top bar: a search field in the account pill's place and shape. */
 @Composable
@@ -94,10 +99,11 @@ internal fun ContactsSearchBar(ctx: Context, navController: NavController, query
                 Icon(Icons.Outlined.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.width(16.dp))
                 Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                    val hint = stringResource(R.string.m3_search_contacts)
                     if (query.isEmpty())
-                        Text(stringResource(R.string.m3_search_contacts), style = MaterialTheme.typography.bodyLarge,
+                        Text(hint, style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
-                            overflow = TextOverflow.Ellipsis)
+                            overflow = TextOverflow.Ellipsis, modifier = Modifier.clearAndSetSemantics {})
                     BasicTextField(
                         value = query,
                         onValueChange = onQueryChange,
@@ -106,7 +112,7 @@ internal fun ContactsSearchBar(ctx: Context, navController: NavController, query
                         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Search),
                         keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { focus.clearFocus() }),
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().semantics { contentDescription = hint }
                     )
                 }
                 if (query.isNotEmpty())
@@ -267,10 +273,12 @@ internal fun ContactsTab(
                 lastHeader = header
                 stickyHeader(key = "header:$header") {
                     Box(
-                        modifier = Modifier.fillMaxWidth().padding(start = 24.dp, top = 8.dp, bottom = 4.dp),
+                        // Opaque: the rows scroll under it.
+                        modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)
+                            .padding(start = 24.dp, top = 8.dp, bottom = 4.dp).semantics { heading() },
                     ) {
                         if (header == "★")
-                            Icon(Icons.Filled.Star, null, tint = MaterialTheme.colorScheme.primary,
+                            Icon(Icons.Filled.Star, stringResource(R.string.favorite), tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(18.dp))
                         else
                             Text(header, style = MaterialTheme.typography.titleSmall,

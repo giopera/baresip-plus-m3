@@ -71,4 +71,8 @@
     <string name="m3_recent_calls">Nedávné hovory</string>
     <string name="m3_message">Zpráva</string>
     <string name="m3_delete_all_contacts">Smazat všechny kontakty</string>
+    <string name="m3_status_registered">Registrováno</string>
+    <string name="m3_status_registering">Registrace probíhá</string>
+    <string name="m3_status_failed">Registrace selhala</string>
+    <string name="m3_status_off">Neregistrováno</string>
 </resources>

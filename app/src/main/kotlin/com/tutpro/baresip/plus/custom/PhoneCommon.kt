@@ -48,14 +48,54 @@ import com.tutpro.baresip.plus.Utils
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.sp
 
 /** Switch for the phone-style main screen; false shows upstream's layout again. */
 const val PHONE_UI = true
 
 /** Answer/call green and hang-up red. Fixed hues, like every phone app, so they read the same with
- *  dynamic colour; the red is M3's baseline error colour. */
+ *  dynamic colour. Both keep a contrast of 3:1 or more with their white icon and with the light
+ *  and dark backgrounds. */
 internal val CallGreen = Color(0xFF1E8E3E)
-internal val HangupRed = Color(0xFFB3261E)
+internal val HangupRed = Color(0xFFD32F2F)
+
+/** From this window width on (M3's medium class: tablets, and phones in landscape) navigation
+ *  moves to a rail at the side. */
+internal val RAIL_MIN_WIDTH = 600.dp
+
+/** Widest a list or form gets on large windows. */
+internal val CONTENT_MAX_WIDTH = 840.dp
+
+/** Too low to stack a keypad under other content, as on a phone in landscape: use two panes. */
+internal fun isShort(width: Dp, height: Dp) = height < 520.dp && width > height
+
+/** A short label under an icon. Large system text shrinks to fit instead of breaking in the
+ *  middle of a word. */
+@Composable
+internal fun FittingLabel(
+    text: String,
+    modifier: Modifier = Modifier,
+    style: TextStyle = LocalTextStyle.current,
+    color: Color = Color.Unspecified
+) {
+    Text(
+        text,
+        modifier = modifier,
+        style = style,
+        color = color,
+        textAlign = TextAlign.Center,
+        maxLines = if (text.trim().any { it.isWhitespace() }) 2 else 1,
+        overflow = TextOverflow.Ellipsis,
+        autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp)
+    )
+}
 
 internal fun peerName(ctx: Context, peerUri: String, account: Account): String =
     Contact.findContact(peerUri)?.name() ?: Utils.friendlyUri(ctx, peerUri, account)
@@ -148,6 +188,9 @@ internal fun Dialpad(
 @Composable
 private fun DialKey(key: Char, letters: String, size: Dp, onKey: (Char) -> Unit, onLongKey: (Char) -> Boolean) {
     val view = LocalView.current
+    // The digit and its letters must fit the key: let large system text grow only that far.
+    val density = LocalDensity.current
+    val fitting = Density(density.density, density.fontScale.coerceAtMost(size / 54.dp))
     Surface(
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -167,19 +210,21 @@ private fun DialKey(key: Char, letters: String, size: Dp, onKey: (Char) -> Unit,
                 }
             )
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Text(
-                text = key.toString(),
-                style = MaterialTheme.typography.headlineMedium,
-                textAlign = TextAlign.Center
-            )
-            if (letters.isNotEmpty() || key in "1*#")
+        CompositionLocalProvider(LocalDensity provides fitting) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                 Text(
-                    text = letters.ifEmpty { " " },
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 0.dp)
+                    text = key.toString(),
+                    style = MaterialTheme.typography.headlineMedium,
+                    textAlign = TextAlign.Center
                 )
+                if (letters.isNotEmpty() || key in "1*#")
+                    Text(
+                        text = letters.ifEmpty { " " },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 0.dp)
+                    )
+            }
         }
     }
 }

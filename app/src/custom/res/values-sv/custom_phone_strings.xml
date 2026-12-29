@@ -71,4 +71,8 @@
     <string name="m3_recent_calls">Senaste samtal</string>
     <string name="m3_message">Meddelande</string>
     <string name="m3_delete_all_contacts">Radera alla kontakter</string>
+    <string name="m3_status_registered">Registrerat</string>
+    <string name="m3_status_registering">Registrerar</string>
+    <string name="m3_status_failed">Registreringen misslyckades</string>
+    <string name="m3_status_off">Inte registrerat</string>
 </resources>

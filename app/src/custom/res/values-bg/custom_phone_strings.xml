@@ -71,4 +71,8 @@
     <string name="m3_recent_calls">Скорошни обаждания</string>
     <string name="m3_message">Съобщение</string>
     <string name="m3_delete_all_contacts">Изтриване на всички контакти</string>
+    <string name="m3_status_registered">Регистриран</string>
+    <string name="m3_status_registering">Регистриране</string>
+    <string name="m3_status_failed">Неуспешна регистрация</string>
+    <string name="m3_status_off">Не е регистриран</string>
 </resources>

@@ -75,4 +75,21 @@
     <string name="m3_status_registering">Mendaftar</string>
     <string name="m3_status_failed">Pendaftaran gagal</string>
     <string name="m3_status_off">Tidak terdaftar</string>
+    <string name="m3_audio_output">Output audio</string>
+    <string name="m3_output_phone">Telepon</string>
+    <string name="m3_output_headset">Headset</string>
+    <string name="m3_output_bluetooth">Bluetooth</string>
+    <string name="m3_contact">Kontak</string>
+    <string name="m3_recording">Merekam</string>
+    <string name="m3_switch_camera">Ganti kamera</string>
+    <string name="m3_snapshot">Ambil gambar</string>
+    <string name="m3_stop_video">Hentikan video</string>
+    <string name="m3_add_participant">Tambah orang</string>
+    <string name="m3_show_buttons">Tampilkan atau sembunyikan tombol</string>
+    <string name="m3_nothing_blocked">Tidak ada yang diblokir</string>
+    <string name="m3_no_rules">Tidak ada aturan pemblokiran</string>
+    <string name="m3_play_recording">Putar rekaman</string>
+    <string name="m3_codecs_hint">Hanya codec yang dicentang yang digunakan. Seret sesuai urutan pilihan Anda.</string>
+    <string name="m3_move_up">Pindahkan ke atas</string>
+    <string name="m3_move_down">Pindahkan ke bawah</string>
 </resources>

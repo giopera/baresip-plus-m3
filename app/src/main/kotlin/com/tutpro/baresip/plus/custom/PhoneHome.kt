@@ -223,6 +223,7 @@ fun PhoneHome(
         viewModel.navigationCommand.collect { if (it is NavigationCommand.NavigateToHome) showDialedNumber() }
     }
 
+    LaunchedEffect(calls.isEmpty()) { if (calls.isEmpty()) AudioRouter.forget() }
     if (aorCalls.isNotEmpty()) {
         PhoneCallScreen(ctx, navController, viewModel, aorCalls)
         return

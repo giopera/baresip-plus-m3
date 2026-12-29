@@ -75,4 +75,21 @@
     <string name="m3_status_registering">Регистрация</string>
     <string name="m3_status_failed">Ошибка регистрации</string>
     <string name="m3_status_off">Не зарегистрирован</string>
+    <string name="m3_audio_output">Аудиовыход</string>
+    <string name="m3_output_phone">Телефон</string>
+    <string name="m3_output_headset">Гарнитура</string>
+    <string name="m3_output_bluetooth">Bluetooth</string>
+    <string name="m3_contact">Контакт</string>
+    <string name="m3_recording">Идёт запись</string>
+    <string name="m3_switch_camera">Сменить камеру</string>
+    <string name="m3_snapshot">Сделать снимок</string>
+    <string name="m3_stop_video">Остановить видео</string>
+    <string name="m3_add_participant">Добавить участника</string>
+    <string name="m3_show_buttons">Показать или скрыть кнопки</string>
+    <string name="m3_nothing_blocked">Ничего не заблокировано</string>
+    <string name="m3_no_rules">Нет правил блокировки</string>
+    <string name="m3_play_recording">Воспроизвести запись</string>
+    <string name="m3_codecs_hint">Используются только отмеченные кодеки. Перетащите их в нужном порядке.</string>
+    <string name="m3_move_up">Переместить вверх</string>
+    <string name="m3_move_down">Переместить вниз</string>
 </resources>

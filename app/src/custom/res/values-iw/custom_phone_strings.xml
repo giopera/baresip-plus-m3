@@ -75,4 +75,21 @@
     <string name="m3_status_registering">נרשם</string>
     <string name="m3_status_failed">הרישום נכשל</string>
     <string name="m3_status_off">לא רשום</string>
+    <string name="m3_audio_output">פלט שמע</string>
+    <string name="m3_output_phone">טלפון</string>
+    <string name="m3_output_headset">אוזניות</string>
+    <string name="m3_output_bluetooth">Bluetooth</string>
+    <string name="m3_contact">איש קשר</string>
+    <string name="m3_recording">מקליט</string>
+    <string name="m3_switch_camera">החלפת מצלמה</string>
+    <string name="m3_snapshot">צילום תמונה</string>
+    <string name="m3_stop_video">הפסקת וידאו</string>
+    <string name="m3_add_participant">הוספת משתתף</string>
+    <string name="m3_show_buttons">הצגה או הסתרה של הלחצנים</string>
+    <string name="m3_nothing_blocked">אין פריטים חסומים</string>
+    <string name="m3_no_rules">אין כללי חסימה</string>
+    <string name="m3_play_recording">השמעת ההקלטה</string>
+    <string name="m3_codecs_hint">רק מקודדים מסומנים נמצאים בשימוש. יש לגרור אותם לפי סדר ההעדפה.</string>
+    <string name="m3_move_up">העברה למעלה</string>
+    <string name="m3_move_down">העברה למטה</string>
 </resources>

@@ -75,4 +75,21 @@
     <string name="m3_status_registering">Registrace probíhá</string>
     <string name="m3_status_failed">Registrace selhala</string>
     <string name="m3_status_off">Neregistrováno</string>
+    <string name="m3_audio_output">Zvukový výstup</string>
+    <string name="m3_output_phone">Telefon</string>
+    <string name="m3_output_headset">Sluchátka</string>
+    <string name="m3_output_bluetooth">Bluetooth</string>
+    <string name="m3_contact">Kontakt</string>
+    <string name="m3_recording">Nahrává se</string>
+    <string name="m3_switch_camera">Přepnout kameru</string>
+    <string name="m3_snapshot">Pořídit snímek</string>
+    <string name="m3_stop_video">Zastavit video</string>
+    <string name="m3_add_participant">Přidat osobu</string>
+    <string name="m3_show_buttons">Zobrazit nebo skrýt tlačítka</string>
+    <string name="m3_nothing_blocked">Nic není blokováno</string>
+    <string name="m3_no_rules">Žádná pravidla blokování</string>
+    <string name="m3_play_recording">Přehrát nahrávku</string>
+    <string name="m3_codecs_hint">Používají se jen zaškrtnuté kodeky. Přetáhněte je do požadovaného pořadí.</string>
+    <string name="m3_move_up">Posunout nahoru</string>
+    <string name="m3_move_down">Posunout dolů</string>
 </resources>

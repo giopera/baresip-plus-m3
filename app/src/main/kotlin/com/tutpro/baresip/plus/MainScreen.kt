@@ -423,7 +423,7 @@ private fun MainScreen(
     }
 
     if (showVideoLayout.value)
-        VideoLayout(ctx = ctx, viewModel= viewModel,
+        com.tutpro.baresip.plus.custom.PhoneVideo(ctx = ctx, viewModel= viewModel,  // baresip+ M3
             onCloseVideo = {
                 showVideoLayout.value = false
             }
@@ -1180,7 +1180,7 @@ private fun IncomingCallCard(
 }
 
 @Composable
-internal fun CallCard(  // baresip+ M3
+private fun CallCard(
     ctx: Context,
     viewModel: ViewModel,
     call: Call?,

@@ -75,4 +75,21 @@
     <string name="m3_status_registering">Rekisteröidään</string>
     <string name="m3_status_failed">Rekisteröinti epäonnistui</string>
     <string name="m3_status_off">Ei rekisteröity</string>
+    <string name="m3_audio_output">Äänilähtö</string>
+    <string name="m3_output_phone">Puhelin</string>
+    <string name="m3_output_headset">Kuulokkeet</string>
+    <string name="m3_output_bluetooth">Bluetooth</string>
+    <string name="m3_contact">Yhteystieto</string>
+    <string name="m3_recording">Nauhoitetaan</string>
+    <string name="m3_switch_camera">Vaihda kameraa</string>
+    <string name="m3_snapshot">Ota kuva</string>
+    <string name="m3_stop_video">Lopeta video</string>
+    <string name="m3_add_participant">Lisää henkilö</string>
+    <string name="m3_show_buttons">Näytä tai piilota painikkeet</string>
+    <string name="m3_nothing_blocked">Ei estettyjä</string>
+    <string name="m3_no_rules">Ei estosääntöjä</string>
+    <string name="m3_play_recording">Toista nauhoitus</string>
+    <string name="m3_codecs_hint">Vain valittuja koodekkeja käytetään. Vedä ne haluamaasi järjestykseen.</string>
+    <string name="m3_move_up">Siirrä ylös</string>
+    <string name="m3_move_down">Siirrä alas</string>
 </resources>

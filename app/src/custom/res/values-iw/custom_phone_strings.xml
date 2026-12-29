@@ -94,4 +94,5 @@
     <string name="m3_move_down">העברה למטה</string>
     <string name="m3_language">שפה</string>
     <string name="m3_language_system">ברירת המחדל של המערכת</string>
+    <string name="m3_help">עזרה</string>
 </resources>

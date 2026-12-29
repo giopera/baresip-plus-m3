@@ -94,4 +94,5 @@
     <string name="m3_move_down">下へ移動</string>
     <string name="m3_language">言語</string>
     <string name="m3_language_system">システムのデフォルト</string>
+    <string name="m3_help">ヘルプ</string>
 </resources>

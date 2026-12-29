@@ -94,4 +94,5 @@
     <string name="m3_move_down">Flytt ned</string>
     <string name="m3_language">Språk</string>
     <string name="m3_language_system">Systemstandard</string>
+    <string name="m3_help">Hjelp</string>
 </resources>

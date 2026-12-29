@@ -94,4 +94,5 @@
     <string name="m3_move_down">Sposta giù</string>
     <string name="m3_language">Lingua</string>
     <string name="m3_language_system">Predefinita di sistema</string>
+    <string name="m3_help">Guida</string>
 </resources>

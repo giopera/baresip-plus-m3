@@ -142,6 +142,8 @@ The main screen is redrawn as a phone app with Material 3 components:
 - **Blocked** and **Blocking** (`PhoneBlocking.kt`), routes `blocked/{request}/{aor}` and
   `blocking/{aor}`: tap a blocked call for add contact, unblock and delete; the two blocking
   switches show their help text, and rules are added in a dialog.
+  Deleting from the blocked calls leaves the blocked messages alone, and the other way round;
+  upstream's `Blocked.clear()` and `remove()` delete both.
 - **Contact info** (`PhoneContact.kt`), route `contact/{name}/old`, which Navigation prefers to
   upstream's `contact/{uri_or_name}/{kind}`: call, video, message and email buttons, every
   address (tap to call, long press to copy), the last calls with the selected account, a star

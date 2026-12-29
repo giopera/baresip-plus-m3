@@ -93,7 +93,7 @@ fun Switch(
     colors: SwitchColors = SwitchDefaults.colors(),
     interactionSource: MutableInteractionSource? = null
 ) {
-    val label = remember { lastLabel.also { lastLabel = "" } }
+    val label = remember { lastLabel.removePrefix("\u2022").trim().also { lastLabel = "" } }
     M3Switch(
         checked = checked,
         onCheckedChange = onCheckedChange,
